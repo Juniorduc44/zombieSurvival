@@ -1,18 +1,22 @@
 # Range 01 · Turnover 001
 
-**Status — Alder House v0.8.1h published as an experimental prerelease.** No active writer. Main remains at `b204f03`. No merge. Preserve the v0.8.1g download.
+**Status — Alder House v0.8.1i on experimental.** Main remains at `b204f03`. Preserve the v0.8.1h download.
 
 ## Resume point
 
-Use the [v0.8.1h ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.1h/Range01_Godot_v0.8.1h.zip) from `7475cad`. The manifest commit is `a2c6d78`. Download verification matched the local archive. See [checkpoint records](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/plans/CHECKPOINTS.md) and [tool samples](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/plans/tool-results.md).
+Source `9362299`, manifest `227658d`. The local archive is dist/Range01_Godot_v0.8.1i.zip. The [published experimental ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.1i/Range01_Godot_v0.8.1i.zip) matched a byte-for-byte download comparison. No active writer. Do not replace any published release.
 
-The fresh extraction passed 1,018 checks in 46 runs and launched in the bedroom on Xvfb using software rendering. The Avigora now has a first-person gloved grip. The release includes pickup prompts, blocked wall restocks, randomized forest spawns, one porch contact and west-side routing.
+The fresh extraction passed 1,058 checks in 46 runs and launched in the bedroom under Xvfb with llvmpipe and dummy audio. Nine simulated launcher cases passed. See [render counts and test notes](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/STATUS.md).
 
-**Next action** — Follow the [desktop playtest guide](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/docs/builds/v0.8.1h.md) on the target PC. Check the active weapon, repeated ammo supply, shot sound, porch combat and west-side pursuit. Record F2 renderer and frame times. Compare against the earlier Intel run. Keep F8 reports private. If a new report is available, use [DIAGNOSE](DIAGNOSE.md). Start a later experiment only when the [sequence](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/plans/00-sequence.md) condition is measured.
+**Next action** — Follow the [desktop playtest guide](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/docs/builds/v0.8.1i.md). On Linux use bash play.sh, F2 to confirm NVIDIA, then F8 after testing sights, firing, recoil, ejection, slide lock, interruptible reloads and repeat restock. Keep the operator’s log private.
 
-Preserve the two local probe scripts and TURNOVER-REPORT.md untracked. No active display or test jobs.
+Prioritize the Avigora. The original rifle drop in docs/assets is CC BY-NC and includes display props. Keep it local. Zombie Woman by samsikua is credited in docs/alder-assets.md. The staged sample still has stiff shoulders and the reload lacks a second hand. The bedroom and furnishings need a separate realism pass. Compare desktop numbers before more GPU changes.
+
+Preserve the two local probe scripts and TURNOVER-REPORT.md untracked.
 
 ## Previous reports
+
+The v0.8.1h desktop session ran on Intel Mesa, median 15.8 FPS. It recorded 27 rejected nightstand interactions, 16 pistol shots, 11 rifle shots, four hits and one kill.
 
 The v0.8.1g desktop run recorded 24 rejected interactions, 16 rifle shots, zero hits and a median of 17.86 FPS on Intel graphics. These measurements predate the fixes. The separate mainline Hunt retest is still pending.
 
