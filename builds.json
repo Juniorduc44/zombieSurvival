@@ -136,5 +136,15 @@
       "watch"
     ],
     "commit": "9081924bd603c689ba865098606cdd30281a99e1"
+  },
+  {
+    "version": "v0.8.1b",
+    "title": "Pursuit",
+    "notes": "The infected follows sight and sound around the depot. Lose it behind cover and it investigates the last known location. This checkpoint stops short of striking.",
+    "try_first": "Press L, N, then 5. After the countdown move right behind the ambulance. Fire a rifle into the ground and watch the approach.",
+    "images": [
+      "pursuit"
+    ],
+    "commit": "fac0000f6840fd5b32e21a5d8c07147eaef012ec"
   }
 ]
