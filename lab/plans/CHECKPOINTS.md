@@ -100,3 +100,14 @@ Commit = This checkpoint commit
 Decision (pass, fail, deferred) = pass
 Next step = gltfpack
 ```
+
+```text
+Step / time = 8 gltfpack / 2026-12-31 18:08 UTC
+Command or action = gltfpack -kn -noq on Avigora copy, Godot import and crown transform
+Expected = Sequence step 8 acceptance criteria
+Observed = 26440596 to 26312920 bytes. Muzzle retained positive X. No replacement.
+Exit or check count = See observed result
+Commit = This checkpoint commit
+Decision (pass, fail, deferred) = pass
+Next step = FastNoise2
+```

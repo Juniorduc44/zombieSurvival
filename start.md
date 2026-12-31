@@ -116,7 +116,7 @@ If you are a human or AI looking at the `experimental` branch:
 
 ## 06 · Next actions
 
-**Experiment checkpoint** Step 7 · ozz-animation · pass. Upstream 744eb9d sample loaded skeleton and exited 0. Next — gltfpack.
+**Experiment checkpoint** Step 8 · gltfpack · pass. 26440596 to 26312920 bytes. Muzzle retained positive X. No replacement. Next — FastNoise2.
 - [x] Verify Godot, Blender, Blendkit, asset access and virtual display. Repair the heartbeat status source.
 - [x] Isolate saves, test recovery and separate the range from the bedroom spawn.
 - [x] Build and verify the bedroom, house and 100 × 100 m yard in sequence. See [checkpoint results](lab/STATUS.md).
