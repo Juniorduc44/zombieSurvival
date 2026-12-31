@@ -89,10 +89,13 @@ static func add(m,e):
 static func ratio(n,d):
 	return null if d==0 else float(n)/d
 
-static func compute(d,start,filter_mode="history"):
+static func compute(d,start,filter_mode="history",space="all"):
 	var life=scope(d)
 	var session=scope(d)
 	for e in d.events.values():
+		var category=e.get("drill",{}).get("kind","range" if e.get("scene","range")=="range" else "depot")
+		if space!="all" and category!=space:
+			continue
 		var tag=("B" if e.orbit else "A") if e.has("orbit") else "legacy"
 		if filter_mode!="history" and (tag=="legacy" if filter_mode=="All" else tag!=filter_mode):
 			continue

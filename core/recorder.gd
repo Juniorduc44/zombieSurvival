@@ -131,6 +131,11 @@ func export_zip(s,final=false) -> String:
 		var m=group.session.total
 		summary+="%-10s %7d %7d %7d %9.2f\n"%[group.filter,m.shots,m.gun_hits,m.steps,m.meters]
 	var files={"normal_stats.json":JSON.stringify(normal).to_utf8_buffer(),"normal_movement.csv":Stats.Directions.export_csv(normal).to_utf8_buffer(),"legacy_stats.json":JSON.stringify(legacy).to_utf8_buffer(),"orbit_stats.json":JSON.stringify(orbit_stats).to_utf8_buffer(),"orbit_movement.csv":Stats.Directions.export_csv(orbit_stats).to_utf8_buffer(),"movement.csv":Stats.Directions.export_csv(totals).to_utf8_buffer(),"session.jsonl":FileAccess.get_file_as_bytes(path),"profile.json":JSON.stringify(data,"  ",false,true).to_utf8_buffer(),"summary.txt":summary.to_utf8_buffer(),"stats.json":JSON.stringify(totals,"  ",false,true).to_utf8_buffer(),"system.json":JSON.stringify(hardware,"  ").to_utf8_buffer()}
+	var history=[]
+	for e in data.events.values():
+		if e.has("drill") and e.seq>start_seq:
+			history.append(e)
+	files["drills.json"]=JSON.stringify({"events":history,"routes":routes,"probe":audit_bodies,"tick_hz":Engine.physics_ticks_per_second}, "  ").to_utf8_buffer()
 	if perf_file:
 		files["performance.csv"]=FileAccess.get_file_as_bytes(path+".csv")
 	if recovered!="":
@@ -146,3 +151,6 @@ func export_zip(s,final=false) -> String:
 	if zip.close()!=OK or DirAccess.rename_absolute(dst+".part",dst)!=OK:
 		return ""
 	return ProjectSettings.globalize_path(dst)
+
+var routes=[]
+var audit_bodies={}

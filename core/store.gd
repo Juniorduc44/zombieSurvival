@@ -180,7 +180,7 @@ func act(op:String,iid:String="",arg=null,request:String="") -> bool:
 func _apply(op:String,iid:String,arg,uid:String) -> bool:
 	if d.events.has(uid):
 		return reject("Duplicate request")
-	if op!="move" and not d.items.has(iid):
+	if op not in ["move","encounter"] and not d.items.has(iid):
 		return reject("No item selected")
 	# Clone mutable records. Prior event records are immutable.
 	var next=d.duplicate()
@@ -192,8 +192,14 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 	var carrying=x.get("location","")==d.bag
 	var e={"scene":scene_id,"session":session_id,"orbit":orbit_mode,"id":uid,"type":op,"schema":1,"actor":d.player,"seq":d.seq+1,"utc":Time.get_datetime_string_from_system(true)+"Z","item":iid,
 		"model":x.get("model",""),"from":x.get("location",""),"previous_owner":x.get("owner",""),"outcome":{}}
+	if not context.is_empty():
+		e.drill=context.duplicate(true)
 	var out=e.outcome
 	match op:
+		"encounter":
+			if iid!="" or context.is_empty() or not arg is Dictionary or not arg.has("result"):
+				return reject("Inactive drill")
+			e.outcome=arg.duplicate(true)
 		"move":
 			if iid!="":
 				return reject("No valid motion")
@@ -228,7 +234,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 			st.meters+=out.meters
 			st.steps+=out.steps
 		"equip","use","reload","cancel_reload":
-			var msg=Training.apply(next,x,op,arg,out)
+			var msg=Training.apply(next,x,op,arg,out,live,scene_id)
 			if msg!="":
 				return reject(msg)
 		"inspect":
@@ -299,7 +305,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 
 # Each checkpoint forks once. Older snapshots are only read, even on failure.
 func open_revision(dir:String) -> bool:
-	var versions=["v1","070","071","072","073","074","075","076","077","077a","080a"]
+	var versions=["v1","070","071","072","073","074","075","076","077","077a","080a","080b"]
 	var i=versions.find(BUILD.replace(".",""))
 	var dest=dir+"range_"+versions[i]+".bin"
 	for n in range(i,-1,-1):
@@ -321,3 +327,5 @@ func open_revision(dir:String) -> bool:
 
 var scene_id="range"
 var session_id=""
+var context={}
+var live=""

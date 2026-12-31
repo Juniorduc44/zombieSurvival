@@ -107,7 +107,7 @@ func direction():
 func arc():
 	var start=g.player.position+Vector3.UP*g.eye_height()
 	var end=g.aim_start()-g.aim_basis().z*31
-	var aim=g.ray(g.aim_start(),end)
+	var aim=g.ray(g.aim_start(),end,g.weapon_layers())
 	if aim:
 		end=aim.position-g.aim_basis().z*.08
 	var points=[start]
@@ -116,7 +116,7 @@ func arc():
 	for i in range(1,25):
 		var t=i/24.0
 		var p=start.lerp(end,t)+Vector3.UP*(4*lift*t*(1-t))
-		result=g.ray(points.back(),p)
+		result=g.ray(points.back(),p,g.weapon_layers())
 		if result:
 			points.append(result.position)
 			break

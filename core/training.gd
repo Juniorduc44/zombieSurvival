@@ -13,7 +13,7 @@ static func available(d,k):
 			total+=units(box)
 	return total
 
-static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary)->String:
+static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary,live="",scene="range")->String:
 	if x.location!=next.bag or x.kind>4:
 		return "Select a carried weapon"
 	var m=x.metrics
@@ -61,14 +61,16 @@ static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary)
 		out.aimed=targets.aimed
 		out.mode=targets.mode
 		out.reason=targets.get("reason","")
+		if targets.has("attack"):
+			out.attack=targets.attack.duplicate(true)
 		for c in targets.contacts:
-			if not Catalog.TARGETS.has(c.target) or (c.zone!="area" if x.kind==4 else not regions.has(c.zone)) or not is_finite(c.meters) or c.meters<0 or distinct.has(c.target):
+			if (not Catalog.TARGETS.has(c.target) if scene=="range" else live=="" or live!=c.target) or (c.zone!="area" if x.kind==4 else not regions.has(c.zone)) or not is_finite(c.meters) or c.meters<0 or distinct.has(c.target):
 				return "Invalid contact"
 			distinct[c.target]=true
 			out.contacts.append({"target":c.target,"zone":c.zone,"meters":c.meters,"damage":defn.power})
 		targets=[]
 	for t in targets:
-		if not Catalog.TARGETS.has(t):
+		if scene!="range" or not Catalog.TARGETS.has(t):
 			return "Unknown target"
 		distinct[t]=true
 	if defn.cap>0:
@@ -91,5 +93,6 @@ static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary)
 	m.strikes+=distinct.size()
 	m.damage+=out.damage
 	for t in distinct:
-		next.damage[t]+=defn.power
+		if Catalog.TARGETS.has(t):
+			next.damage[t]+=defn.power
 	return ""

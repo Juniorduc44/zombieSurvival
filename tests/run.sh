@@ -27,3 +27,4 @@ check views
 identity
 check range
 check depot
+check rig

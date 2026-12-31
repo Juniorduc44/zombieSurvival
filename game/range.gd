@@ -104,7 +104,7 @@ func clear_pose(low,bent,angle):
 	check.radius=.33
 	check.height=1.92 if low else 1.51 if bent else 1.86
 	q.shape=check
-	q.collision_mask=3
+	q.collision_mask=11
 	var y=check.radius if low else check.height*.5
 	q.transform=Transform3D(stance_basis(low,angle),player.global_position+Vector3.UP*(y+.013))
 	return get_world_3d().direct_space_state.intersect_shape(q,1).is_empty()
@@ -155,7 +155,7 @@ func _ready():
 	depot.portal(calibration)
 	add_child(player)
 	player.collision_layer=4
-	player.collision_mask=3
+	player.collision_mask=11
 	var shape=CollisionShape3D.new()
 	shape.shape=CapsuleShape3D.new()
 	shape.shape.radius=.33
@@ -165,6 +165,7 @@ func _ready():
 	capsule=shape
 	actor=room.group(player)
 	rig=room.operator_body(actor)
+	body.build(self,s.d.player,16,rig,room)
 	add_child(cam)
 	cam.current=true
 	cam.near=.045
@@ -176,6 +177,7 @@ func _ready():
 	handling.setup(self)
 	selected=s.d.active if s.d.active!="" else s.held().front() if not s.held().is_empty() else ""
 	ready_for_play=true
+	drill.setup(self)
 	camera()
 	refresh()
 	if folder=="user://":
@@ -206,6 +208,7 @@ func exit_range():
 
 func _exit_tree():
 	if ready_for_play:
+		drill.close()
 		handling.interrupt("exit")
 		checkpoint()
 		recorder.close_session(s)
@@ -265,7 +268,7 @@ func _input(event):
 			orbit(not orbiting)
 		elif event.pressed and hud.page in ["travel","journal"]:
 			hud.mode_index=(hud.mode_index+1)%3
-			hud.journal=hud.Stats.compute(s.d,recorder.start_seq,hud.FILTERS[hud.mode_index])
+			hud.rebuild()
 			hud.render_page()
 		return
 	if orbiting and event is InputEventMouseMotion and hud.page=="":
@@ -299,7 +302,27 @@ func _input(event):
 		return
 	if k in [KEY_J,KEY_K] and hud.page=="":
 		hud.mode_index=1 if orbiting else 0
-	if k==KEY_L and hud.page=="":
+	if hud.page=="journal" and k==KEY_Y:
+		hud.group_index=(hud.group_index+1)%hud.GROUPS.size()
+		hud.rebuild()
+		hud.render_page()
+	elif hud.page=="drills" and k>=KEY_1 and k<=KEY_4:
+		menu("")
+		drill.start(k-KEY_1)
+	elif k==KEY_N and outside() and hud.page in ["","drills"]:
+		menu("drills" if hud.page=="" else "")
+	elif k==KEY_T and outside() and hud.page=="":
+		drill.start(drill.index)
+	elif k==KEY_BACKSPACE and outside() and hud.page in ["","pause"]:
+		menu("")
+		drill.abort()
+	elif k==KEY_U and outside() and hud.page=="":
+		drill.guide_on=not drill.guide_on
+		drill.draw_path()
+	elif k==KEY_O and hud.page=="":
+		drill.debug=not drill.debug
+		hud.note("Region overlay   /   "+("ON" if drill.debug else "OFF"))
+	elif k==KEY_L and hud.page=="":
 		transfer()
 	elif k==KEY_X and hud.page=="":
 		if orbiting:
@@ -372,6 +395,8 @@ func _physics_process(dt):
 	handling.advance(dt)
 	var dir=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	drive(dir,Input.is_key_pressed(KEY_SHIFT),dt)
+	if outside():
+		drill.tick(dt)
 	camera()
 	handling.trigger()
 	find_focus()
@@ -454,6 +479,8 @@ func drive(dir:Vector2,sprint:bool,dt:float):
 		var offset=Vector3(.0,.07,-.068) if k<=2 else Vector3(0,0,-.079) if k==3 else Vector3.ZERO
 		held_prop.position=Vector3(0,-.513,-.158)+hand*Basis(Vector3.RIGHT,pitch)*offset
 	actor.rotation.y=yaw
+	body.debug=drill.debug and actor.visible
+	body.sync(dt)
 
 func ray(start:Vector3,end:Vector3,layers=3):
 	var q=PhysicsRayQueryParameters3D.create(start,end,layers)
@@ -485,7 +512,7 @@ func camera():
 			view_prop.basis=Basis.from_euler(Vector3(pose.x*.45,pose.y*.33,pose.z))*Basis(Vector3.UP,PI*.5)
 		return
 	if knife_active():
-		var forward_hit=ray(pivot,pivot-cam.basis.z*55)
+		var forward_hit=ray(pivot,pivot-cam.basis.z*55,weapon_layers())
 		var aim=forward_hit.get("position",pivot-cam.basis.z*4.0)
 		var dest=pivot+cam.basis.y*.41+cam.basis.z*(1.28 if aiming else 2.32)
 		var wall=ray(pivot,dest)
@@ -545,6 +572,9 @@ func action(op):
 	if outside() and op in ["drop","place"]:
 		return decline(op,"Return to the range with L to drop or place items")
 	if op=="collect":
+		if outside() and in_reach(depot.PANEL):
+			menu("drills")
+			return true
 		if in_reach(depot.RETURN if outside() else depot.ENTRY) and focus=="":
 			return transfer()
 		key=focus
@@ -642,7 +672,9 @@ func refresh():
 		hud.hint="Find the equipment behind booth 02    /    Q   Turn around"
 	if outside():
 		hud.scene_status=("READY BAY" if player.position.z> -8 else "BAY 03" if player.position.z< -45 else "APRON")+"    /    DEPOT"
-		hud.hint="E   Return to range" if in_reach(depot.RETURN) else "Explore Bay 03      /      L   Return to range"
+		hud.hint="E   Return to range" if in_reach(depot.RETURN) else "E   Drill console" if in_reach(depot.PANEL) else "N   Select drill       /       L   Return to range"
+		if drill.phase!="idle":
+			hud.hint=drill.hint()
 	elif focus=="" and station<0 and in_reach(depot.ENTRY):
 		hud.hint="E   Enter ambulance depot"
 	if equipped!=d.active:
@@ -716,13 +748,15 @@ func orbit_reticle():
 	projected=null
 	var start=aim_start()
 	var end=start-aim_basis().z*55
-	var p=ray(start,end).get("position",end)
+	var p=ray(start,end,weapon_layers()).get("position",end)
 	if not cam.is_position_behind(p):
 		var pixel=cam.unproject_position(p)
 		if get_viewport().get_visible_rect().has_point(pixel):
 			projected=pixel
 
 func use_active(uid=""):
+	if outside() and drill.phase not in ["idle","running"]:
+		return false
 	var key=s.d.active
 	if key=="":
 		return decline("use","Collect a weapon at the rear wall")
@@ -742,7 +776,7 @@ func use_active(uid=""):
 		hit=arc.hit
 	else:
 		var direction=handling.direction() if x.kind<3 else -aim_basis().z
-		hit=ray(start,start+direction*55)
+		hit=ray(start,start+direction*55,weapon_layers())
 		if hit:
 			var obstruction=ray(origin,hit.position,1)
 			if obstruction and origin.distance_to(obstruction.position)+.01<origin.distance_to(hit.position):
@@ -756,7 +790,7 @@ func use_active(uid=""):
 		# A visible point from the camera must also have a clear path from the character.
 		var clear=ray(origin,p,1).is_empty()
 		if x.kind==4:
-			var centers={} if outside() else room.targets
+			var centers=drill.centers() if outside() else room.targets
 			for name_key in centers:
 				var center=centers[name_key]
 				if p.distance_to(center)<=cfg.radius and ray(p+hit.normal*.05,center,1).is_empty():
@@ -770,6 +804,10 @@ func use_active(uid=""):
 			reason="Blocked"
 	var mode="auto" if x.kind==1 and handling.auto_mode else "semi" if x.kind<3 else "strike" if x.kind==3 else "throw"
 	var payload={"mode":mode,"contacts":affected,"aimed":aiming,"reason":reason if affected.is_empty() else ""}
+	if outside() and drill.phase=="running":
+		if hit and affected.is_empty() and hit.collider.collision_layer==1:
+			payload.reason="Blocked"
+		payload.attack=drill.shot(payload,hit,origin,key)
 	if not commit("use",key,payload,uid):
 		return false
 	var out=s.d.events[s.last_event].outcome
@@ -785,7 +823,10 @@ func use_active(uid=""):
 	if out.hit:
 		hud.hit_timer=.21
 		for c in out.contacts:
-			room.flash(c.target,c.zone)
+			if outside():
+				drill.enemy.flash(c.zone)
+			else:
+				room.flash(c.target,c.zone)
 		var c0=out.contacts[0]
 		if indicators:
 			var line="%d area contacts"%out.contacts.size() if x.kind==4 else "%s    /    %s    ·    %.2f m"%[c0.target.to_upper(),c0.zone.capitalize(),c0.meters]
@@ -794,9 +835,17 @@ func use_active(uid=""):
 				line+="    ·    %.2f XP preview   (+%.2f%%)"%[out.xp_preview.total,out.xp_preview.bonus_percent]
 			hud.note(line,1.35)
 	else:
-		hud.note(reason,.92)
+		hud.note(payload.reason,.92)
+	if out.has("attack"):
+		drill.resolve(out.attack)
 	refresh()
 	return true
+
+var body=preload("res://game/body.gd").new()
+var drill=preload("res://game/drill.gd").new()
+
+func weapon_layers():
+	return 33 if outside() else 3
 
 var calibration=Node3D.new()
 var depot=preload("res://game/depot.gd").new()
@@ -816,6 +865,7 @@ func place_player(where):
 	capsule.shape.height=1.86
 	player.velocity=Vector3.ZERO
 	player.position=where
+	player.force_update_transform()
 	yaw=0
 	pitch=-.055
 	orbit_yaw=PI
@@ -830,7 +880,15 @@ func transfer():
 		return false
 	handling.held=false
 	handling.fx.preview([])
+	for m in handling.fx.marks:
+		m.queue_free()
+	handling.fx.marks.clear()
+	for t in handling.fx.transient:
+		t.node.queue_free()
+	handling.fx.transient.clear()
 	if outside():
+		if not drill.stop():
+			return false
 		remove_child(yard)
 		add_child(calibration)
 		s.scene_id="range"

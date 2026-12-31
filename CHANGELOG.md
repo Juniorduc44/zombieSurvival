@@ -1,3 +1,7 @@
+## v0.8.0b — Moving trainer
+
+480 headless checks passed. Shared query rig, four timed drills, session traces, J activity filters and the region overlay. See docs/moving_v0.8.0b.md.
+
 ## v0.8.0a — Depot walkthrough
 
 380 headless checks passed, including five round trips, migration, cover, orbit, and movement accounting. See docs/depot_v0.8.0a.md.

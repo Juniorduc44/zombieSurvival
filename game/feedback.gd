@@ -108,6 +108,8 @@ func respond(k,hit,path,contact):
 	if hit.is_empty():
 		return
 	var p=hit.position+hit.normal*.005
+	if contact and g.outside():
+		return
 	var stamp=g.room.box(g,p,Vector3(.037,.037,.012),"181f20",true)
 	if hit.normal.length()>.8:
 		stamp.look_at(p+hit.normal,Vector3.UP if absf(hit.normal.y)<.95 else Vector3.RIGHT)

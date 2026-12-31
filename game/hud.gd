@@ -25,6 +25,11 @@ var numbers=""
 var mode_index=0
 const FILTERS=["A","B","All"]
 var journal={}
+var group_index=0
+const GROUPS=["all","range","mannequin","depot"]
+func rebuild():
+	journal=Stats.compute(game.s.d,game.recorder.start_seq,FILTERS[mode_index],GROUPS[group_index] if page=="journal" else "all")
+
 var scope_index=0
 var item_index=0
 var keys=[]
@@ -83,7 +88,7 @@ func show_page(which:String,iid=""):
 	picked=iid
 	sheet.visible=which!=""
 	if page in ["journal","travel"]:
-		journal=Stats.compute(game.s.d,game.recorder.start_seq,FILTERS[mode_index])
+		rebuild()
 		keys=journal.session.instances.keys()
 		item_index=maxi(0,keys.find(game.s.d.active))
 	if which!="":
@@ -151,8 +156,9 @@ func render_page():
 			text+=Stats.Directions.display(line)
 			controls.text="B   A / B / All     ↑↓ Scope     ←→ Weapon     Scroll   Sprint details     J   Combat     K   Close"
 		else:
+			text+="[color=#ffba53]Y    /    "+GROUPS[group_index].to_upper()+"[/color]     •     All, range, mannequin, depot free practice\n\n"
 			text+=Stats.display(line)
-			controls.text="B   A / B / All     ↑↓ Scope     ←→ Weapon     Scroll   Regions     K   Movement     J   Close"
+			controls.text="B   A / B / All     Y   Activity    ↑↓ Scope     ←→ Weapon     Scroll   Regions     K   Movement     J   Close"
 	elif page=="anatomy":
 		title.text="IMPACT HISTORY     /     19 REGIONS"
 		text=preload("res://core/anatomy.gd").table(d)
@@ -199,11 +205,29 @@ func render_page():
 			text+="#%d   %s   %s\n"%[e.seq,e.type,e.id]
 			text+=(game.item_label(e.item)+"   " if e.item!="" else "")+("Committed" if e.outcome.is_empty() else JSON.stringify(e.outcome))+"\n"
 		controls.text="Drag to select IDs     /     CTRL+C   Copy     /     Scroll for events     /     F8   Export     /     ESC   Close"
+	elif page=="drills":
+		title.text="BAY 03     /     MOVING MANNEQUIN"
+		text="""[color=#8dd6bc]CHOOSE A ROUTE     /     PRESS A NUMBER TO BEGIN[/color]
+
+1     CROSSING           8 m ahead. Track the mannequin across the apron and back.
+
+2     OCCLUSION        Watch it pass behind the ambulance and through the service gate.
+
+3     APPROACH          A straight 45 m sightline along the measured lane.
+
+4     CONTACT             A dry run from 12 m to 2 m. The mannequin cannot attack.
+
+[color=#ffba53]Each selection places you at the firing mark and starts a three-second countdown.[/color]
+Movement, orbit and reload remain available. The clock stops while a menu is open.
+Standing in the path will stop the drill. Travel and resets preserve the rounds you spent.
+
+U   Path markers      O   Hit regions      T   Repeat      BACKSPACE   Abort to ready bay"""
+		controls.text="1 – 4   Begin      /      ESC   Resume      /      N   Close"
 	elif page=="pause":
 		title.text="RANGE   /   01       •       CONTROLS"
 		text="""[color=#ffba53]GET STARTED[/color]
 Turn around with Q and walk up to the equipment wall. Aim at an item and press E.
-L   Switch rooms     •     E   Use east shutter or south return panel
+L   Switch rooms     •     N   Depot drills     T   Repeat     O   Regions     BACKSPACE   Abort
 
 X   Perspective     B   Toggle orbit    RMB + mouse   Steer
 WASD   Move       SHIFT   Sprint       MOUSE   Look       Q   Turn around
@@ -266,6 +290,8 @@ func _draw():
 		if hint!="":
 			draw_rect(Rect2(size.x*.5-325,size.y-164,650,49),INK)
 			label(Vector2(size.x*.5-320,size.y-133),hint,18,TEXT,640,HORIZONTAL_ALIGNMENT_CENTER)
+	if page=="":
+		game.drill.display(self)
 	if game.show_perf and not game.recorder.last.is_empty():
 		var m=game.recorder.last
 		draw_rect(Rect2(31,109,322,62),INK)
