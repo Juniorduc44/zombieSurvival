@@ -1,9 +1,10 @@
 extends RefCounted
-# v0.7.3 | Derived on demand from immutable events, never from attempted input.
+# v0.7.4 | Derived on demand from immutable events, never from attempted input.
+const Directions=preload("res://core/directions.gd")
 const Anatomy=preload("res://core/anatomy.gd")
 
 static func blank():
-	var result={"regions":{},"preview_base":0.0,"preview_distance":0.0,"preview_total":0.0,"scored_hits":0}
+	var result={"tracked_jumps":0,"air_seconds":0.0,"crawl_strokes":0,"directions":Directions.bins(),"unclassified_steps":0,"unclassified_travel":0.0,"regions":{},"preview_base":0.0,"preview_distance":0.0,"preview_total":0.0,"scored_hits":0}
 	for z in Anatomy.parts():
 		result.regions[z]=0
 	for k in ["uses","equips","switches","hits","damage","targets","shots","gun_hits","wasted","aimed","aimed_hits","hip","hip_hits","unknown_aim","unknown_contacts","contacts","areas","heads","hands","legs","feet","reloads","reloaded","refills","interrupts","pickups","recoveries","drops","steps","jumps","crouches","prone_entries"]:
@@ -29,6 +30,11 @@ static func add(m,e):
 		"drop":
 			m.drops+=1
 		"move":
+			Directions.accumulate(m,o)
+			if o.has("directions"):
+				m.air_seconds+=o.air_seconds
+				m.crawl_strokes+=o.crawl_strokes
+				m.tracked_jumps+=o.jumps
 			m.steps+=o.steps
 			m.meters+=o.meters
 			if not o.has("walking"):
@@ -120,7 +126,7 @@ static func display(m):
 	text+="[color=#8dd6bc]HANDLING[/color]\nUses   %d      Share   %s      Equipped   %.1f s      Equips   %d      Switches   %d\n"%[m.uses,pct(m.use_share),m.seconds,m.equips,m.switches]
 	text+="Reloads   %d      Interrupted   %d      Pickups   %d      Recovered   %d      Drops   %d\n\n"%[m.reloads,m.interrupts,m.pickups,m.recoveries,m.drops]
 	text+="[color=#8dd6bc]MOVEMENT    %.1f m      ·      %d STEPS[/color]\nWalk   %.1f m     Sprint   %.1f m     Crouch   %.1f m     Prone   %.1f m     Air   %.1f m     Legacy   %.1f m\n"%[m.meters,m.steps,m.walking,m.sprinting,m.crouching,m.crawling,m.air,m.unclassified_m]
-	text+="Jumps   %d      Crouch entries   %d      Prone entries   %d\n\n"%[m.jumps,m.crouches,m.prone_entries]
+	text+="K   Directions       Jumps   %d      Crouch entries   %d      Prone entries   %d\n\n"%[m.jumps,m.crouches,m.prone_entries]
 	for z in m.regions:
 		text+="%s    %d\n"%[z.capitalize(),m.regions[z]]
 	return text

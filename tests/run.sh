@@ -21,5 +21,6 @@ check anatomy
 check handling
 check journal
 check controls
+check movement
 identity
 check range

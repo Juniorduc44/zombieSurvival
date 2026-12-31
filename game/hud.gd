@@ -1,5 +1,5 @@
 extends Control
-# v0.7.3
+# v0.7.4
 const INK=Color("101719ef")
 const TEXT=Color("f2f0e5")
 const GOLD=Color("ffba53")
@@ -80,7 +80,7 @@ func show_page(which:String,iid=""):
 	page=which
 	picked=iid
 	sheet.visible=which!=""
-	if page=="journal":
+	if page in ["journal","travel"]:
 		journal=Stats.compute(game.s.d,game.recorder.start_seq)
 		keys=journal.session.instances.keys()
 		item_index=maxi(0,keys.find(game.s.d.active))
@@ -125,12 +125,12 @@ func render_page():
 			text+="\n\nFace a matching empty slot and press X to place your selection."
 		else:
 			text="Your pack is empty.\n\nTurn around with Q. Approach a rack or table, line up the marker and press E."
-	elif page=="journal":
+	elif page in ["journal","travel"]:
 		var scope_label=["SESSION","LIFETIME","SESSION   /   MODEL","LIFETIME   /   MODEL","SESSION   /   INSTANCE","LIFETIME   /   INSTANCE"][scope_index]
 		var bucket=journal.session if scope_index%2==0 else journal.lifetime
 		var key=keys[item_index]
 		var model=d.items[key].model
-		title.text="COMBAT RECORD    /    "+scope_label
+		title.text=("MOVEMENT    /    " if page=="travel" else "COMBAT RECORD    /    ")+scope_label
 		var line=bucket.total
 		if scope_index>=4:
 			line=bucket.instances[key]
@@ -138,8 +138,12 @@ func render_page():
 		elif scope_index>=2:
 			line=bucket.models[model]
 			text="[color=#ffba53]"+d.catalog[model].name+"    /    All copies[/color]"+"\n"
-		text+=Stats.display(line)
-		controls.text="UP / DOWN   Change scope      LEFT / RIGHT   Weapon      Scroll   Regions      F8   Export      J   Close"
+		if page=="travel":
+			text+=Stats.Directions.display(line)
+			controls.text="UP / DOWN   Scope     LEFT / RIGHT   Weapon     Scroll   Sprint details     J   Combat     K   Close"
+		else:
+			text+=Stats.display(line)
+			controls.text="UP / DOWN   Scope     LEFT / RIGHT   Weapon     Scroll   Regions     K   Movement     J   Close"
 	elif page=="anatomy":
 		title.text="IMPACT HISTORY     /     19 REGIONS"
 		text=preload("res://core/anatomy.gd").table(d)
@@ -199,7 +203,7 @@ X   Place selection in a matching slot or return it near its original position
 LEFT CLICK   Use       RIGHT CLICK   Aim       R   Reload       V   Rifle mode       T   Resupply
 
 C   Crouch      LEFT CTRL   Prone      SPACE   Jump      H   Damage labels\nJ   Combat record + XP preview       F4   Anatomy
-F2   Performance      P   Screenshot
+K   Movement by direction       F2   Performance      P   Screenshot
 TAB   Local records       F3   Diagnostics       F8   Export a local playtest ZIP
 F9   Open save folder       ESC   Resume       F10   Save and exit
 
@@ -232,7 +236,7 @@ func _draw():
 		draw_rect(Rect2(30,size.y-85,399,57),INK)
 		label(Vector2(48,size.y-51),numbers,17)
 		draw_rect(Rect2(size.x-502,size.y-85,470,57),INK)
-		label(Vector2(size.x-484,size.y-51),"I  Pack    TAB  Stats    J  Combat    F8  Log    ESC  Help",16)
+		label(Vector2(size.x-484,size.y-51),"I  Pack   TAB  Stats   J  Combat   K  Moves   ESC  Help",16)
 		for v in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:
 			draw_line(mid+v*4,mid+v*11,Color("141b1d99"),4)
 			draw_line(mid+v*4,mid+v*11,TEXT,1.65)

@@ -119,9 +119,11 @@ func export_zip(s,final=false) -> String:
 	summary+="Damage %d   Hit XP preview %.2f   Distance portion %.2f   Scored hits %d\n"%[a.damage,a.preview_total,a.preview_distance,a.scored_hits]
 	summary+="Crawled %.2f m   Prone entries %d\n"%[a.crawling,a.prone_entries]
 	summary+="Travel %.2f m   %d jumps   %d reloads   %d interruptions\n"%[a.meters,a.jumps,a.reloads,a.interrupts]
+	var back=Stats.Directions.subtotal(a.directions,["backward","backward_left","backward_right"])
+	summary+="Back incl diagonals %d steps   %d of them sprinting   Crawl %d strokes   Air %.2f s\\n"%[back.steps,back.sprinting.steps,a.crawl_strokes,a.air_seconds]
 	summary+="Performance samples %d   Engine static peak %.2f MiB\n"%[samples,peak]
 	summary+="Screenshots saved separately   %d\n"%screenshots.size()
-	var files={"session.jsonl":FileAccess.get_file_as_bytes(path),"profile.json":JSON.stringify(data,"  ",false,true).to_utf8_buffer(),"summary.txt":summary.to_utf8_buffer(),"stats.json":JSON.stringify(totals,"  ",false,true).to_utf8_buffer(),"system.json":JSON.stringify(hardware,"  ").to_utf8_buffer()}
+	var files={"movement.csv":Stats.Directions.export_csv(totals).to_utf8_buffer(),"session.jsonl":FileAccess.get_file_as_bytes(path),"profile.json":JSON.stringify(data,"  ",false,true).to_utf8_buffer(),"summary.txt":summary.to_utf8_buffer(),"stats.json":JSON.stringify(totals,"  ",false,true).to_utf8_buffer(),"system.json":JSON.stringify(hardware,"  ").to_utf8_buffer()}
 	if perf_file:
 		files["performance.csv"]=FileAccess.get_file_as_bytes(path+".csv")
 	if recovered!="":

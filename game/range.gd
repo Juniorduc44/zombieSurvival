@@ -1,5 +1,5 @@
 extends Node3D
-# v0.7.3 | game controller
+# v0.7.4 | game controller
 const Store=preload("res://core/store.gd")
 var s=Store.new()
 var recorder=preload("res://core/recorder.gd").new()
@@ -18,6 +18,7 @@ var yaw=0.0
 var pitch=-.038
 var aiming=false
 var gait=0.0
+var crawl_gait=0.0
 var unflushed=0.0
 var interval=0.0
 var pose_interval=0.0
@@ -30,8 +31,9 @@ var was_running=false
 var indicators=true
 var handling=preload("res://game/handling.gd").new()
 
-const BLANK={"meters":0.0,"walking":0.0,"sprinting":0.0,"crouching":0.0,"crawling":0.0,"prone_entries":0,"air":0.0,"seconds":0.0,"crouches":0,"jumps":0}
+const BLANK={"air_seconds":0.0,"meters":0.0,"walking":0.0,"sprinting":0.0,"crouching":0.0,"crawling":0.0,"prone_entries":0,"air":0.0,"seconds":0.0,"crouches":0,"jumps":0}
 var movement=BLANK.duplicate()
+var travel=preload("res://core/directions.gd").new()
 var crouched=false
 var prone=false
 var rising=false
@@ -110,6 +112,8 @@ func _ready():
 		add_child(err)
 		push_error(err.text)
 		return
+	travel.begin(s.d.stats)
+	crawl_gait=travel.crawl_carry*PI/travel.stride
 	recorder.start(s,folder)
 	room.build(self,s)
 	add_child(player)
@@ -177,7 +181,7 @@ func commit(op:String,key="",arg=null,uid=""):
 	return ok
 
 func checkpoint():
-	if unflushed>0 or movement.seconds>0 or movement.prone_entries or movement.crouches or movement.jumps:
+	if unflushed>0 or movement.seconds>0 or movement.air_seconds>0 or movement.prone_entries or movement.crouches or movement.jumps:
 		movement.meters=unflushed
 		if not commit("move","",movement):
 			return false
@@ -196,6 +200,7 @@ func menu(which,key=""):
 	if not handling.interrupt("menu"):
 		return
 	checkpoint()
+	travel.stop()
 	aiming=false
 	hud.show_page(which,key)
 	recorder.line("panel",{"page":which,"item":key})
@@ -250,7 +255,9 @@ func _input(event):
 		show_perf=not show_perf
 	elif k==KEY_J:
 		menu("" if hud.page=="journal" else "journal")
-	elif hud.page=="journal" and k in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+	elif k==KEY_K:
+		menu("" if hud.page=="travel" else "travel")
+	elif hud.page in ["journal","travel"] and k in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
 		hud.cycle(k)
 	elif k==KEY_F4:
 		menu("" if hud.page=="anatomy" else "anatomy")
@@ -320,21 +327,28 @@ func drive(dir:Vector2,sprint:bool,dt:float):
 	player.velocity.y=vertical
 	var start=player.position
 	player.move_and_slide()
+	if not player.is_on_floor():
+		movement.air_seconds+=dt
 	var meters=Vector2(player.position.x-start.x,player.position.z-start.z).length()
-	if dir!=Vector2.ZERO and meters>0.000001 and meters<=5.4*dt+.002:
+	# Ignore vertical motion, idle correction and physics separation. Keep the true slide.
+	if dir!=Vector2.ZERO and meters>.00001 and meters<=5.4*dt+.002:
+		var delta=player.position-start
+		var category="air" if not player.is_on_floor() or (airborne and vertical< -1.7) else "crawling" if prone else "crouching" if crouched else "sprinting" if sprint and not aiming else "walking"
 		unflushed+=meters
-		var category="air" if airborne and not player.is_on_floor() else "crawling" if prone else "crouching" if crouched else "sprinting" if sprint and not aiming else "walking"
 		movement[category]+=meters
-		if category!="air":
-			gait+=meters*PI/.75
-			handling.steps+=meters
-		if handling.steps>=.75:
-			handling.steps-=.75
+		var earned=travel.record(movement,delta,yaw,category,dt)
+		if category=="crawling":
+			crawl_gait+=meters*PI/travel.stride
+		elif category!="air":
+			gait+=meters*PI/travel.stride
+		if earned>0:
 			handling.fx.sound("step")
+	else:
+		travel.stop()
 	interval+=dt
 	if interval>=2.0:
 		checkpoint()
-	var stride=sin(gait)*.44 if meters>.00001 and dir!=Vector2.ZERO else 0.0
+	var stride=sin(crawl_gait if prone else gait)*.44 if meters>.00001 and dir!=Vector2.ZERO else 0.0
 	rig.torso.rotation.x=-1.41 if prone else 0.0
 	rig.torso.position=Vector3(0,.268+abs(stride)*.026,-.046) if prone else Vector3(0,(.67 if crouched else 1.02)+abs(stride)*.051,0)
 	for j in 2:
@@ -486,7 +500,7 @@ func refresh():
 		hud.scene_status+="    /    PRONE"
 	elif crouched:
 		hud.scene_status+="    /    CROUCH"
-	hud.numbers="PACK   %02d / 23       %.1f m       ~%d steps"%[s.held().size(),d.stats.meters+unflushed,int((d.stats.meters+unflushed)/d.stats.stride)]
+	hud.numbers="PACK   %02d / 23       %.1f m       ~%d steps"%[s.held().size(),d.stats.meters+unflushed,d.stats.steps+movement.get("footsteps",0)]
 	hud.active_text=item_label(d.active) if d.active!="" else "Hands free"
 	hud.rounds="Q   Turn around"
 	if d.active!="":

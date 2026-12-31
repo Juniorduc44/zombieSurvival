@@ -1,10 +1,10 @@
-# Range 01 · Playtest report v0.7.3
+# Range 01 · Playtest report v0.7.4
 
-By default Pop!_OS stores the files in ~/.local/share/range01. A custom XDG_DATA_HOME replaces ~/.local/share. Close the game before copying or backing up profiles. The report is for review. It cannot restore a character. Back up the range_073.bin file and its .initialized marker together.
+By default Pop!_OS stores the files in ~/.local/share/range01. A custom XDG_DATA_HOME replaces ~/.local/share. Close the game before copying or backing up profiles. The report is for review. It cannot restore a character. Back up the range_074.bin file and its .initialized marker together.
 
 ## What to send
 
-Use the newest Range01_v0.7.3_*_exit.zip. The eight-character session code also identifies any separate PNGs. Review the archive before sharing. The trace includes in-game positions, view changes, actions, local identifiers and times. The engine log may include local paths and hardware details. The export removes per-item seed_hex and excludes screenshots. No data is uploaded automatically.
+Use the newest Range01_v0.7.4_*_exit.zip. The eight-character session code also identifies any separate PNGs. Review the archive before sharing. The trace includes in-game positions, view changes, actions, local identifiers and times. The engine log may include local paths and hardware details. The export removes per-item seed_hex and excludes screenshots. No data is uploaded automatically.
 
 | File | Contents |
 |---|---|
@@ -31,6 +31,6 @@ Accepted item and combat actions update the checksummed snapshot immediately. Mo
 
 Each build forks once. Moving backward and playing an earlier build does not synchronize changes into a newer one. Save and report size grow with the event history. On long stress tests watch F2 for spikes during firing. Reports and traces stay on disk until you remove them. Keep save files separate from reports.
 
-## Changes in 0.7.3
+## Changes in 0.7.4
 
 The current revision stores crawling metres, prone entries and an XP preview. Search stats.json for crawling, prone_entries, scored_hits, preview_base, preview_distance and preview_total. Each new direct firearm hit preserves the rule revision, base, bonus percentage, bonus amount and total under outcome.xp_preview in profile.json. Earlier hits still count toward damage and accuracy. The preview starts at zero on upgrade. No character ranks change.

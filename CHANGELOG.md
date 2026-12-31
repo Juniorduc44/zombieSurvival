@@ -24,3 +24,9 @@ Godot 4.8 headless suite passed 236 checks including repeated regression cases. 
 R reloads and can queue during draw. X places equipment. Left Ctrl toggles prone with a horizontal collider, crawling, a lowered camera and clearance checks. C still crouches. Statistics include prone travel and entries. Firearm hits show damage and distance-based training XP separately. J and exports include the preview. The new save forks from 0.7.2 or the newest earlier profile once. No previous profile is overwritten.
 
 Godot 4.8 passed 270 headless checks including repeated regression cases. See docs/tests_v0.7.3.txt. The migration test uses a synthetic 0.7.2 save with an empty rifle and 48 rounds in reserve. Kill, assist and stacking checks use standalone simulations. Physical keyboard input, animation appearance, audio output and GPU rendering require a graphical playtest.
+
+## 0.7.4 · Directional movement
+
+Added eight movement directions, backward and diagonal summaries, per-mode starts and time, crouch steps, crawl strokes, separate airborne travel and airtime, K movement panel and movement.csv. A 0.75 m estimate credits each completed step once. The previous profile stays intact and historical directions are left unknown.
+
+Godot 4.8 passed 298 headless checks including repeated regression cases. See docs/tests_v0.7.4.txt. These cover eight headings, wall contact and sliding, rotation, ground travel, vertical and diagonal jumps, crouching, crawling, persistence, equipment and report scopes. Visual output and the feel of physical input still require a desktop playtest.

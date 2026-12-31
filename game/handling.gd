@@ -11,7 +11,6 @@ var queued=false
 var load_key=""
 var kick=0.0
 var swing=0.0
-var steps=0.0
 var rng=RandomNumberGenerator.new()
 
 func setup(game):

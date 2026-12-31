@@ -1,4 +1,5 @@
 extends RefCounted
+const Directions=preload("res://core/directions.gd")
 const Training = preload("res://core/training.gd")
 const ID = preload("res://core/identity.gd")
 const Catalog = preload("res://core/catalog.gd")
@@ -194,7 +195,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 			if iid!="":
 				return reject("No valid motion")
 			if arg is Dictionary:
-				for field in ["meters","seconds","walking","sprinting","crouching","crawling","prone_entries","air","jumps","crouches"]:
+				for field in ["meters","seconds","air_seconds","walking","sprinting","crouching","crawling","prone_entries","air","jumps","crouches"]:
 					if not arg.has(field) or typeof(arg[field]) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(arg[field]) or arg[field]<0:
 						return reject("Invalid movement record")
 					out[field]=arg[field]
@@ -204,11 +205,25 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 				out.meters=arg
 			else:
 				return reject("No valid motion")
+			if arg is Dictionary:
+				out.directions=arg.get("directions",{}).duplicate(true)
+				if not Directions.validate(out,st):
+					return reject("Direction breakdown mismatch")
+				out.steps=0
+				out.crawl_strokes=0
+				for direction in out.directions.values():
+					out.steps+=direction.steps
+					out.crawl_strokes+=direction.strokes
+				if out.steps!=arg.get("footsteps",0):
+					return reject("Footstep mismatch")
+				st.crawl_fraction=clampf(st.get("crawl_fraction",0.0)+out.crawling/st.stride-out.crawl_strokes,0,1.0-1e-12)
+				st.fraction=clampf(st.fraction+(out.walking+out.sprinting+out.crouching)/st.stride-out.steps,0,1.0-1e-12)
+			else:
+				var estimate=st.fraction+out.meters/st.stride
+				out.steps=floori(estimate)
+				st.fraction=estimate-out.steps
 			st.meters+=out.meters
-			var steps=int(floor(st.meters/st.stride))
-			out.steps=steps-st.steps
-			st.steps=steps
-			st.fraction=st.meters/st.stride-steps
+			st.steps+=out.steps
 		"equip","use","refill","reload","cancel_reload":
 			var msg=Training.apply(next,x,op,arg,out)
 			if msg!="":
@@ -278,7 +293,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 
 # Each checkpoint forks once. Older snapshots are only read, even on failure.
 func open_revision(dir:String) -> bool:
-	var versions=["v1","070","071","072","073"]
+	var versions=["v1","070","071","072","073","074"]
 	var i=versions.find(BUILD.replace(".",""))
 	var dest=dir+"range_"+versions[i]+".bin"
 	for n in range(i,-1,-1):
