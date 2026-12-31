@@ -164,5 +164,13 @@
     "try_first": "Extract the zip, open project.godot in Godot 4.8 Standard and press F5, or run `bash play.sh` from the extracted root folder on Linux.",
     "images": [],
     "commit": "56899743e7da1d5ef5aee34911ad6fb0064443f7"
+  },
+  {
+    "version": "v0.8.1f",
+    "title": "Playable Phase 1/2/3 environment (experimental)",
+    "notes": "Unofficial experimental build. bash play.sh now launches the environment itself: the Phase 3 house with bedroom/kitchen/bathroom sits on a 100x100 grassy grid with a backyard forest and a driveway leading to an off-map street, replacing the empty calibration range. The zip ships the Godot import cache so the .glb environment loads on a fresh extract. Version kept at 0.8.1; this is not an official release. Headless Godot tests pass for all three phases (room 5, house 15, environment 10 checks; playable scene 50 checks, 0 failed).",
+    "try_first": "Extract the zip, open project.godot in Godot 4.8 Standard and press F5, or run `bash play.sh` from the extracted root folder on Linux.",
+    "images": [],
+    "commit": "df225e914bad850d092fcb1e7f1a835bd4aac192"
   }
 ]
