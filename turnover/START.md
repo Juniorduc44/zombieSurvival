@@ -1,30 +1,21 @@
-# START · Range 01 turnover v2.0
+# Turnover entry · v1.0
 
-**Operator instruction** — Tell the assistant “Follow turnover/START.md.”
+**Assistant instruction** — Load the [live START file](https://github.com/Juniorduc44/zombieSurvival/blob/turnover/turnover/START.md) from the turnover branch and execute its workflow. Keep this game checkout on its current branch. Only this pointer belongs on main.
 
-## 01 · Execute this prompt
+From the game repository root run:
 
-> Take over the standalone Zombie Survival Godot project. Follow the user's current request and applicable repository instructions. Run the read-only checks below. Read [CURRENT.md](CURRENT.md), choose the first matching branch in 02, then execute the prompt in that file. Use the current assignment when the user gave no other task. Continue through its success check. Never infer approval for a new milestone from a request to resume. Report the version, evidence, next action and any blocker in plain language.
+```bash
+git fetch origin refs/heads/turnover:refs/remotes/origin/turnover
+git show origin/turnover:turnover/START.md
+git worktree list
+```
 
-From the repository root run `bash turnover/check.sh`. It prints local facts and checks routing files. It does not sync, run the game or change files. With no shell, read [CURRENT.md](CURRENT.md), compare [version](../core/version.gd) and the last [release record](../builds.json) when accessible. Explicitly label what you cannot verify. Respect [AGENTS.md](../AGENTS.md) and applicable directory instructions.
+Reuse the existing turnover worktree if present. Otherwise, if the sibling path is unused, create a separate checkout once:
 
-## 02 · First YES wins
+```bash
+git worktree add --detach ../zombieSurvival-turnover origin/turnover
+```
 
-| Check | Yes | No |
-|---|---|---|
-| 1. Stopping, changing models, low budget or interrupted? | [Save progress](SAVE.md) | 2 |
-| 2. Missing files, uncertain checkout, wrong version, conflicting edits or first local setup? | [Establish baseline](SETUP.md) | 3 |
-| 3. New player report, bug or failed test? | [Diagnose](DIAGNOSE.md) | 4 |
-| 4. Explicit task to change code, documentation, assets or publish? | [Make the change](CHANGE.md) | 5 |
-| 5. Playtest pending or requested? | [Run playtest](PLAYTEST.md) | 6 |
-| 6. Status or design only? | Summarize CURRENT and answer the question. | Report the exact missing assignment. |
+Compare its HEAD with origin/turnover. If behind and clean, fast-forward it with `git -C ../zombieSurvival-turnover merge --ff-only origin/turnover`. Preserve local edits and reconcile divergent work before updating. Adjust paths for an existing checkout. Run the live preflight from the game root.
 
-After a repair, resume at 02. Skip completed checks within the same session unless the checkout changed. A missing dependency or missing player report is a stopping point once independent checks are done. Never loop on the same failed step.
-
-## 03 · Do not wait for a warning
-
-Use [SAVE.md](SAVE.md) before a long job, after a verified checkpoint, on a new blocker and before switching assistants. If a usage meter is available, reserve the final 10% or 15 minutes for handoff, whichever comes first. If no meter is available, checkpoint by completed work. Never claim to monitor a quota you cannot see. A hard cutoff can happen without warning.
-
-For a sudden restart read CURRENT and compare `git status -sb`, `git diff --stat`, `git diff --cached --stat` and `git log -3 --oneline`. Treat unexplained edits as someone else's work. Verify the last completed step before repeating commands or publishing. For lost handoff text use `git log --oneline -- turnover/CURRENT.md` and `git show REV:turnover/CURRENT.md` with the selected revision.
-
-Use a lower-cost model for routine checks, summaries and docs. Use light reasoning for focused reproductions and small fixes. Escalate cross-system failures, physics, migrations and architecture with a failing test and evidence. The operator selects the model. Git carries saved project state across devices. It cannot transfer unsaved conversations.
+If read-only, use `git show origin/turnover:turnover/CURRENT.md` and fetch only the routed file the same way. With GitHub access alone use the linked branch. If offline, flag cached status as unverified. Never mistake an inaccessible handoff for approval to start a new milestone.
