@@ -122,3 +122,14 @@ Commit = This checkpoint commit
 Decision (pass, fail, deferred) = pass
 Next step = The Forge
 ```
+
+```text
+Step / time = 10 The Forge / 2026-12-31 18:09 UTC
+Command or action = Sparse clone and check documented Steam Deck build prerequisites
+Expected = Sequence step 10 acceptance criteria
+Observed = Reference cloned. No CodeLite or X11 development headers. Linux sample deferred. Runtime unchanged.
+Exit or check count = See observed result
+Commit = This checkpoint commit
+Decision (pass, fail, deferred) = deferred
+Next step = v0.8.1h gameplay
+```
