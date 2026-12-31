@@ -6,6 +6,7 @@ func run():
 	var a=s.original(0)
 	var b=s.original(5)
 	test("Spawn at booth 02 downrange",g.player.position==Vector3.ZERO and -g.cam.basis.z.dot(Vector3.FORWARD)>.99 and g.actor.visible)
+	test("Phase 3 environment instanced in playable scene",g.environment!=null,g.environment)
 	for i in 30:
 		g.drive(Vector2.ZERO,false,1.0/60)
 	press(KEY_Q)

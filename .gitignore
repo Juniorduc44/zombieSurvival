@@ -1,4 +1,5 @@
-.godot/
+.godot/*
+!.godot/imported/
 *.log
 *.zip
 range_*.bin*

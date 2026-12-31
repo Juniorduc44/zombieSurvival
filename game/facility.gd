@@ -27,7 +27,7 @@ func build(parent,s):
 	sun.shadow_enabled=true
 	sun.directional_shadow_max_distance=43
 	parent.add_child(sun)
-	solid(root,Vector3(0,-.1,-12.75),Vector3(14.4,.2,39.5),FLOOR)
+	var floor=solid(root,Vector3(0,-.1,-12.75),Vector3(14.4,.2,39.5),FLOOR)
 	solid(root,Vector3(0,2.45,-32.1),Vector3(14,5,.2),DARK)
 	solid(root,Vector3(0,2.45,6.6),Vector3(14,5,.2),CONCRETE)
 	solid(root,Vector3(0,5.1,-12.75),Vector3(14,.2,39.5),DARK)
@@ -80,6 +80,7 @@ func build(parent,s):
 		target(store.Catalog.TARGETS[n],positions[n])
 	equipment()
 	sync()
+	return floor
 
 var zones={}
 var pulses={}

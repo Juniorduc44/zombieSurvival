@@ -29,6 +29,7 @@ var orbit_yaw=0.0
 var orbit_pitch=0.0
 var view_prop
 var held_prop
+var environment = null
 
 func visible_weapon():
 	return view_prop if first_person and not orbiting and is_instance_valid(view_prop) else held_prop
@@ -152,9 +153,16 @@ func _ready():
 	recorder.start(s,folder)
 	s.session_id=recorder.session
 	add_child(calibration)
-	room.build(calibration,s)
+	var floor=room.build(calibration,s)
+	# Keep calibration collision; hide its floor slab so the phase
+	# environment ground reads at floor level.
+	for child in floor.get_children():
+		if child is MeshInstance3D:
+			child.visible=false
+			break
 	depot.portal(calibration)
 	crate(calibration,RACK,PI/2)
+	environment=_setup_environment()
 	add_child(player)
 	player.collision_layer=4
 	player.collision_mask=11
@@ -194,6 +202,24 @@ func _ready():
 		else:
 			hud.note("Q   Turn to equipment      /      WASD   Move      /      E   Collect",6)
 		print("Range 01 v",Store.BUILD,"  •  Local records ",ProjectSettings.globalize_path(recorder.folder))
+
+# Phase 3: house, grass yard, backyard forest and driveway.
+# Instantiated inside calibration so it rides the range transfer and
+# depot round-trips unchanged. Loads the imported scene cache, so a fresh
+# release extract needs no re-import; degrades to calibration-only when
+# the cache is absent.
+func _setup_environment() -> Node3D:
+	var res=load("res://game/assets/phase3/environment.glb")
+	if res==null:
+		push_error("Phase 3 environment unavailable: import cache missing; calibration range only.")
+		return null
+	var env=res.instantiate()
+	if env==null:
+		push_error("Phase 3 environment failed to instance.")
+		return null
+	env.position=Vector3(0,0.03,0)
+	calibration.add_child(env)
+	return env
 
 func _notification(what):
 	if not ready_for_play:
