@@ -89,10 +89,12 @@ static func add(m,e):
 static func ratio(n,d):
 	return null if d==0 else float(n)/d
 
-static func compute(d,start):
+static func compute(d,start,orbit_only=false):
 	var life=scope(d)
 	var session=scope(d)
 	for e in d.events.values():
+		if orbit_only and not e.get("orbit",false):
+			continue
 		var id=e.active if e.type=="move" else e.item
 		for rows in ([life,session] if e.seq>start else [life]):
 			add(rows.total,e)

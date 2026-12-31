@@ -102,14 +102,14 @@ func direction():
 	var k=settings()
 	var radius=deg_to_rad(k.aim if g.aiming else k.hip)*sqrt(rng.randf())
 	var theta=TAU*rng.randf()
-	return (g.cam.basis*Vector3(cos(theta)*radius,sin(theta)*radius,-1)).normalized()
+	return (g.aim_basis()*Vector3(cos(theta)*radius,sin(theta)*radius,-1)).normalized()
 
 func arc():
 	var start=g.player.position+Vector3.UP*g.eye_height()
-	var end=g.cam.position-g.cam.basis.z*31
-	var aim=g.ray(g.cam.position,end)
+	var end=g.aim_start()-g.aim_basis().z*31
+	var aim=g.ray(g.aim_start(),end)
 	if aim:
-		end=aim.position-g.cam.basis.z*.08
+		end=aim.position-g.aim_basis().z*.08
 	var points=[start]
 	var result={}
 	var lift=minf(settings().arc,start.distance_to(end)*.098)

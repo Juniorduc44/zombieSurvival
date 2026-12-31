@@ -10,6 +10,7 @@ var error := ""
 var busy := false
 var interrupt_before_publish := false
 var last_event := ""
+var orbit_mode=false
 var version_on_disk := -1
 
 func open(filename:String) -> bool:
@@ -189,7 +190,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 	var st=next.stats
 	var x=next.items.get(iid,{})
 	var carrying=x.get("location","")==d.bag
-	var e={"id":uid,"type":op,"schema":1,"actor":d.player,"seq":d.seq+1,"utc":Time.get_datetime_string_from_system(true)+"Z","item":iid,
+	var e={"orbit":orbit_mode,"id":uid,"type":op,"schema":1,"actor":d.player,"seq":d.seq+1,"utc":Time.get_datetime_string_from_system(true)+"Z","item":iid,
 		"model":x.get("model",""),"from":x.get("location",""),"previous_owner":x.get("owner",""),"outcome":{}}
 	var out=e.outcome
 	match op:
@@ -298,7 +299,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 
 # Each checkpoint forks once. Older snapshots are only read, even on failure.
 func open_revision(dir:String) -> bool:
-	var versions=["v1","070","071","072","073","074","075","076"]
+	var versions=["v1","070","071","072","073","074","075","076","077"]
 	var i=versions.find(BUILD.replace(".",""))
 	var dest=dir+"range_"+versions[i]+".bin"
 	for n in range(i,-1,-1):

@@ -37,7 +37,11 @@ func knife_active():
 	return s.d.active!="" and s.d.items[s.d.active].kind==3
 
 func orbit(on):
+	if not checkpoint():
+		return
+	travel.stop()
 	orbiting=on
+	s.orbit_mode=on
 	handling.held=false
 	aiming=false
 	handling.fx.preview([])
@@ -227,8 +231,6 @@ func item_label(key):
 	return s.d.catalog[x.model].name+"  /  "+s.slot_name(x.origin)
 
 func menu(which,key=""):
-	if orbiting:
-		orbit(false)
 	if not handling.interrupt("menu"):
 		return
 	checkpoint()
@@ -251,16 +253,24 @@ func choose(iid):
 func _input(event):
 	if not ready_for_play:
 		return
-	if event is InputEventKey and event.keycode==KEY_B and not event.echo and hud.page=="":
-		orbit(event.pressed)
+	if event is InputEventKey and event.keycode==KEY_B and not event.echo:
+		if event.pressed and hud.page=="":
+			orbit(not orbiting)
+		elif event.pressed and hud.page in ["travel","journal"]:
+			hud.orbit_filter=not hud.orbit_filter
+			hud.show_page(hud.page)
 		return
-	if orbiting:
-		if event is InputEventMouseMotion:
+	if orbiting and event is InputEventMouseMotion and hud.page=="":
+		if aiming:
+			var old=yaw
+			orient(yaw-event.relative.x*.00165)
+			orbit_yaw+=yaw-old
+			pitch=clampf(pitch-event.relative.y*.00165,-1.15,.89)
+		else:
 			orbit_yaw-=event.relative.x*.004
 			orbit_pitch=clampf(orbit_pitch-event.relative.y*.004,-1.25,1.1)
-			camera()
-		if not (event is InputEventKey and event.keycode in [KEY_ESCAPE,KEY_F10,KEY_P,KEY_SPACE,KEY_C,KEY_CTRL,KEY_F8]):
-			return
+		camera()
+		return
 	if event is InputEventMouseMotion and hud.page=="":
 		var sensitivity=.00165 if aiming else .0031
 		orient(yaw-event.relative.x*sensitivity)
@@ -279,7 +289,11 @@ func _input(event):
 		return
 	if event.ctrl_pressed:
 		return
+	if k in [KEY_J,KEY_K] and hud.page=="":
+		hud.orbit_filter=orbiting
 	if k==KEY_X and hud.page=="":
+		if orbiting:
+			orbit(false)
 		first_person=not first_person
 		recorder.line("perspective",{"first_person":first_person})
 		camera()
@@ -349,8 +363,7 @@ func _physics_process(dt):
 	var dir=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	drive(dir,Input.is_key_pressed(KEY_SHIFT),dt)
 	camera()
-	if not orbiting:
-		handling.trigger()
+	handling.trigger()
 	find_focus()
 	refresh()
 	pose_interval+=dt
@@ -448,6 +461,7 @@ func camera():
 		var wall=ray(center,dest)
 		cam.position=dest if wall.is_empty() else wall.position-cam.basis.z*.12
 		cam.fov=68
+		orbit_reticle()
 		actor.visible=cam.position.distance_to(center)>.52
 		return
 	if first_person:
@@ -498,13 +512,13 @@ func find_focus():
 		var p=points[n]
 		if not in_reach(p):
 			continue
-		var score=-cam.basis.z.dot(cam.position.direction_to(p))
-		if score<best or not ray(cam.position,p,1).is_empty():
+		var score=-aim_basis().z.dot(aim_start().direction_to(p))
+		if score<best or not ray(aim_start(),p,1).is_empty():
 			continue
 		best=score
 		station=n if n<23 else -1
 		focus=s.at(s.d.slots[n].id) if n<23 else floor_ids[n-23]
-		hud.marker=cam.unproject_position(p)
+		hud.marker=cam.unproject_position(p) if not cam.is_position_behind(p) else Vector2.ZERO
 
 func decline(op,why):
 	recorder.line(op,{"committed":false,"reason":why})
@@ -670,9 +684,24 @@ func switch(kind,step):
 	selected=choices[posmod(n+step,choices.size())] if n!=-1 else choices[0]
 	return action("equip")
 
+func aim_basis():
+	return Basis.from_euler(Vector3(pitch+deg_to_rad(handling.kick),yaw,0)) if orbiting else cam.basis
+
+func aim_start():
+	return player.position+Vector3.UP*eye_height() if orbiting else cam.position
+
+var projected=null
+func orbit_reticle():
+	projected=null
+	var start=aim_start()
+	var end=start-aim_basis().z*55
+	var p=ray(start,end).get("position",end)
+	if not cam.is_position_behind(p):
+		var pixel=cam.unproject_position(p)
+		if get_viewport().get_visible_rect().has_point(pixel):
+			projected=pixel
+
 func use_active(uid=""):
-	if orbiting:
-		return false
 	var key=s.d.active
 	if key=="":
 		return decline("use","Collect a weapon at the rear wall")
@@ -683,7 +712,7 @@ func use_active(uid=""):
 		return decline("use","Weapon settling")
 	var cfg=handling.settings()
 	var origin=player.position+Vector3.UP*eye_height()
-	var start=cam.position
+	var start=aim_start()
 	var path=[]
 	var hit={}
 	if x.kind==4:
@@ -691,7 +720,7 @@ func use_active(uid=""):
 		path=arc.points
 		hit=arc.hit
 	else:
-		var direction=handling.direction() if x.kind<3 else -cam.basis.z
+		var direction=handling.direction() if x.kind<3 else -aim_basis().z
 		hit=ray(start,start+direction*55)
 		if hit:
 			var obstruction=ray(origin,hit.position,1)

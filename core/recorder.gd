@@ -113,6 +113,7 @@ func export_zip(s,final=false) -> String:
 	for item in data.items.values():
 		item.erase("seed_hex")
 	var totals=Stats.compute(s.d,start_seq)
+	var orbit_stats=Stats.compute(s.d,start_seq,true)
 	var a=totals.session.total
 	var summary="Range 01 v%s   /   %s\nGodot %s   /   %s   /   %s\nAudit: %s\n"%[BUILD,session,hardware.engine,hardware.os,gpu,"OK" if s.audit(s.d)=="" else s.audit(s.d)]
 	summary+="This session   %d uses   %d shots   %d connected   %s accuracy\n"%[a.uses,a.shots,a.gun_hits,Stats.pct(a.accuracy)]
@@ -123,7 +124,7 @@ func export_zip(s,final=false) -> String:
 	summary+="Back incl diagonals %d steps   %d of them sprinting   Crawl %d strokes   Air %.2f s\\n"%[back.steps,back.sprinting.steps,a.crawl_strokes,a.air_seconds]
 	summary+="Performance samples %d   Engine static peak %.2f MiB\n"%[samples,peak]
 	summary+="Screenshots saved separately   %d\n"%screenshots.size()
-	var files={"movement.csv":Stats.Directions.export_csv(totals).to_utf8_buffer(),"session.jsonl":FileAccess.get_file_as_bytes(path),"profile.json":JSON.stringify(data,"  ",false,true).to_utf8_buffer(),"summary.txt":summary.to_utf8_buffer(),"stats.json":JSON.stringify(totals,"  ",false,true).to_utf8_buffer(),"system.json":JSON.stringify(hardware,"  ").to_utf8_buffer()}
+	var files={"orbit_stats.json":JSON.stringify(orbit_stats).to_utf8_buffer(),"orbit_movement.csv":Stats.Directions.export_csv(orbit_stats).to_utf8_buffer(),"movement.csv":Stats.Directions.export_csv(totals).to_utf8_buffer(),"session.jsonl":FileAccess.get_file_as_bytes(path),"profile.json":JSON.stringify(data,"  ",false,true).to_utf8_buffer(),"summary.txt":summary.to_utf8_buffer(),"stats.json":JSON.stringify(totals,"  ",false,true).to_utf8_buffer(),"system.json":JSON.stringify(hardware,"  ").to_utf8_buffer()}
 	if perf_file:
 		files["performance.csv"]=FileAccess.get_file_as_bytes(path+".csv")
 	if recovered!="":

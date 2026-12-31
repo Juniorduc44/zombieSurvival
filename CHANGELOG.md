@@ -37,3 +37,6 @@ Backward sprint starts at half speed. Inventory boxes feed R directly, with part
 
 ## 0.7.6 · Perspective, knife alignment and low ammo
 Added first-person weapon presentation, independent orbit, centered knife camera and forward grip. Changed storage to Z. The low-ammo sound follows firing mode with a semi shotgun exception. Godot 4.8 passed 333 headless checks including regressions. Visual clipping and audio require desktop review.
+
+## 0.7.7 · Competitive Diversity in orbit
+B toggles orbit. Character-relative attacks, locomotion and weapon handling stay active. J and K support B-only statistics with separate report files. 340 Godot headless checks passed including repeated regressions. Desktop camera feel, clipping and projected reticle visibility require playtesting.

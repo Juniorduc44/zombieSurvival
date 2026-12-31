@@ -22,6 +22,7 @@ var marker=Vector2.ZERO
 var active_text=""
 var rounds=""
 var numbers=""
+var orbit_filter=false
 var journal={}
 var scope_index=0
 var item_index=0
@@ -81,7 +82,7 @@ func show_page(which:String,iid=""):
 	picked=iid
 	sheet.visible=which!=""
 	if page in ["journal","travel"]:
-		journal=Stats.compute(game.s.d,game.recorder.start_seq)
+		journal=Stats.compute(game.s.d,game.recorder.start_seq,orbit_filter)
 		keys=journal.session.instances.keys()
 		item_index=maxi(0,keys.find(game.s.d.active))
 	if which!="":
@@ -137,6 +138,7 @@ func render_page():
 		var key=keys[item_index]
 		var model=d.items[key].model
 		title.text=("MOVEMENT    /    " if page=="travel" else "COMBAT RECORD    /    ")+scope_label
+		title.text+=("   ·   B ONLY" if orbit_filter else "   ·   ALL")
 		var line=bucket.total
 		if scope_index>=4:
 			line=bucket.instances[key]
@@ -146,10 +148,10 @@ func render_page():
 			text="[color=#ffba53]"+d.catalog[model].name+"    /    All copies[/color]"+"\n"
 		if page=="travel":
 			text+=Stats.Directions.display(line)
-			controls.text="UP / DOWN   Scope     LEFT / RIGHT   Weapon     Scroll   Sprint details     J   Combat     K   Close"
+			controls.text="B  Orbit / All     ↑↓ Scope     ←→ Weapon     Scroll   Sprint details     J   Combat     K   Close"
 		else:
 			text+=Stats.display(line)
-			controls.text="UP / DOWN   Scope     LEFT / RIGHT   Weapon     Scroll   Regions     K   Movement     J   Close"
+			controls.text="B  Orbit / All     ↑↓ Scope     ←→ Weapon     Scroll   Regions     K   Movement     J   Close"
 	elif page=="anatomy":
 		title.text="IMPACT HISTORY     /     19 REGIONS"
 		text=preload("res://core/anatomy.gd").table(d)
@@ -202,7 +204,7 @@ func render_page():
 Turn around with Q and walk up to the equipment wall. Aim at an item and press E.
 Return to the yellow line. Face the targets and hold the right mouse button to aim.
 
-X   Perspective     Hold B + mouse   Orbit
+X   Perspective     B   Toggle orbit    RMB + mouse   Steer
 WASD   Move       SHIFT   Sprint       MOUSE   Look       Q   Turn around
 E   Collect       F   Inspect       I   Pack       G   Drop selection on open floor
 Z   Place selection in a matching slot or return it near its original position
@@ -245,8 +247,8 @@ func _draw():
 		draw_rect(Rect2(size.x-502,size.y-85,470,57),INK)
 		label(Vector2(size.x-484,size.y-51),"I  Pack   TAB  Stats   J  Combat   K  Moves   ESC  Help",16)
 		if game.orbiting:
-			label(mid+Vector2(-64,-62),"FREE LOOK",19,GOLD)
-			return
+			label(Vector2(48,206),"B   ORBIT     /     RMB   Steer" if game.projected!=null else "B   ORBIT     /     Aim outside view",17,GOLD)
+			mid=game.projected if game.projected!=null else Vector2(-100,-100)
 		for v in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:
 			draw_line(mid+v*4,mid+v*11,Color("141b1d99"),4)
 			draw_line(mid+v*4,mid+v*11,TEXT,1.65)
@@ -261,14 +263,14 @@ func _draw():
 		if marker!=Vector2.ZERO:
 			draw_arc(marker,17,0,TAU,28,GOLD,2.2,true)
 		if hint!="":
-			draw_rect(Rect2(mid.x-325,size.y-164,650,49),INK)
-			label(Vector2(mid.x-320,size.y-133),hint,18,TEXT,640,HORIZONTAL_ALIGNMENT_CENTER)
+			draw_rect(Rect2(size.x*.5-325,size.y-164,650,49),INK)
+			label(Vector2(size.x*.5-320,size.y-133),hint,18,TEXT,640,HORIZONTAL_ALIGNMENT_CENTER)
 	if game.show_perf and not game.recorder.last.is_empty():
 		var m=game.recorder.last
 		draw_rect(Rect2(31,109,322,62),INK)
 		label(Vector2(45,133),"%.0f FPS    %.2f ms    %.1f MiB"%[m.fps,m.mean_ms,m.memory],16,TEAL)
 		label(Vector2(45,155),game.recorder.gpu.left(38),14,TEXT)
 	if ttl>0:
-		var pos=Vector2(mid.x-392,18 if page!="" else 109)
+		var pos=Vector2(size.x*.5-392,18 if page!="" else 109)
 		draw_rect(Rect2(pos,Vector2(784,42)),Color("121a1bfc"))
 		label(pos+Vector2(5,27),toast,17,GOLD,774,HORIZONTAL_ALIGNMENT_CENTER)
