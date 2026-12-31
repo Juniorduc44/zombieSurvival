@@ -118,5 +118,13 @@
     "notes": "Restock between runs and keep fighting when the infected intercepts you. F7 explains recent weapon, reload and item outcomes. F8 exports a detailed local trace. Movement and menus still have partial coverage.",
     "try_first": "From the range press L, then E at the crate. Reload a partially empty gun with R. Equip the knife, start N → 4 and try two strikes half a second apart.",
     "images": []
+  },
+  {
+    "version": "v0.8.0e",
+    "title": "Free practice",
+    "commit": "c8e3c7ee6232f77bb06a89b1493ef9d054c55dcd",
+    "notes": "Use weapons throughout the countdown and after a drill. Practice spends rounds and counts toward overall accuracy without awarding combat credit. F7 shows Free practice. Player respawn and normal weapon delays still apply.",
+    "try_first": "In the depot, equip the knife with 4. Press N then 4. Swing during countdown and again after the fight. Check F7.",
+    "images": []
   }
 ]
