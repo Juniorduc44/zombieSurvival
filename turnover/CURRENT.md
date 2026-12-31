@@ -1,8 +1,10 @@
 # Range 01 · Turnover 001
 
-**Status — Paused for operator usage limit.** No active writer. Main remains separate at `b204f03`. No release or merge made.
+**Status — Turnover 001 is ready to resume on experimental.** No active writer or running test jobs. Main remains separate at `b204f03`. No release or merge made.
 
 ## Resume point
+
+The verified experimental branch tip is [c20116e](https://github.com/Juniorduc44/zombieSurvival/commit/c20116e). It records the [step 11 checkpoint](https://github.com/Juniorduc44/zombieSurvival/blob/c20116e/lab/plans/CHECKPOINTS.md). The latest published experimental build is v0.8.1g at `674bca4`. Treat v0.8.1h as source only.
 
 Experimental v0.8.1h playable source `90a5312` has the Avigora prompts, wall-safe restock, random forest, porch contact and west-side routing fix. All [tool results](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/plans/tool-results.md) recorded. Effekseer sample and Forge build deferred. No new runtime enabled.
 
@@ -10,11 +12,11 @@ Experimental v0.8.1h playable source `90a5312` has the Avigora prompts, wall-saf
 
 Full suite 1009/0 before final route fix. After it, sidearm 32/0 each at 30/60/120 and Alder 46/0 at 60. Inspect README captures. Missing first-person hands, actual desktop performance and audible playback remain open. Xvfb closed. See [status](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/STATUS.md).
 
-**Desktop report — private zip `Range01_v0.8.1g_321a85e0_115644.zip`.** Godot 4.8, Linux, X11, Mesa Intel graphics. Audit passed. Diagnostics reconciled: 52 intents, 26 completed, 26 rejected. The player spawned in the bedroom, switched to the range, and returned. Travel was 115.53 m. They fired 16 shots and hit nothing. Every shot was free practice. One reload completed, then two reloads were rejected because the magazine was full. E was rejected 24 times with “F6 Equipment is in the range” because those presses were not aimed at the nightstand pistol and the player was not at the door restock. The session recorded 320 rifle hearing checks, all inaudible, and no sight or awareness change. Sixteen shots times 20 infected explains the 320 checks, so the forest group existed. The player never entered the 18 m standing sight range. House frame samples had a median of 17.86 fps and 56 ms. The slowest frame was 150 ms. Video memory stayed near 364 MiB.
+**Desktop retest** — Check that E equips the Avigora at the right nightstand, the ammo station refills repeatedly from the bedroom side, and the HUD identifies the equipped weapon. Shoot the infected beside the driveway from the porch and verify damage without range score. Check the pistol sound, first-person hand placement and F2 renderer. Compare frame times against the older Intel run.
 
-**What that means** — The house can be walked and a carried firearm can be fired and reloaded. The world does not respond to E except at two exact spots. Shots from the bedroom do not meet the forest infected. On this Intel GPU the current house scene is about 18 fps. The tool note in `docs/zombieSurvival_development_reference_01.md` says to retest before adding a library. Jolt is already inside Godot 4.8 and is off. `NavigationAgent3D` is already in Godot and is unused. The infected still path on `game/yard_path.gd`. Do not install Terrain3D, Effekseer, voxel tools, ozz-animation, FastNoise2, or The Forge from this report.
+## Previous reports
 
-**Report identification** — This export is the experimental house, not a Hunt drill. Drills started: 0. Main and the last release still report v0.8.1c. The three older Hunt desktop reports were already reviewed. A new Hunt report is still absent.
+The v0.8.1g desktop run recorded 24 rejected interactions, 16 rifle shots, zero hits and a median of 17.86 FPS on Intel graphics. These measurements predate the fixes. The separate mainline Hunt retest is still pending.
 
 ## Baseline
 
