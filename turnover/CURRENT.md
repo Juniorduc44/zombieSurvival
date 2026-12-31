@@ -1,6 +1,6 @@
-# Range 01 · Turnover 001
+# Range 01 · Turnover 002
 
-**Status — Awaiting the first desktop playtest of v0.8.1.** No active assignment. The next session should prepare the test, then review the player's feedback when available. Ask for approval before starting the next milestone.
+**Status — Awaiting the first desktop playtest of v0.8.1.** Branch main. No active writer. Next route is [SETUP](SETUP.md) on a new PC, otherwise [PLAYTEST](PLAYTEST.md). The next session should prepare the test, then review the player's feedback when available. Ask for approval before starting the next milestone.
 
 ## Baseline
 
@@ -20,4 +20,8 @@
 
 Functionality first. Competitive Diversity includes everyday actions. Count actual movement and committed effects separately from attempts. Free practice spends ammo and affects overall accuracy without granting kill credit. Backward sprint starts at 50%. Keep local data private and the game standalone. Online leaderboards remain a research note. v0.8.2 injuries and survival is a proposal only.
 
-[Workflow and routing](README.md)
+## Resume point
+
+Turnover workflow v2.0 replaces the previous two-file process. Gameplay is unchanged. No local desktop results for v0.8.1 have been supplied. Success means the local baseline is identified and the player has a runnable Hunt test with instructions for exporting evidence. Once a report arrives use [DIAGNOSE](DIAGNOSE.md). No changes to published builds or online services are pending.
+
+[Return to START](START.md)

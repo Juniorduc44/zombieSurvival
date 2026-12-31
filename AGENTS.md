@@ -1,6 +1,6 @@
-# Zombie Survival · contributor instructions v1.1
+# Zombie Survival · contributor instructions v1.2
 
-Start with [Current turnover](turnover/CURRENT.md). Read [Session workflow](turnover/README.md) when taking over, assigning work or handing back. Check the working tree before editing. Refresh CURRENT.md when project state changes. Preserve unrelated work.
+Begin at [turnover/START.md](turnover/START.md). Follow its decision tree and checkpoint procedure. Preserve unrelated work and read only the branches needed for this task.
 
 For all gameplay, interface and input changes, follow [Interaction diagnostics](docs/interaction-diagnostics.md). Capture intent before guards, record execution decisions, and reconcile actual outcomes. Include negative-path tests and keep diagnostic counts separate from competitive credit.
 
