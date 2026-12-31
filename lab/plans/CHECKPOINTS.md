@@ -56,3 +56,14 @@ Commit = This checkpoint commit
 Decision (pass, fail, deferred) = deferred
 Next step = Voxel Tools
 ```
+
+```text
+Step / time = 4 Voxel Tools / 2026-12-31 18:05 UTC
+Command or action = Mesh 16³ SDF block, save static trimesh, reload twice
+Expected = Sequence step 4 acceptance criteria
+Observed = Two of two collision rays hit after reload.
+Exit or check count = See observed result
+Commit = This checkpoint commit
+Decision (pass, fail, deferred) = pass
+Next step = navigation comparison
+```

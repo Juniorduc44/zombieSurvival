@@ -116,7 +116,7 @@ If you are a human or AI looking at the `experimental` branch:
 
 ## 06 · Next actions
 
-**Experiment checkpoint** Step 3 · Effekseer · deferred. Emitter loaded. Zero bundled effects. Confirmed-hit playback and rejection test deferred. Next — Voxel Tools.
+**Experiment checkpoint** Step 4 · Voxel Tools · pass. Two of two collision rays hit after reload. Next — navigation comparison.
 - [x] Verify Godot, Blender, Blendkit, asset access and virtual display. Repair the heartbeat status source.
 - [x] Isolate saves, test recovery and separate the range from the bedroom spawn.
 - [x] Build and verify the bedroom, house and 100 × 100 m yard in sequence. See [checkpoint results](lab/STATUS.md).
