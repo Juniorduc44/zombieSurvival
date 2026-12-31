@@ -1,6 +1,34 @@
 # Range 01 · First Contact v0.8.0c
 
-Run `bash play.sh` with Godot 4.8 on Linux. Press **L**, then **N**, then **4** for the infected encounter. [Controls and testing](#playtest) · [All 13 builds](#build-history)
+## [Download the latest build · v0.8.0c ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/0501ce68545d1224e0a59875fb29d619e935f895.zip)
+
+[First Contact guide](docs/builds/v0.8.0c.md) · [All 13 versions](#build-history) · [Controls and testing](#playtest)
+
+1. Extract the ZIP and open the folder containing `project.godot`.
+2. In **Godot 4.8 Standard**, click **Import**, select `project.godot` and open the project.
+3. Press **F5** to play. On Linux you can also run `bash play.sh` from that folder.
+
+**First encounter** — Press L, then N, then 4. Sidestep when the infected raises its arm. Press T to repeat.
+
+## Build history
+
+Choose a version number for its guide or **Download ZIP** to get the full game project in one click. These checkpoints were reconstructed from saved builds.
+
+| Version guide | Download | What changed |
+|---|---|---|
+| [v0.8.0c](docs/builds/v0.8.0c.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/0501ce68545d1224e0a59875fb29d619e935f895.zip)** | First infected encounter, regional damage and recovery |
+| [v0.8.0b](docs/builds/v0.8.0b.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/4b22a7fdd139ac9a3b2dc0682287374b51f0d8f7.zip)** | Moving trainers and shared body regions |
+| [v0.8.0a](docs/builds/v0.8.0a.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/2d18f9b1954d5416054ae5f736237e732bc0e3bb.zip)** | Ambulance depot and room transitions |
+| [v0.7.7a](docs/builds/v0.7.7a.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/4c5f3c49fc9ed8265be52ac2c16cf056f3cde349.zip)** | Separate A, B and All statistics |
+| [v0.7.7](docs/builds/v0.7.7.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/03c0c32e56f2eca60b9ef1258b9a02d4cc007e56.zip)** | Competitive Diversity in orbit mode |
+| [v0.7.6](docs/builds/v0.7.6.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/80f2f95ee9bf224188b537ae9560388431ceb805.zip)** | Camera perspective, knife alignment and low ammo |
+| [v0.7.5](docs/builds/v0.7.5.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/e433dd2f39e44a282ae85c05cee6fc978e511019.zip)** | Backward agility baseline and ammunition boxes |
+| [v0.7.4](docs/builds/v0.7.4.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/34504ceba3d0730769b76a2f7562bd7601e4041f.zip)** | Directional movement and stance tracking |
+| [v0.7.3](docs/builds/v0.7.3.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/2cd0600c7664a2c111fd6ab6d19cb0c8c44ff915.zip)** | Controls and scoring preview |
+| [v0.7.2](docs/builds/v0.7.2.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/c127af22b8c17cfb1fe52e370fed356a0384de64.zip)** | Combat records and diagnostics |
+| [v0.7.1](docs/builds/v0.7.1.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/13ff9226a5369b2bd1654c3031d13bf129ef6518.zip)** | Weapon handling and sound feedback |
+| [v0.7.0](docs/builds/v0.7.0.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/9811f163e4d0fb5b8714e66526ca2b3cbeca5c8f.zip)** | Anatomical tracking on six stationary targets |
+| [v0.6](docs/builds/v0.6.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/d87ccdcb535c348138e9f436fe64919bae0a88fd.zip)** | Inventory, item identity, firing range and persistent saves |
 
 ## Development gallery
 
@@ -25,26 +53,6 @@ Blender previews of the playable scenes. Lighting and HUD visibility differ in G
 ### v0.8.0c · First-person view
 
 ![v0.8.0c · First-person view](docs/images/first.jpg)
-
-## Build history
-
-Reconstructed from the saved releases in development order. Each link opens the full project at that checkpoint. Use **Code → Download ZIP** to play an earlier version.
-
-| Version | Changes |
-|---|---|
-| [v0.6](https://github.com/Juniorduc44/zombieSurvival/tree/d87ccdcb535c348138e9f436fe64919bae0a88fd) | Inventory, item identity, firing range and persistent saves |
-| [v0.7.0](https://github.com/Juniorduc44/zombieSurvival/tree/9811f163e4d0fb5b8714e66526ca2b3cbeca5c8f) | Anatomical tracking on six stationary targets |
-| [v0.7.1](https://github.com/Juniorduc44/zombieSurvival/tree/13ff9226a5369b2bd1654c3031d13bf129ef6518) | Weapon handling and sound feedback |
-| [v0.7.2](https://github.com/Juniorduc44/zombieSurvival/tree/c127af22b8c17cfb1fe52e370fed356a0384de64) | Combat records and diagnostics |
-| [v0.7.3](https://github.com/Juniorduc44/zombieSurvival/tree/2cd0600c7664a2c111fd6ab6d19cb0c8c44ff915) | Controls and scoring preview |
-| [v0.7.4](https://github.com/Juniorduc44/zombieSurvival/tree/34504ceba3d0730769b76a2f7562bd7601e4041f) | Directional movement and stance tracking |
-| [v0.7.5](https://github.com/Juniorduc44/zombieSurvival/tree/e433dd2f39e44a282ae85c05cee6fc978e511019) | Backward agility baseline and ammunition boxes |
-| [v0.7.6](https://github.com/Juniorduc44/zombieSurvival/tree/80f2f95ee9bf224188b537ae9560388431ceb805) | Camera perspective, knife alignment and low ammo |
-| [v0.7.7](https://github.com/Juniorduc44/zombieSurvival/tree/03c0c32e56f2eca60b9ef1258b9a02d4cc007e56) | Competitive Diversity in orbit mode |
-| [v0.7.7a](https://github.com/Juniorduc44/zombieSurvival/tree/4c5f3c49fc9ed8265be52ac2c16cf056f3cde349) | Separate A, B and All statistics |
-| [v0.8.0a](https://github.com/Juniorduc44/zombieSurvival/tree/2d18f9b1954d5416054ae5f736237e732bc0e3bb) | Ambulance depot and room transitions |
-| [v0.8.0b](https://github.com/Juniorduc44/zombieSurvival/tree/4b22a7fdd139ac9a3b2dc0682287374b51f0d8f7) | Moving trainers and shared body regions |
-| [v0.8.0c](https://github.com/Juniorduc44/zombieSurvival/tree/0501ce68545d1224e0a59875fb29d619e935f895) | First infected encounter, regional damage and recovery |
 
 ## Playtest
 
