@@ -110,5 +110,13 @@
       "third",
       "first"
     ]
+  },
+  {
+    "version": "v0.8.0d",
+    "commit": "9198ede06a0efeaaec5d4b8db0cc9256b1d36bf4",
+    "title": "Resupply and close combat",
+    "notes": "Restock between runs and keep fighting when the infected intercepts you. F7 explains recent weapon, reload and item outcomes. F8 exports a detailed local trace. Movement and menus still have partial coverage.",
+    "try_first": "From the range press L, then E at the crate. Reload a partially empty gun with R. Equip the knife, start N → 4 and try two strikes half a second apart.",
+    "images": []
   }
 ]
