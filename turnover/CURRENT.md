@@ -1,10 +1,10 @@
 # Range 01 · Turnover 001
 
-**Status — Hunt sight fix on main awaits desktop retest.** No active writer. Use PLAYTEST on main. Published ZIPs still have the older detection rules. Ask for approval before starting the next milestone.
+**Status — Hunt perception and grenade update on main awaits desktop retest.** No active writer. Use PLAYTEST on main. Published ZIPs still have the older detection rules. Ask for approval before starting the next milestone.
 
 ## Baseline
 
-- Latest playable tag **v0.8.1c** at `675ea6b4a4756e0b8c9f6a53050f8885389bb649`. Main also contains unreleased logging and sight changes. All 18 releases are published. Compare core/version.gd and the last entry in builds.json before relying on this snapshot.
+- Latest playable tag **v0.8.1c** at `675ea6b4a4756e0b8c9f6a53050f8885389bb649`. Main also contains unreleased logging, perception and grenade changes. All 18 releases are published. Compare core/version.gd and the last entry in builds.json before relying on this snapshot.
 - Godot 4.8 Standard, Linux x86-64. Target is Pop!_OS. Check local engine availability with `godot --version` or inspect play.sh for discovery and GODOT_BIN. The last older playtest reported Intel graphics. Check F2 before assuming the NVIDIA GPU is active. GPU tuning is deferred.
 - [Watch](https://github.com/Juniorduc44/zombieSurvival/blob/main/docs/builds/v0.8.1a.md) isolates perception. [Pursuit](https://github.com/Juniorduc44/zombieSurvival/blob/main/docs/builds/v0.8.1b.md) adds navigation. [Hunt](https://github.com/Juniorduc44/zombieSurvival/blob/main/docs/builds/v0.8.1c.md) adds combat and repeated rounds. [Headless results](https://github.com/Juniorduc44/zombieSurvival/blob/main/docs/testing-v0.8.1.md) were 579, 586 and 611 checks respectively. Desktop feel, sound and camera clearance are still open.
 
@@ -22,11 +22,13 @@ Functionality first. Competitive Diversity includes everyday actions. Count actu
 
 ## Resume point
 
-Published Watch v0.8.1a desktop evidence supports the original bug. At roughly 13.25 m, crouching while alerted led to Search 0.46 s later and then Quiet. Repeat in the open on main and expect contact to persist. Pursuit and Hunt reports pending.
+Published Watch v0.8.1a desktop evidence supports the original bug. At roughly 13.25 m, crouching while alerted led to Search 0.46 s later and then Quiet. Repeat in the open on main and expect contact to persist. Pursuit and Hunt reports reviewed. Pursuit showed five flat 20-point grenade hits and an alert at the thrower. Hunt confirmed two defeats. These reports predate the fixes.
 
-Main at `1bb7976` passed 626 Godot 4.8 headless checks. Watch passed at 30, 60 and 120 FPS. Desktop feedback identified immediate sight loss after changing posture. Reproduced in tests and fixed. No jobs running.
+Main at `b204f03` passed 701 Godot 4.8 headless checks. Grenade, hearing and shadow checks passed at 30, 60 and 120 FPS. Desktop feedback identified immediate sight loss after changing posture. Reproduced in tests and fixed. No jobs running.
 
 Run `bash play.sh` on main with Godot 4.8 via GODOT_BIN. In Hunt get spotted at 15 m, crouch, go prone and retreat in the open. Expect continued contact. Nearby full cover should freeze visual memory. Full cover beyond stance range should break contact. Emerge far away and approach again. Verify 18 m standing, 13 m crouched, 10.4 m crawling in daylight or prone in sun, 8 m still in shade or prone with sun off. Check cover edges and perceived timing. Use DIAGNOSE for new reports.
+
+Retest an unseen throw from cover. Expect investigation at the burst. Confirm a direct kill, lethal head splash within 1 m, foot injury at ground level and cover blocking damage. Check a shadow around a corner within 18 m for investigation only. Compare visible shadows with the physics projection. Suppressors remain future work with a proposed 30–80% of each weapon’s unsuppressed hearing radius.
 
 Create logs/.gdignore in the ignored logs directory for local reports. Published builds remain unchanged. No release pending.
 
