@@ -1,6 +1,6 @@
 # Alder House · experimental v0.8.1g
 Source `fe9a5d6` passed 913 checks on a fresh extraction. The graphical stage 3 run passed 45 checks.
-Next check · Measure frame times and confirm the sidearm shot and footsteps on the target desktop.
+Next check · Read the 31 December desktop report below before changing gameplay. The Intel session ran near 18 fps, world interaction was rejected, and no shot connected.
 The previous published build remains v0.8.1f. No release or main merge was made.
 
 ## Checkpoints
@@ -30,6 +30,14 @@ The earlier version used the wrong profile. The new build uses `range_081g.bin`.
 The right nightstand shows the Avigora model until that pistol is collected and equipped. E beside the bedroom door runs the existing ammunition restock and does not add a pickup. Misses in the house stay free practice. A hit uses the infected damage rules and does not add range-target score. The pistol shot is `game/alder/sidearm.wav`.
 
 Up to 20 infected stand in the side and rear forest. They use `game/awareness.gd` for sight, cover, shadow and hearing, including the pistol radius. The driveway used by the walk test stays clear. Replacements spawn only after a collapse. The full 913-check suite was not repeated. At 60 Hz, sidearm passed 22, alder 46, watch 33, perception 25, and the handling, ammo, controls, movement, contact, depot, weapons, resupply, pursuit, hunt, live and live-hunt checks passed. Sidearm also passed at 30 and 120 Hz. Headless playback does not prove the shot is audible.
+
+## Desktop report · 31 December
+
+Private export `Range01_v0.8.1g_321a85e0_115644.zip` stays in `logs/` and out of Git. Godot 4.8 on the desktop reported Mesa Intel graphics, not the container GPU. The player started in the bedroom, opened the range, and returned. They walked 115.53 m, fired 16 shots, and connected none. Every shot was free practice. One reload completed. Two later reloads were rejected because the magazine was full.
+
+E was pressed 24 times away from the nightstand pistol and the door restock. Each press was rejected with the range-equipment message. The log recorded 320 rifle hearing checks and no audible result, and it recorded no sight or awareness change. Sixteen shots times 20 infected accounts for those hearing checks, so the forest group existed. The player did not come inside the standing sight range. Diagnostics reconciled: 52 intents, 26 completed, 26 rejected.
+
+One hundred three performance samples, 91 of them in the house, had a median of 17.86 fps and a median frame of 56 ms. The slowest frame was 150 ms. Video memory stayed near 364 MiB. The active-body monitor stayed at 1. That monitor does not count the infected character bodies.
 
 ## Open checks
 
