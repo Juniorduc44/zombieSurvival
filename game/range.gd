@@ -1,5 +1,5 @@
 extends Node3D
-# v0.7.4 | game controller
+# v0.8.0c | game controller
 const Store=preload("res://core/store.gd")
 var s=Store.new()
 var recorder=preload("res://core/recorder.gd").new()
@@ -80,6 +80,7 @@ func eye_height():
 
 func _process(dt):
 	if ready_for_play:
+		recorder.location=s.scene_id
 		recorder.frame(dt)
 
 func capture():
@@ -183,7 +184,9 @@ func _ready():
 	if folder=="user://":
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 		get_tree().auto_accept_quit=false
-		if recorder.recovered!="":
+		if outside():
+			hud.note("Recovered interrupted drill    /    N   Choose a route",6)
+		elif recorder.recovered!="":
 			hud.note("Recovered session trace   /   F8 includes the previous log",6)
 		elif s.d.active!="":
 			hud.note("Resumed   /   "+item_label(s.d.active)+"      R   Reload      J   Combat record      ESC   Controls",6)
@@ -208,9 +211,9 @@ func exit_range():
 
 func _exit_tree():
 	if ready_for_play:
-		drill.close()
 		handling.interrupt("exit")
 		checkpoint()
+		drill.close()
 		recorder.close_session(s)
 	if is_instance_valid(calibration) and calibration.get_parent()==null:
 		calibration.free()
@@ -302,7 +305,13 @@ func _input(event):
 		return
 	if k in [KEY_J,KEY_K] and hud.page=="":
 		hud.mode_index=1 if orbiting else 0
-	if hud.page=="journal" and k==KEY_Y:
+	if hud.page=="drills" and k in [KEY_M,KEY_Y]:
+		if k==KEY_M:
+			drill.selected_kind="infected" if drill.selected_kind=="mannequin" else "mannequin"
+		else:
+			drill.shield_next=not drill.shield_next
+		hud.render_page()
+	elif hud.page=="journal" and k==KEY_Y:
 		hud.group_index=(hud.group_index+1)%hud.GROUPS.size()
 		hud.rebuild()
 		hud.render_page()
@@ -312,6 +321,7 @@ func _input(event):
 	elif k==KEY_N and outside() and hud.page in ["","drills"]:
 		menu("drills" if hud.page=="" else "")
 	elif k==KEY_T and outside() and hud.page=="":
+		drill.selected_kind=drill.kind
 		drill.start(drill.index)
 	elif k==KEY_BACKSPACE and outside() and hud.page in ["","pause"]:
 		menu("")
@@ -391,6 +401,10 @@ func _input(event):
 func _physics_process(dt):
 	if not ready_for_play or hud.page!="":
 		return
+	if outside() and drill.phase=="collapse":
+		drill.tick(dt)
+		refresh()
+		return
 	room.recover(dt)
 	handling.advance(dt)
 	var dir=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
@@ -425,7 +439,7 @@ func drive(dir:Vector2,sprint:bool,dt:float):
 	player.velocity.y=vertical
 	var start=player.position
 	player.move_and_slide()
-	if not player.is_on_floor():
+	if not player.is_on_floor() and (vertical>0 or player.position.y>.025):
 		movement.air_seconds+=dt
 	var meters=Vector2(player.position.x-start.x,player.position.z-start.z).length()
 	# Ignore vertical motion, idle correction and physics separation. Keep the true slide.
@@ -521,7 +535,12 @@ func camera():
 		cam.fov=55 if aiming else 68
 		actor.visible=cam.position.distance_to(pivot)>1.0
 		return
-	var shoulder=pivot+cam.basis.x*(.41 if aiming else .60)
+	var offset=.41 if aiming else .60
+	if outside() and drill.phase=="running" and drill.index==3 and is_instance_valid(drill.npc):
+		var proximity=1.0-smoothstep(.95,3.4,player.position.distance_to(drill.npc.position))
+		pivot.y+=.23*proximity
+		offset+=.15*proximity
+	var shoulder=pivot+cam.basis.x*offset
 	var obstruction=ray(pivot,shoulder)
 	if not obstruction.is_empty():
 		shoulder=obstruction.position-cam.basis.x*.085
@@ -710,7 +729,7 @@ func mouse_action(e):
 				hud.note("Reload cancelled",.7)
 				return
 			if use_active():
-				handling.held=true
+				handling.held=not outside() or drill.phase in ["running","idle"]
 	elif e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		switch(-1,1 if e.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1)
 
@@ -808,6 +827,10 @@ func use_active(uid=""):
 		if hit and affected.is_empty() and hit.collider.collision_layer==1:
 			payload.reason="Blocked"
 		payload.attack=drill.shot(payload,hit,origin,key)
+		if uid=="":
+			uid=payload.attack.id
+		else:
+			payload.attack.id=uid
 	if not commit("use",key,payload,uid):
 		return false
 	var out=s.d.events[s.last_event].outcome
@@ -830,7 +853,7 @@ func use_active(uid=""):
 		var c0=out.contacts[0]
 		if indicators:
 			var line="%d area contacts"%out.contacts.size() if x.kind==4 else "%s    /    %s    ·    %.2f m"%[c0.target.to_upper(),c0.zone.capitalize(),c0.meters]
-			line+="    ·    %d DMG"%out.damage
+			line+="    ·    %.2f DMG"%out.damage
 			if out.has("xp_preview"):
 				line+="    ·    %.2f XP preview   (+%.2f%%)"%[out.xp_preview.total,out.xp_preview.bonus_percent]
 			hud.note(line,1.35)
@@ -855,6 +878,7 @@ func outside():
 	return s.scene_id=="depot"
 
 func place_player(where):
+	body.enable(true)
 	travel.stop()
 	prone=false
 	crouched=false
@@ -903,6 +927,8 @@ func transfer():
 			add_child(yard)
 		s.scene_id="depot"
 		place_player(Vector3(24,.006,-5))
+	recorder.sample()
+	recorder.location=s.scene_id
 	recorder.line("transfer",{"scene":s.scene_id,"placement":player.position})
-	hud.note("Municipal EMS   /   Bay 03     •     L returns to range" if outside() else "Calibration range     •     L returns to depot",3)
+	hud.note("Municipal EMS   /   Bay 03     •     N   Select a drill" if outside() else "Calibration range     •     L returns to depot",3)
 	return true

@@ -1,3 +1,9 @@
+# Range 01 · Milestone 1.04 · First Contact
+
+## v0.8.0c — Infected contact
+
+542 passing headless checks. One infected with a distinct gait, arm telegraph, geometry-based attacks, evasion, optional barrier, health, injury slowdown, collapse and repeatable runs. Added the incoming damage diagram, scene-aware performance log, attack records and activity filters. Preserved older profiles and both training environments. See docs/contact_v0.8.0c.md.
+
 ## v0.8.0b — Moving trainer
 
 480 headless checks passed. Shared query rig, four timed drills, session traces, J activity filters and the region overlay. See docs/moving_v0.8.0b.md.

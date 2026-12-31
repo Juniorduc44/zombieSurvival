@@ -1,5 +1,5 @@
 extends RefCounted
-# v0.7.1 | original synthetic transients and bounded, cosmetic effects
+# v0.8.0c | original synthetic transients and bounded, cosmetic effects
 var game
 var clips={}
 var pool=[]
@@ -20,7 +20,7 @@ func setup(g):
 		g.add_child(speaker)
 		speaker.volume_db=-10
 		pool.append(speaker)
-	for k in ["pistol","rifle","shotgun","swipe","toss","burst","step","mag","lock","plate","draw","warning"]:
+	for k in ["pistol","rifle","shotgun","swipe","toss","burst","step","mag","lock","plate","draw","warning","growl","impact"]:
 		clips[k]=synthesize(k)
 	for i in 25:
 		var dot=g.room.box(g,Vector3.ZERO,Vector3.ONE*.036,"+74e9c8",true)
@@ -35,7 +35,7 @@ func setup(g):
 	light.light_energy=0
 
 func synthesize(kind):
-	var specs={"warning":[.055,2550,.36],"pistol":[.27,165,.62],"rifle":[.19,117,.74],"shotgun":[.46,77,.8],"swipe":[.18,305,.93],"toss":[.12,241,.65],"burst":[.63,59,.75],"step":[.142,93,.47],"mag":[.22,670,.69],"lock":[.13,482,.48],"plate":[.19,1270,.32],"draw":[.14,339,.65]}
+	var specs={"growl":[.47,78,.39],"impact":[.18,102,.63],"warning":[.055,2550,.36],"pistol":[.27,165,.62],"rifle":[.19,117,.74],"shotgun":[.46,77,.8],"swipe":[.18,305,.93],"toss":[.12,241,.65],"burst":[.63,59,.75],"step":[.142,93,.47],"mag":[.22,670,.69],"lock":[.13,482,.48],"plate":[.19,1270,.32],"draw":[.14,339,.65]}
 	var opt=specs[kind]
 	var stream=AudioStreamWAV.new()
 	stream.mix_rate=22050
@@ -94,7 +94,7 @@ func respond(k,hit,path,contact):
 		add_fx(ball,.69,"arc",Vector3.ZERO,path)
 		return
 	if contact:
-		sound("plate")
+		sound("impact" if g.outside() and g.drill.kind=="infected" else "plate")
 	if k==3:
 		return
 	var tip=g.visible_weapon().to_global(Vector3(.156 if k==0 else .53,.047,0))

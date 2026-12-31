@@ -35,7 +35,7 @@ static func table(d):
 				area+=1
 				continue
 			counts[c.zone]+=1
-			recent.push_front("#%d    %s    %s    %s    %.2f m    +%d"%[e.seq,d.catalog[e.model].name,c.target,c.zone.capitalize(),c.meters,c.damage])
+			recent.push_front("#%d    %s    %s    %s    %.2f m    +%.2f"%[e.seq,d.catalog[e.model].name,c.target,c.zone.capitalize(),c.meters,c.damage])
 			if recent.size()>5:
 				recent.pop_back()
 	var txt="[color=#ffba53]DIRECT CONTACTS     /     TARGET'S OWN LEFT AND RIGHT[/color]\n\n"

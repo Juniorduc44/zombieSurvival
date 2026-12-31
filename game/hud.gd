@@ -1,5 +1,5 @@
 extends Control
-# v0.7.4
+# v0.8.0c
 const INK=Color("101719ef")
 const TEXT=Color("f2f0e5")
 const GOLD=Color("ffba53")
@@ -26,7 +26,7 @@ var mode_index=0
 const FILTERS=["A","B","All"]
 var journal={}
 var group_index=0
-const GROUPS=["all","range","mannequin","depot"]
+const GROUPS=["all","range","mannequin","infected","depot"]
 func rebuild():
 	journal=Stats.compute(game.s.d,game.recorder.start_seq,FILTERS[mode_index],GROUPS[group_index] if page=="journal" else "all")
 
@@ -95,7 +95,7 @@ func show_page(which:String,iid=""):
 		render_page()
 
 func metrics(m:Dictionary)->String:
-	return "Equips %d    Uses %d    Shots %d    Hits %d    Misses %d\nTargets struck %d    Damage %d    Ammo spent %d" % [m.equips,m.uses,m.shots,m.hits,m.misses,m.strikes,m.damage,m.spent]
+	return "Equips %d    Uses %d    Shots %d    Hits %d    Misses %d\nTargets struck %d    Damage %.2f    Ammo spent %d" % [m.equips,m.uses,m.shots,m.hits,m.misses,m.strikes,m.damage,m.spent]
 
 func render_page():
 	var s=game.s
@@ -156,7 +156,9 @@ func render_page():
 			text+=Stats.Directions.display(line)
 			controls.text="B   A / B / All     ↑↓ Scope     ←→ Weapon     Scroll   Sprint details     J   Combat     K   Close"
 		else:
-			text+="[color=#ffba53]Y    /    "+GROUPS[group_index].to_upper()+"[/color]     •     All, range, mannequin, depot free practice\n\n"
+			text+="[color=#ffba53]Y    /    "+GROUPS[group_index].to_upper()+"[/color]     •     All, range, mannequin, infected, depot free practice\n\n"
+			if scope_index<2 and GROUPS[group_index] not in ["range","depot"]:
+				text+=game.drill.Contact.describe(game.drill.Contact.totals(d,game.recorder.start_seq if scope_index==0 else 0,FILTERS[mode_index],GROUPS[group_index]))
 			text+=Stats.display(line)
 			controls.text="B   A / B / All     Y   Activity    ↑↓ Scope     ←→ Weapon     Scroll   Regions     K   Movement     J   Close"
 	elif page=="anatomy":
@@ -206,16 +208,17 @@ func render_page():
 			text+=(game.item_label(e.item)+"   " if e.item!="" else "")+("Committed" if e.outcome.is_empty() else JSON.stringify(e.outcome))+"\n"
 		controls.text="Drag to select IDs     /     CTRL+C   Copy     /     Scroll for events     /     F8   Export     /     ESC   Close"
 	elif page=="drills":
-		title.text="BAY 03     /     MOVING MANNEQUIN"
-		text="""[color=#8dd6bc]CHOOSE A ROUTE     /     PRESS A NUMBER TO BEGIN[/color]
+		title.text="BAY 03     /     "+game.drill.selected_kind.to_upper()
+		text="[color=#ffba53]M   Opponent    /    "+game.drill.selected_kind.to_upper()+"         Y   Contact barrier    /    "+("ON" if game.drill.shield_next else "OFF")+"[/color]\n\n"
+		text+="""[color=#8dd6bc]CHOOSE A ROUTE     /     PRESS A NUMBER TO BEGIN[/color]
 
-1     CROSSING           8 m ahead. Track the mannequin across the apron and back.
+1     CROSSING           8 m ahead. Track the figure across the apron and back.
 
 2     OCCLUSION        Watch it pass behind the ambulance and through the service gate.
 
 3     APPROACH          A straight 45 m sightline along the measured lane.
 
-4     CONTACT             A dry run from 12 m to 2 m. The mannequin cannot attack.
+4     CONTACT             The infected strikes here. Sidestep when the arm rises.
 
 [color=#ffba53]Each selection places you at the firing mark and starts a three-second countdown.[/color]
 Movement, orbit and reload remain available. The clock stops while a menu is open.

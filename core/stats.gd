@@ -124,7 +124,7 @@ static func display(m):
 		coverage+=int(m.regions[k]>0)
 	var text="[color=#ffba53]FIREARM ACCURACY     %s     ·     %d / %d[/color]\n"%[pct(m.accuracy),m.gun_hits,m.shots]
 	text+="Hip    %s   (%d / %d)          Aimed    %s   (%d / %d)          Mode unknown    %d\n"%[pct(m.hip_accuracy),m.hip_hits,m.hip,pct(m.aim_accuracy),m.aimed_hits,m.aimed,m.unknown_aim]
-	text+="Rounds missed   %d       Loaded   %d       Legacy refills   %d       Damage   %d\n\n"%[m.wasted,m.reloaded,m.refills,m.damage]
+	text+="Rounds missed   %d       Loaded   %d       Legacy refills   %d       Damage   %.2f\n\n"%[m.wasted,m.reloaded,m.refills,m.damage]
 	text+="[color=#ffba53]XP PREVIEW    %.2f[/color]    ·    %d hits    /    %.2f base    +    %.2f distance\n\n"%[m.preview_total,m.scored_hits,m.preview_base,m.preview_distance]
 	text+="[color=#8dd6bc]DIRECT CONTACTS    %d      ·      %d / 19 REGIONS[/color]\n"%[m.contacts,coverage]
 	text+="Head  %d      Hands  %d      Legs  %d      Feet  %d      Area  %d      Legacy unclassified  %d\n"%[m.heads,m.hands,m.legs,m.feet,m.areas,m.unknown_contacts]

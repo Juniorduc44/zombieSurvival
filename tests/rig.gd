@@ -28,6 +28,7 @@ func run():
 	await physics_frame
 	g.drive(Vector2.ZERO,false,hz)
 	press(KEY_N)
+	press(KEY_M)
 	test("Selector",g.hud.page=="drills")
 	press(KEY_1)
 	for i in 180:

@@ -67,7 +67,12 @@ static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary,
 			if (not Catalog.TARGETS.has(c.target) if scene=="range" else live=="" or live!=c.target) or (c.zone!="area" if x.kind==4 else not regions.has(c.zone)) or not is_finite(c.meters) or c.meters<0 or distinct.has(c.target):
 				return "Invalid contact"
 			distinct[c.target]=true
-			out.contacts.append({"target":c.target,"zone":c.zone,"meters":c.meters,"damage":defn.power})
+			var amount=defn.power
+			if scene=="depot":
+				if not out.has("attack") or out.attack.zone!=c.zone or out.attack.raw!=defn.power or out.attack.effective<0 or out.attack.effective>defn.power*4:
+					return "Invalid drill contact"
+				amount=out.attack.effective
+			out.contacts.append({"target":c.target,"zone":c.zone,"meters":c.meters,"damage":amount})
 		targets=[]
 	for t in targets:
 		if scene!="range" or not Catalog.TARGETS.has(t):
@@ -83,7 +88,7 @@ static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary,
 		out.xp_preview=Scoring.preview(contact.zone,contact.meters)
 	out.targets=distinct.keys()
 	out.hit=distinct.size()>0
-	out.damage=defn.power*distinct.size()
+	out.damage=out.attack.effective if out.has("attack") else defn.power*distinct.size()
 	out.spent=1 if defn.cap>0 else 0
 	out.remaining=x.ammo
 	if out.hit:

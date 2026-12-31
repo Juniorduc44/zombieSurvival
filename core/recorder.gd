@@ -7,6 +7,7 @@ var path:String
 var session:String
 var start_seq=0
 var gpu=""
+var location="range"
 var perf_file:FileAccess
 var frames=0
 var elapsed=0.0
@@ -28,7 +29,7 @@ func start(s,dir:String):
 	file=FileAccess.open(path,FileAccess.WRITE)
 	perf_file=FileAccess.open(path+".csv",FileAccess.WRITE)
 	if perf_file:
-		perf_file.store_line("uptime_ms,fps,mean_frame_ms,worst_frame_ms,engine_static_mib,video_mib,physics_objects")
+		perf_file.store_line("uptime_ms,fps,mean_frame_ms,worst_frame_ms,engine_static_mib,video_mib,physics_objects,scene")
 		perf_file.flush()
 	gpu=RenderingServer.get_video_adapter_name() if DisplayServer.get_name()!="headless" else "Headless"
 	hardware={"gpu":gpu,"os":OS.get_name(),"display":DisplayServer.get_name(),"engine":Engine.get_version_info().string,"build":BUILD}
@@ -67,7 +68,7 @@ func sample():
 	peak=maxf(mem,peak)
 	samples+=1
 	if perf_file:
-		perf_file.store_line("%d,%.2f,%.3f,%.3f,%.2f,%.2f,%d"%[Time.get_ticks_msec(),last.fps,last.mean_ms,last.max_ms,mem,video,active])
+		perf_file.store_line("%d,%.2f,%.3f,%.3f,%.2f,%.2f,%d,%s"%[Time.get_ticks_msec(),last.fps,last.mean_ms,last.max_ms,mem,video,active,location])
 		perf_file.flush()
 	frames=0
 	elapsed=0
@@ -119,7 +120,7 @@ func export_zip(s,final=false) -> String:
 	var a=totals.session.total
 	var summary="Range 01 v%s   /   %s\nGodot %s   /   %s   /   %s\nAudit: %s\n"%[BUILD,session,hardware.engine,hardware.os,gpu,"OK" if s.audit(s.d)=="" else s.audit(s.d)]
 	summary+="This session   %d uses   %d shots   %d connected   %s accuracy\n"%[a.uses,a.shots,a.gun_hits,Stats.pct(a.accuracy)]
-	summary+="Damage %d   Hit XP preview %.2f   Distance portion %.2f   Scored hits %d\n"%[a.damage,a.preview_total,a.preview_distance,a.scored_hits]
+	summary+="Damage %.2f   Hit XP preview %.2f   Distance portion %.2f   Scored hits %d\n"%[a.damage,a.preview_total,a.preview_distance,a.scored_hits]
 	summary+="Crawled %.2f m   Prone entries %d\n"%[a.crawling,a.prone_entries]
 	summary+="Travel %.2f m   %d jumps   %d reloads   %d interruptions\n"%[a.meters,a.jumps,a.reloads,a.interrupts]
 	var back=Stats.Directions.subtotal(a.directions,["backward","backward_left","backward_right"])
@@ -135,7 +136,15 @@ func export_zip(s,final=false) -> String:
 	for e in data.events.values():
 		if e.has("drill") and e.seq>start_seq:
 			history.append(e)
-	files["drills.json"]=JSON.stringify({"events":history,"routes":routes,"probe":audit_bodies,"tick_hz":Engine.physics_ticks_per_second}, "  ").to_utf8_buffer()
+	var reports={}
+	var service=preload("res://core/contact.gd")
+	for tag in ["A","B","All"]:
+		reports[tag]=service.totals(data,start_seq,tag)
+	var count=reports.All
+	summary+="Drills   %d starts   %d complete   %d defeated   %d deaths\n"%[count.runs,count.complete,count.defeat,count.death]
+	summary+="Received %.2f   Dealt %.2f   Sidestepped %d   Shielded %d\n"%[count.received,count.dealt,count.evaded,count.shielded]
+	files["summary.txt"]=summary.to_utf8_buffer()
+	files["drills.json"]=JSON.stringify({"settings":service.RULES,"totals":reports,"events":history,"routes":routes,"probe":audit_bodies,"tick_hz":Engine.physics_ticks_per_second}, "  ").to_utf8_buffer()
 	if perf_file:
 		files["performance.csv"]=FileAccess.get_file_as_bytes(path+".csv")
 	if recovered!="":

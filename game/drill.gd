@@ -1,5 +1,5 @@
 extends RefCounted
-# v0.8.0b | Routes use world metres, time in physics seconds.
+# v0.8.0c | Routes use world metres, time in physics seconds.
 const ROUTES=[
 	["Crossing",Vector3(8,0,-18),Vector3(40,0,-18),1.5,Vector3(24,0,-10)],
 	["Occlusion",Vector3(17,0,-35),Vector3(38,0,-35),1.5,Vector3(24,0,-10)],
@@ -23,7 +23,12 @@ var returning=false
 var result=""
 var last=""
 var marker
-var kind="mannequin"
+var kind="infected"
+var selected_kind="infected"
+var shield_next=false
+var fight
+const Infected=preload("res://game/infected.gd")
+const Contact=preload("res://core/contact.gd")
 var speed_scale=1.0
 
 func setup(game):
@@ -31,7 +36,7 @@ func setup(game):
 	g.recorder.routes=ROUTES
 	var prior={}
 	for e in g.s.d.events.values():
-		if e.type=="encounter":
+		if e.type=="encounter" and e.outcome.result!="strike":
 			prior=e.drill if e.outcome.result=="start" else {}
 	if not prior.is_empty():
 		g.transfer()
@@ -43,6 +48,11 @@ func setup(game):
 func record(label,data={}):
 	var payload=data.duplicate(true)
 	payload.result=label
+	if fight!=null:
+		payload.final_attack=fight.final_id
+		payload.final_source=fight.last_source
+		payload.player_hp=fight.player_hp
+		payload.enemy_hp=fight.hp
 	payload.elapsed=elapsed
 	payload.route_m=distance
 	payload.player_position=g.player.position
@@ -77,6 +87,9 @@ func spawn():
 	npc.force_update_transform()
 
 func dress():
+	if fight!=null:
+		fight.dress(self)
+		return
 	for part in [rig.torso]+rig.legs+rig.arms:
 		for child in part.get_children():
 			if child is MeshInstance3D:
@@ -103,6 +116,10 @@ func start(n):
 	if not g.outside() or n<0 or n>3 or not g.handling.interrupt("start") or not g.checkpoint() or not stop():
 		return false
 	index=n
+	kind=selected_kind
+	fight=Infected.new() if kind=="infected" else null
+	if fight!=null:
+		fight.shield=shield_next and index==3
 	result=""
 	last=""
 	distance=0
@@ -112,10 +129,20 @@ func start(n):
 	elapsed=0
 	phase="countdown"
 	g.s.context={"id":g.s.ID.uuid(),"route":ROUTES[index][0],"kind":kind,"life":g.s.ID.uuid(),"opponent":g.s.ID.uuid()}
-	g.place_player(ROUTES[index][4]+Vector3.UP*.006)
+	var mark=ROUTES[index][4]+Vector3.UP*.006
+	if index==3 and fight!=null:
+		mark.z=-11.16
+	g.s.context["shield"]=fight!=null and fight.shield
+	g.s.context["mark"]=mark
+	g.place_player(mark)
 	spawn()
+	if index==0 and not g.orbiting:
+		g.yaw=atan2(16.0,8.0)
+		g.actor.rotation.y=g.yaw
+		g.camera()
 	draw_path()
 	g.depot.glow.light_energy=4.0
+	g.depot.beacon.material_override=g.room.mat("+ffaa32")
 	if not record("start"):
 		clear()
 		return false
@@ -124,6 +151,11 @@ func start(n):
 	return true
 
 func clear():
+	g.actor.rotation.x=0
+	g.actor.position.y=0
+	if fight!=null and is_instance_valid(fight.cover):
+		fight.cover.free()
+	fight=null
 	g.s.live=""
 	g.s.context={}
 	phase="idle"
@@ -140,6 +172,8 @@ func clear():
 		g.depot.glow.light_energy=.5
 
 func stop():
+	if phase!="idle" and not g.checkpoint():
+		return false
 	if phase in ["running","countdown"] and not record("aborted"):
 		return false
 	clear()
@@ -157,7 +191,14 @@ func close():
 func end(reason):
 	if phase!="running":
 		return
+	g.checkpoint()
 	phase="finished"
+	g.handling.interrupt("drill_end")
+	if reason in ["death","defeat"]:
+		phase="collapse"
+		fight.time=0
+		if reason=="death":
+			g.body.enable(false)
 	g.handling.held=false
 	g.s.live=""
 	enemy.enable(false)
@@ -166,6 +207,7 @@ func end(reason):
 	if not record(reason):
 		g.hud.note("Drill ended. Check space on disk.",5)
 	g.depot.glow.light_energy=.5
+	g.s.context={}
 
 func animate(dt):
 	var beat=distance*PI/.72
@@ -176,15 +218,25 @@ func animate(dt):
 		rig.legs[j].rotation.x=.38*swing*sign_side
 		rig.arms[j].rotation.x=-.43*swing*sign_side
 		rig.arms[j].rotation.z=-.1*sign_side
+	if fight!=null:
+		fight.pose(self)
 	enemy.debug=debug
 	enemy.sync(dt)
 
 func tick(dt):
+	if fight!=null:
+		fight.flash=maxf(0,fight.flash-dt)
+	if is_instance_valid(marker):
+		marker.visible=debug
+	if phase=="collapse":
+		fight.collapse(self,dt)
+		return
 	if phase=="idle" or phase=="finished":
 		return
 	if phase=="countdown":
 		timer-=dt
 		g.depot.glow.light_energy=2.5+2*cos(timer*TAU)
+		g.depot.beacon.material_override=g.room.mat("+ffb83a" if cos(timer*TAU)>0 else "8e601c")
 		if timer>.00001:
 			return
 		phase="running"
@@ -195,6 +247,14 @@ func tick(dt):
 		g.recorder.line("anatomy_probe",g.recorder.audit_bodies)
 		return
 	elapsed+=dt
+	if fight!=null and index==3:
+		if fight.stage!="walk":
+			fight.process_attack(self,dt)
+			return
+		var diff=g.player.position-npc.position
+		if diff.z>=0.0 and diff.z<=.852 and absf(diff.x)<.62:
+			fight.strike(self)
+			return
 	var motion=npc.position.move_toward(goal,ROUTES[index][3]*speed_scale*dt)-npc.position
 	var from=npc.position
 	var collision=npc.move_and_collide(motion)
@@ -204,7 +264,9 @@ func tick(dt):
 		end("obstruction")
 		return
 	if npc.position.distance_to(goal)<.0001:
-		if index==0 and not returning:
+		if index==3 and fight!=null:
+			fight.strike(self)
+		elif index==0 and not returning:
 			returning=true
 			goal=ROUTES[index][1]
 			npc.look_at(goal)
@@ -217,6 +279,8 @@ func shot(payload,hit,origin,key):
 	var c=payload.contacts[0] if payload.contacts else {}
 	var raw=g.s.d.catalog[g.s.d.items[key].model].power
 	var attack={"id":g.s.ID.uuid(),"source":g.s.d.player,"victim":g.s.context.opponent,"position":point,"origin":origin,"meters":c.get("meters",origin.distance_to(point)),"stance":stance(),"view":view(),"weapon":key,"model":g.s.d.items[key].model,"zone":c.get("zone",""),"result":"hit" if c else payload.reason.to_lower(),"raw":raw if c else 0,"effective":raw if c else 0,"mitigated":0,"before":null,"after":null,"elapsed":elapsed}
+	if fight!=null:
+		fight.prepare(attack)
 	return attack
 
 func resolve(a):
@@ -226,6 +290,8 @@ func resolve(a):
 			marker.free()
 		marker=g.room.box(g.yard,a.position,Vector3.ONE*.053,"+ff623b",true)
 		marker.visible=debug
+	if fight!=null:
+		fight.resolve(self,a)
 
 func view():
 	return "B" if g.orbiting else "A1" if g.first_person else "A3"
@@ -234,6 +300,8 @@ func stance():
 	return "prone" if g.prone else "crouched" if g.crouched else "standing" if g.player.is_on_floor() else "airborne"
 
 func hint():
+	if phase=="collapse":
+		return "ENCOUNTER ENDED"
 	if phase=="finished":
 		return result.to_upper()+"     /     T   Repeat     N   Drills     Backspace   Bay"
 	return "U   Path      O   Regions      N   Drills      Backspace   Abort"
@@ -248,4 +316,33 @@ func display(h):
 	h.label(Vector2(x+16,55),"0%d    /    %s"%( [index+1,ROUTES[index][0].to_upper()] ),18,h.TEAL)
 	var status="READY   %d"%ceili(timer) if phase=="countdown" else result.to_upper() if phase=="finished" else "%.1f s"%elapsed
 	h.label(Vector2(x+237,55),status,17,h.GOLD,156,HORIZONTAL_ALIGNMENT_RIGHT)
+	if fight!=null:
+		show_health(h)
 	h.label(Vector2(x+16,81),last if last!="" else "Follow the marked lane",16)
+
+func show_health(h):
+	var x=h.size.x-230
+	var y=181
+	var red=Color("ff7358")
+	h.draw_rect(Rect2(x,y,198,246),h.INK)
+	h.label(Vector2(x+14,y+24),"INFECTED     %05.1f"%fight.hp,16,h.GOLD)
+	h.draw_rect(Rect2(x+15,y+34,168,6),Color("3a4345"))
+	h.draw_rect(Rect2(x+15,y+34,1.68*fight.hp,6),h.GOLD)
+	h.label(Vector2(x+14,y+68),"YOU                 %03d"%fight.player_hp,16,h.TEAL)
+	h.draw_rect(Rect2(x+15,y+78,168,6),Color("3a4345"))
+	h.draw_rect(Rect2(x+15,y+78,1.68*fight.player_hp,6),red if fight.flash>0 else h.TEAL)
+	var parts=preload("res://core/anatomy.gd").parts()
+	for zone in parts:
+		var p=parts[zone]
+		var mid=Vector2(x+99+p[0]*65,y+213-p[1]*62)
+		var dims=Vector2(p[2]*59,p[3]*59)
+		var tint=Color("809793")
+		if zone==fight.wound:
+			tint=Color.WHITE if fight.flash>.39 else red
+		h.draw_rect(Rect2(mid-dims/2,dims),tint)
+	h.label(Vector2(x+2,y+234),fight.wound.capitalize() if fight.wound!="" else "NO INJURY",15,red if fight.wound!="" else h.TEAL,194,HORIZONTAL_ALIGNMENT_CENTER)
+	if phase=="running" and fight.stage=="windup":
+		h.draw_rect(Rect2(h.size.x*.5-120,168,240,40),Color("982e19ef"))
+		h.label(Vector2(h.size.x*.5-120,195),"SIDESTEP",20,Color.WHITE,240,HORIZONTAL_ALIGNMENT_CENTER)
+	if fight.flash>.38:
+		h.draw_rect(Rect2(Vector2.ZERO,h.size),red,false,10)
