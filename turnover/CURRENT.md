@@ -1,20 +1,22 @@
 # Range 01 · Turnover 001
 
-**Status — Hunt perception and grenade update on main awaits desktop retest.** No active writer. Use PLAYTEST on main. Published ZIPs still have the older detection rules. Ask for approval before starting the next milestone.
+**Status — Alder House is ready for desktop testing on experimental.** No active writer. Paused at the operator’s weekly budget checkpoint. The separate Hunt update still awaits PLAYTEST on main. Published ZIPs still have the older detection rules. Ask for approval before starting the next milestone.
 
 ## Resume point
 
-Turnover 001 remains active. Game checkout `main` at `b204f03` was clean and matched origin/main. No running jobs or pending code edits. Continue with [PLAYTEST](PLAYTEST.md) on a graphical host. If a fresh report is already available use [DIAGNOSE](DIAGNOSE.md).
+Turnover 001 remains active. Game checkout is on `experimental` at `31b5d0c`. No running development jobs or pending implementation edits. See the experimental section below. Main remains at `b204f03`. Continue with [PLAYTEST](PLAYTEST.md) on a graphical host. If a fresh report is already available use [DIAGNOSE](DIAGNOSE.md).
 
-**Next action** — Launch `bash play.sh` from the game checkout on a desktop with Godot 4.8 Standard. Set GODOT_BIN to the executable if discovery fails. The current container supports headless checks via `bash play.sh --test` with GODOT_BIN set. No graphical display was configured here.
+**Next action** — Launch `bash play.sh` from the game checkout on a desktop with Godot 4.8 Standard. Set GODOT_BIN to the executable if discovery fails. The current container supports headless checks via `bash play.sh --test` with GODOT_BIN set. Use the target desktop for hardware testing. The container used a temporary Xvfb display with software rendering.
 
 **Report identification** — Main and the last release both report v0.8.1c. Record the tested Git revision alongside the private F8 export. Check session.jsonl for the new `sight` and `sound` events after reproducing those cues. All three original desktop reports have already been reviewed. Stop after test preparation if there is no new feedback.
 
 ## Experimental branch · separate from main
 
-[Visual review](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/README.md) and [test evidence](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/REVIEW.md) at `df51924`. FCC Claude’s v0.8.1f loaded all three assets, but the house overlaps the calibration range and has no collision shapes. The ZIP and fresh checkout both failed save migration. GitHub listed this experimental build as the latest release at review time.
+Alder House source `fe9a5d6` and [screenshots](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/README.md) at `31b5d0c` are pushed. The [verified checkpoint](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/STATUS.md) records 913 passing checks on a fresh ZIP and 45 in the graphical yard run. The player starts beside the bed and can walk through the house, across the 100 × 100 m site to the street and back. F6 opens the separate range. Preserve the [v0.8.1f audit](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/REVIEW.md).
 
-Keep experimental tests on a separate profile. Both v0.8.1e and v0.8.1f use the v0.8.1c save filename. On Linux run `XDG_DATA_HOME="$(mktemp -d)" bash play.sh` from a clean experimental extract. For experimental follow-up read its root start.md and address save isolation first. Review complete, no gameplay edits or release changes. Main's desktop retest is still pending.
+**Next experimental action** — Read [start.md](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/start.md), run `bash lab/check_tools.sh` in the provisioned container or `bash play.sh` on the target desktop. Use F2 to verify the GPU, measure porch and forest frame times, and check sound and movement in both views. Stop after documenting feedback. The local test ZIP is `dist/Range01_Alder_v0.8.1g_experimental.zip`. No release or merge is authorized. Source v0.8.1g deliberately differs from published v0.8.1f, so the turnover preflight reports version drift in this checkout.
+
+Blender CUDA and the Blendkit add-on worked. The radio uses Black Plastic from the collection. Godot rendered via llvmpipe with dummy audio. The private display is closed. Heartbeat runs on demand. Leave pre-existing local probes `tests/inspect_env.gd`, `tests/load_probe.gd` and `turnover/TURNOVER-REPORT.md` untouched. Keep older v0.8.1e and v0.8.1f tests on disposable profiles because they share the v0.8.1c filename. Alder uses its own save.
 
 ## Baseline
 
