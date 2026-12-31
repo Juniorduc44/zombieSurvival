@@ -1,6 +1,6 @@
 # Range 01 · Turnover 001
 
-**Experiment checkpoint** Step 5 · NavigationAgent3D · pass. Both routed around box. 33 grid cells, agent detour 3.75 m and end error under 0.2 m. Next — Material Maker.
+**Experiment checkpoint** Step 6 · Material Maker · pass. Godot export crashed. Blender target produced 2K maps. Resampled albedo and normals and used material roughness 0.85. Three textures imported. Next — ozz-animation.
 **Status — The experiment sequence is saved and the pistol fix has not started.** No active writer. v0.8.1g stays published. Do not merge into main. Do not enable a new library inside the playable project during the tool probes.
 
 ## Resume point
