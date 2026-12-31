@@ -1,6 +1,6 @@
 # Range 01 · First Contact v0.8.0c
 
-Run `bash play.sh` with Godot 4.8 on Linux. Press **L**, then **N**, then **4** for the infected encounter. [Controls and testing](#playtest)
+Run `bash play.sh` with Godot 4.8 on Linux. Press **L**, then **N**, then **4** for the infected encounter. [Controls and testing](#playtest) · [All 13 builds](#build-history)
 
 ## Development gallery
 
@@ -25,6 +25,26 @@ Blender previews of the playable scenes. Lighting and HUD visibility differ in G
 ### v0.8.0c · First-person view
 
 ![v0.8.0c · First-person view](docs/images/first.jpg)
+
+## Build history
+
+Reconstructed from the saved releases in development order. Each link opens the full project at that checkpoint. Use **Code → Download ZIP** to play an earlier version.
+
+| Version | Changes |
+|---|---|
+| [v0.6](https://github.com/Juniorduc44/zombieSurvival/tree/d87ccdcb535c348138e9f436fe64919bae0a88fd) | Inventory, item identity, firing range and persistent saves |
+| [v0.7.0](https://github.com/Juniorduc44/zombieSurvival/tree/9811f163e4d0fb5b8714e66526ca2b3cbeca5c8f) | Anatomical tracking on six stationary targets |
+| [v0.7.1](https://github.com/Juniorduc44/zombieSurvival/tree/13ff9226a5369b2bd1654c3031d13bf129ef6518) | Weapon handling and sound feedback |
+| [v0.7.2](https://github.com/Juniorduc44/zombieSurvival/tree/c127af22b8c17cfb1fe52e370fed356a0384de64) | Combat records and diagnostics |
+| [v0.7.3](https://github.com/Juniorduc44/zombieSurvival/tree/2cd0600c7664a2c111fd6ab6d19cb0c8c44ff915) | Controls and scoring preview |
+| [v0.7.4](https://github.com/Juniorduc44/zombieSurvival/tree/34504ceba3d0730769b76a2f7562bd7601e4041f) | Directional movement and stance tracking |
+| [v0.7.5](https://github.com/Juniorduc44/zombieSurvival/tree/e433dd2f39e44a282ae85c05cee6fc978e511019) | Backward agility baseline and ammunition boxes |
+| [v0.7.6](https://github.com/Juniorduc44/zombieSurvival/tree/80f2f95ee9bf224188b537ae9560388431ceb805) | Camera perspective, knife alignment and low ammo |
+| [v0.7.7](https://github.com/Juniorduc44/zombieSurvival/tree/03c0c32e56f2eca60b9ef1258b9a02d4cc007e56) | Competitive Diversity in orbit mode |
+| [v0.7.7a](https://github.com/Juniorduc44/zombieSurvival/tree/4c5f3c49fc9ed8265be52ac2c16cf056f3cde349) | Separate A, B and All statistics |
+| [v0.8.0a](https://github.com/Juniorduc44/zombieSurvival/tree/2d18f9b1954d5416054ae5f736237e732bc0e3bb) | Ambulance depot and room transitions |
+| [v0.8.0b](https://github.com/Juniorduc44/zombieSurvival/tree/4b22a7fdd139ac9a3b2dc0682287374b51f0d8f7) | Moving trainers and shared body regions |
+| [v0.8.0c](https://github.com/Juniorduc44/zombieSurvival/tree/0501ce68545d1224e0a59875fb29d619e935f895) | First infected encounter, regional damage and recovery |
 
 ## Playtest
 
