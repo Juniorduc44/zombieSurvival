@@ -15,10 +15,13 @@ fi
 if command -v python3 >/dev/null; then
 python3 - <<'PY'
 from pathlib import Path
+main_url="https://github.com/Juniorduc44/zombieSurvival/blob/main/"
 import json,re,os
 package=Path(os.environ['PACKAGE'])
 for page in package.glob("*.md"):
     for ref in re.findall(r'\]\(([^)]+)\)',page.read_text()):
+        if ref.startswith(main_url):
+            ref="../"+ref[len(main_url):]
         if "://" not in ref and not ((Path(ref[3:]) if ref.startswith("../") else package/ref.split("#")[0])).is_file():
             raise SystemExit(f"Missing link in {page}: {ref}")
 v="v"+Path("core/version.gd").read_text().split('"')[1]

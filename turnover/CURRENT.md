@@ -6,7 +6,7 @@
 
 - Latest playable tag **v0.8.1c** at `675ea6b4a4756e0b8c9f6a53050f8885389bb649`. Main includes subsequent documentation. All 18 releases are published. Compare core/version.gd and the last entry in builds.json before relying on this snapshot.
 - Godot 4.8 Standard, Linux x86-64. Target is Pop!_OS. Check local engine availability with `godot --version` or inspect play.sh for discovery and GODOT_BIN. The last older playtest reported Intel graphics. Check F2 before assuming the NVIDIA GPU is active. GPU tuning is deferred.
-- [Watch](../docs/builds/v0.8.1a.md) isolates perception. [Pursuit](../docs/builds/v0.8.1b.md) adds navigation. [Hunt](../docs/builds/v0.8.1c.md) adds combat and repeated rounds. [Headless results](../docs/testing-v0.8.1.md) were 579, 586 and 611 checks respectively. Desktop feel, sound and camera clearance are still open.
+- [Watch](https://github.com/Juniorduc44/zombieSurvival/blob/main/docs/builds/v0.8.1a.md) isolates perception. [Pursuit](https://github.com/Juniorduc44/zombieSurvival/blob/main/docs/builds/v0.8.1b.md) adds navigation. [Hunt](https://github.com/Juniorduc44/zombieSurvival/blob/main/docs/builds/v0.8.1c.md) adds combat and repeated rounds. [Headless results](https://github.com/Juniorduc44/zombieSurvival/blob/main/docs/testing-v0.8.1.md) were 579, 586 and 611 checks respectively. Desktop feel, sound and camera clearance are still open.
 
 ## Next session
 

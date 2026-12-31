@@ -4,7 +4,7 @@
 
 This branch owns one project-wide package. Read the active number in CURRENT.md. Workflow revisions, commits, game releases and model switches do not increment it. Only a formal transfer of responsibility advances the number. Update CURRENT in place for ordinary progress. Use Git history for prior snapshots.
 
-Keep the game checkout on main or its task branch. Use the turnover worktree only for turnover/ files. The rest of this branch is a historical snapshot. Read game code, game docs and release metadata from the game checkout. Never merge the turnover branch into main. If you started here in the browser, use the [main game checkout](https://github.com/Juniorduc44/zombieSurvival/tree/main) for current game files. All setup, tests and status commands below target the game checkout unless explicitly marked otherwise.
+Keep the game checkout on main or its task branch. Use the turnover worktree only for turnover/ files. Read game code, game docs and release metadata from the game checkout. Never merge the turnover branch into main. If you started here in the browser, use the [main game checkout](https://github.com/Juniorduc44/zombieSurvival/tree/main) for current game files. All setup, tests and status commands below target the game checkout unless explicitly marked otherwise.
 
 **Operator instruction** — Tell the assistant “Follow turnover/START.md.”
 
@@ -12,7 +12,7 @@ Keep the game checkout on main or its task branch. Use the turnover worktree onl
 
 > Take over the standalone Zombie Survival Godot project. Follow the user's current request and applicable repository instructions. Run the read-only checks below. Read [CURRENT.md](CURRENT.md), choose the first matching branch in 02, then execute the prompt in that file. Use the current assignment when the user gave no other task. Continue through its success check. Never infer approval for a new milestone from a request to resume. Report the version, evidence, next action and any blocker in plain language.
 
-From the game root run `bash ../zombieSurvival-turnover/turnover/check.sh` using the actual worktree location. It prints local facts and checks routing files. It does not sync, run the game or change files. With no shell, read [CURRENT.md](CURRENT.md), compare [version](../core/version.gd) and the last [release record](../builds.json) when accessible. Explicitly label what you cannot verify. Respect [AGENTS.md](../AGENTS.md) and applicable directory instructions.
+From the game root run `bash ../zombieSurvival-turnover/turnover/check.sh` using the actual worktree location. It prints local facts and checks routing files. It does not sync, run the game or change files. With no shell, read [CURRENT.md](CURRENT.md), compare [version](https://github.com/Juniorduc44/zombieSurvival/blob/main/core/version.gd) and the last [release record](https://github.com/Juniorduc44/zombieSurvival/blob/main/builds.json) when accessible. Explicitly label what you cannot verify. Respect [AGENTS.md](https://github.com/Juniorduc44/zombieSurvival/blob/main/AGENTS.md) and applicable directory instructions.
 
 ## 02 · First YES wins
 

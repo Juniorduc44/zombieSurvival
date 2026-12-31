@@ -1,8 +1,0 @@
-.godot/
-*.log
-*.zip
-range_*.bin*
-session_*.jsonl*
-.env
-
-/dist/
