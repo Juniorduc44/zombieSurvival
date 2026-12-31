@@ -118,6 +118,9 @@ func process_attack(d,dt):
 			stage="recover"
 			time=0
 	elif stage=="recover" and time>=R.recovery-.000001:
+		if d.mind!=null:
+			stage="walk"
+			return
 		if d.intercepted and d.npc.position.distance_to(d.g.player.position)>1.35:
 			d.intercepted=false
 			stage="walk"

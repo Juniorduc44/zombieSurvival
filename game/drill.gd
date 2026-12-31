@@ -5,7 +5,8 @@ const ROUTES=[
 	["Occlusion",Vector3(17,0,-35),Vector3(38,0,-35),1.5,Vector3(24,0,-10)],
 	["Approach",Vector3(18,0,-55),Vector3(18,0,-12),2.0,Vector3(18,0,-10)],
 	["Contact",Vector3(24,0,-22),Vector3(24,0,-12),1.4,Vector3(24,0,-10)],
-	["Pursuit",Vector3(19,0,-40),Vector3(19,0,-21),2.7,Vector3(19,0,-21)]]
+	["Hunt",Vector3(19,0,-40),Vector3(19,0,-21),2.7,Vector3(19,0,-21)]]
+var retry_in=0.0
 var mind
 const Awareness=preload("res://game/awareness.gd")
 const Regions=preload("res://game/body.gd")
@@ -53,6 +54,8 @@ func record(label,data={}):
 	var payload=data.duplicate(true)
 	payload.result=label
 	if fight!=null:
+		if mind!=null and label=="defeat":
+			payload.stealth=not mind.ever_alerted
 		payload.final_attack=fight.final_id
 		payload.final_source=fight.last_source
 		payload.player_hp=fight.player_hp
@@ -119,6 +122,7 @@ func draw_path():
 func start(n):
 	if not g.outside() or n<0 or n>=ROUTES.size() or not g.handling.interrupt("start") or not g.checkpoint() or not stop():
 		return false
+	retry_in=0
 	index=n
 	kind="infected" if index==4 else selected_kind
 	mind=Awareness.new() if index==4 else null
@@ -157,6 +161,7 @@ func start(n):
 	return true
 
 func clear():
+	retry_in=0
 	mind=null
 	g.actor.rotation.x=0
 	g.actor.position.y=0
@@ -218,6 +223,8 @@ func end(reason):
 	if reason=="death":
 		last="You died    /    Resetting at the bay"
 	result=reason
+	if mind!=null and reason in ["defeat","death"]:
+		retry_in=5.0
 	if not record(reason):
 		g.hud.note("Drill ended. Check space on disk.",5)
 	g.depot.glow.light_energy=.5
@@ -244,6 +251,11 @@ func tick(dt):
 		marker.visible=debug
 	if phase=="collapse":
 		fight.collapse(self,dt)
+		return
+	if phase=="finished" and retry_in>0:
+		retry_in=maxf(0,retry_in-dt)
+		if retry_in<=0:
+			g.request_drill(4,"auto")
 		return
 	if phase=="idle" or phase=="finished":
 		return
@@ -327,10 +339,12 @@ func stance():
 func hint():
 	if phase=="collapse":
 		return "ENCOUNTER ENDED"
+	if phase=="finished" and retry_in>0:
+		return "Next hunt in %d s     /     T   Now      Backspace   Leave"%ceili(retry_in)
 	if phase=="finished":
 		return result.to_upper()+"     /     T   Repeat     N   Drills     Backspace   Bay"
 	if index==4:
-		return "Pursuit    /    O   Regions     T   Retry     Backspace   Leave"
+		return "Hunt    /    O   Regions     T   Retry     Backspace   Leave"
 	return "U   Path      O   Regions      N   Drills      Backspace   Abort"
 
 func display(h):

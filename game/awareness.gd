@@ -32,7 +32,7 @@ func transition(d,next,why):
 	var escaped=active_alert and next=="quiet"
 	if next=="quiet":
 		active_alert=false
-	var info={"prior":old,"state":next,"cue":why,"observer":d.npc.position,"memory":memory,"first":first,"escaped":escaped}
+	var info={"avoided":not escaped and next=="quiet","prior":old,"state":next,"cue":why,"observer":d.npc.position,"memory":memory,"first":first,"escaped":escaped}
 	d.g.recorder.line("awareness",info)
 	if not d.record("awareness",info):
 		d.g.hud.note("Could not save awareness event")
@@ -101,18 +101,46 @@ func sense(d,dt):
 	if state!="quiet" and d.fight.stage=="walk" and searching==0:
 		face(d,memory,dt)
 
+var hidden=0.0
+var chase=0.0
+var pursued_m=0.0
+
+func flush(d):
+	if hidden+chase<=0:
+		return true
+	if not d.record("pursuit",{"hidden":hidden,"chase":chase,"meters":pursued_m}):
+		return false
+	hidden=0
+	chase=0
+	pursued_m=0
+	return true
+
 func tick(d,dt):
 	following=true
 	sense(d,dt)
+	if active_alert:
+		chase+=dt
+	elif state=="quiet":
+		hidden+=dt
+	if d.fight.stage!="walk":
+		d.fight.process_attack(d,dt)
+		return
+	var start=d.distance
 	var delta=memory-d.npc.position
 	delta.y=0
 	if state!="search":
 		searching=0
+	if seen and active_alert and delta.length()<=.85:
+		d.face_player()
+		d.fight.strike(d)
+		return
 	if state=="search" and delta.length()<=.9:
 		searching+=dt
 		d.npc.rotation.y+=dt*2
 	elif state!="quiet" and delta.length()>.80:
 		nav.follow(d,memory,dt,(2.7 if active_alert else 1.5)*d.speed_scale)
+	if active_alert:
+		pursued_m+=d.distance-start
 	d.animate(dt)
 
 func display(d,h):

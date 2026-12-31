@@ -229,6 +229,8 @@ func commit(op:String,key="",arg=null,uid=""):
 	return ok
 
 func checkpoint():
+	if drill.mind!=null and drill.phase=="running" and not drill.mind.flush(drill):
+		return false
 	if unflushed>0 or movement.seconds>0 or movement.air_seconds>0 or movement.prone_entries or movement.crouches or movement.jumps:
 		movement.meters=unflushed
 		if not commit("move","",movement):
@@ -940,6 +942,8 @@ func perform_use(uid=""):
 		hud.note(payload.reason,.92)
 	if out.has("attack"):
 		if drill.mind!=null:
+			if out.hit and not out.attack.lethal:
+				drill.mind.alert=1
 			drill.mind.sound(drill,s.d.catalog[x.model].name,player.position)
 		drill.resolve(out.attack)
 	refresh()

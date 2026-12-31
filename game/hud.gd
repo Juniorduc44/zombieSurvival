@@ -228,11 +228,11 @@ func render_page():
 
 4     CONTACT             The infected strikes here. Sidestep when the arm rises.
 
-5     PURSUIT             Draw the infected around the ambulance. Break sight to escape.
+5     HUNT                 Fight or hide. New round after a kill or death. Backspace to leave.
 
 [color=#ffba53]Each selection places you at the firing mark and starts a three-second countdown.[/color]
 Movement, orbit and reload remain available. The clock stops while a menu is open.
-Standing in the path will stop the drill. Travel and resets preserve the rounds you spent.
+Dodge in Contact to end it. In Hunt, the infected can follow you. Spent rounds stay spent.
 
 U   Path markers      O   Hit regions      T   Repeat      BACKSPACE   Abort to ready bay"""
 		controls.text="1 – 5   Begin      /      ESC   Resume      /      N   Close"

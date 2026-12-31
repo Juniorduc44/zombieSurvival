@@ -19,7 +19,7 @@ static func side(zone):
 	return ""
 
 static func blank():
-	return {"alerts":0,"escapes":0,"sources":{},"runs":0,"complete":0,"aborted":0,"incomplete":0,"obstruction":0,"defeat":0,"death":0,"slowed":0,"outgoing":0,"hits":0,"misses":0,"blocked":0,"incoming":0,"taken":0,"evaded":0,"shielded":0,"dealt":0.0,"received":0.0,"to_enemy":{},"to_player":{},"hurt_m":0.0,"hurt_steps":0}
+	return {"chase":0.0,"hidden":0.0,"chased_m":0.0,"stealth":0,"avoided":0,"alerts":0,"escapes":0,"sources":{},"runs":0,"complete":0,"aborted":0,"incomplete":0,"obstruction":0,"defeat":0,"death":0,"slowed":0,"outgoing":0,"hits":0,"misses":0,"blocked":0,"incoming":0,"taken":0,"evaded":0,"shielded":0,"dealt":0.0,"received":0.0,"to_enemy":{},"to_player":{},"hurt_m":0.0,"hurt_steps":0}
 
 static func totals(d,start,mode,space="all"):
 	var t=blank()
@@ -30,7 +30,14 @@ static func totals(d,start,mode,space="all"):
 			continue
 		var o=e.outcome
 		if e.type=="encounter":
+			if o.result=="pursuit":
+				t.chase+=o.chase
+				t.hidden+=o.hidden
+				t.chased_m+=o.meters
+			if o.result=="defeat":
+				t.stealth+=int(o.get("stealth",false))
 			if o.result=="awareness":
+				t.avoided+=int(o.get("avoided",false))
 				if o.first:
 					t.alerts+=1
 					t.sources[o.cue]=t.sources.get(o.cue,0)+1
@@ -76,6 +83,7 @@ static func describe(t):
 	for cue in t.sources:
 		text+=str(cue)+" "+str(t.sources[cue])+"   "
 	text+="\n"
+	text+="Chased %.1f s · %.1f m     Undetected %.1f s     Avoided %d     Stealth kills %d\n"%[t.chase,t.chased_m,t.hidden,t.avoided,t.stealth]
 	for k in ["to_player","to_enemy"]:
 		if t[k].size():
 			text+="Received by region     " if k=="to_player" else "Dealt by region     "
