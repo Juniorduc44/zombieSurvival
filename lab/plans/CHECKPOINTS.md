@@ -23,3 +23,14 @@ Commit = df7b98b
 Decision (pass, fail, deferred) = pass
 Next step = Step 1 Jolt probe in a disposable copy. The game project stays on default physics.
 ```
+
+```text
+Step / time = 1 Jolt / 2026-12-31 18:03 UTC
+Command or action = godot --headless --fixed-fps 60 --script res://tests/{sidearm,alder}.gd in a Jolt copy
+Expected = Sequence step 1 acceptance criteria
+Observed = 22 sidearm and 46 Alder checks passed with floor support.
+Exit or check count = See observed result
+Commit = This checkpoint commit
+Decision (pass, fail, deferred) = pass
+Next step = Terrain3D
+```
