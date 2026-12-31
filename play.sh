@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Range 01 launcher v0.8.1h | Linux x86_64, Godot Standard 4.8
+# Range 01 launcher v0.8.1i | Linux x86_64, Godot Standard 4.8
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 engine_name=Godot_v4.8-stable_linux.x86_64
@@ -62,6 +62,30 @@ echo "Range 01 • Godot $("$engine" --version)"
 if [[ "${1:-}" == "--test" ]]; then
     exec bash tests/run.sh
 fi
+# PRIME offload applies to the game subprocess on hybrid Linux desktops.
+# Keep explicit user overrides, CI and software displays intact.
+gpu="${ALDER_GPU:-auto}"
+if [[ "$gpu" == auto ]]; then
+    gpu=system
+    if [[ -n "${DISPLAY:-}" && -z "${LIBGL_ALWAYS_SOFTWARE:-}${DRI_PRIME:-}${__GLX_VENDOR_LIBRARY_NAME:-}${__NV_PRIME_RENDER_OFFLOAD:-}" ]] &&
+       command -v nvidia-smi >/dev/null && nvidia-smi -L 2>/dev/null | grep -q NVIDIA; then
+        if command -v glxinfo >/dev/null; then
+            if __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia glxinfo -B 2>/dev/null | grep -qi 'OpenGL renderer string:.*NVIDIA'; then
+                gpu=nvidia
+            fi
+        elif command -v xrandr >/dev/null && xrandr --listproviders 2>/dev/null | grep -q 'NVIDIA-G'; then
+            gpu=nvidia
+        elif ldconfig -p 2>/dev/null | grep -F 'libGLX_nvidia.so' >/dev/null; then
+            gpu=nvidia
+        fi
+    fi
+fi
+case "$gpu" in
+    nvidia) export __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia ;;
+    system) ;;
+    *) echo "ALDER_GPU must be auto, system or nvidia" >&2; exit 2 ;;
+esac
+echo "Graphics request $gpu. Check F2 for the renderer in use."
 profile="${XDG_DATA_HOME:-$HOME/.local/share}/range01"
 mkdir -p "$profile"
 exec 9>"$profile/game.lock"

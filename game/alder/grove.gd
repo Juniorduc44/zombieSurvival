@@ -1,11 +1,11 @@
 extends RefCounted
 
-# Batch plants by species and 20 m cell for frustum and distance culling.
+# Batch plants by species and 12 m cell for frustum and distance culling.
 var batches={}
 var rng=RandomNumberGenerator.new()
 
 func place(kind,x,z,size,height=-.027):
-	var key=Vector2i(floori(x/20),floori(z/20))
+	var key=Vector2i(floori(x/12),floori(z/12))
 	if not batches.has(kind):
 		batches[kind]={}
 	if not batches[kind].has(key):
@@ -73,6 +73,33 @@ func grow(site):
 		var size=rng.randf_range(.21,.55)
 		place("fir",x,z,size)
 		site.block(grove,Vector3(x,size*3,z),Vector3(.48,6,.48)*size,"trunk")
+	# Scatter short grass in patches without changing the collision seed.
+	for i in 1400:
+		var x=rng.randf_range(-31,31)
+		var z=rng.randf_range(-23,38)
+		if (absf(x)<6.7 and z> -5.8 and z<8) or (z>6 and absf(x-1)<2.6):
+			continue
+		for j in 12:
+			place("grasslet",x+rng.randfn(0,.37),z+rng.randfn(0,.36),rng.randf_range(.78,2.4))
+		if i%8==0:
+			place("briar",x,z,rng.randf_range(.84,2.16))
+	for side in [-1,1]:
+		for i in 440:
+			var x=1+side*rng.randf_range(1.97,3.61)
+			var z=rng.randf_range(7.38,39)
+			place("grasslet",x,z,rng.randf_range(1.1,2.39))
+			if i%16==0:
+				place("briar",x,z,rng.randf_range(.78,1.83))
+	# Low foliage between the tree line and the cleared driveway.
+	for side in [-1,1]:
+		for i in 54:
+			var x=side*rng.randf_range(8.7,29)
+			var z=rng.randf_range(-9,37)
+			for j in 3:
+				place("fern",x+rng.randfn(0,.43),z+rng.randfn(0,.44),rng.randf_range(.8,1.68))
+			if i%3==0:
+				place("shrub",x,z,rng.randf_range(.64,1.48))
+	var card=distant_fir()
 	for kind in batches:
 		var template=load("res://game/alder/"+kind+".glb").instantiate()
 		var source=template if template is MeshInstance3D else template.find_children("*","MeshInstance3D",true,false)[0]
@@ -92,9 +119,37 @@ func grow(site):
 			group.layers=2
 			group.multimesh=batch
 			group.name=kind+"_%s_%s"%[key.x,key.y]
-			if kind!="fir":
-				group.visibility_range_end=38 if kind=="tuft" else 67
-				group.visibility_range_end_margin=4
-			if kind in ["tuft","fern"]:
+			group.visibility_range_end={"grasslet":15,"briar":18,"tuft":20,"fern":24,"shrub":31,"fir":26,"stone":62}[kind]
+			if kind=="fir":
+				var distant=MultiMeshInstance3D.new()
+				distant.layers=2
+				distant.multimesh=MultiMesh.new()
+				distant.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+				distant.multimesh.mesh=card
+				distant.multimesh.instance_count=poses.size()
+				for i in poses.size():
+					distant.multimesh.set_instance_transform(i,poses[i])
+				distant.custom_aabb=batch.get_aabb()
+				distant.visibility_range_begin=group.visibility_range_end
+				distant.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				grove.add_child(distant)
+			if kind in ["tuft","fern","grasslet","briar"]:
 				group.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			grove.add_child(group)
+
+# Retain the original trunk positions and sizes even in the far canopy.
+func distant_fir():
+	var mat=StandardMaterial3D.new()
+	mat.albedo_texture=preload("res://game/alder/maps/distant_fir.webp")
+	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	mat.alpha_scissor_threshold=.27
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	var st=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(mat)
+	for angle in [0.,PI/2]:
+		for uv in [Vector2.ZERO,Vector2.DOWN,Vector2.ONE,Vector2.ONE,Vector2.RIGHT,Vector2.ZERO]:
+			st.set_uv(uv)
+			st.add_vertex(Vector3((uv.x-.5)*8.125,12.95-13*uv.y,0).rotated(Vector3.UP,angle))
+	return st.commit()

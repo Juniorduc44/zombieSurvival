@@ -96,9 +96,8 @@ func _spawn(salt,porch=false):
 	member.npc.position=spot
 	member.goal=spot
 	member.npc.rotation.y=salt*.37
-	member.rig=g.room.operator_body(member.npc)
+	member.rig=skin(member.npc,salt)
 	member.fight=preload("res://game/infected.gd").new()
-	member.fight.dress(member)
 	member.enemy=preload("res://game/body.gd").new()
 	member.enemy.build(g.house,member.id,32,member.rig,g.room)
 	member.enemy.enable(true)
@@ -110,6 +109,7 @@ func _spawn(salt,porch=false):
 	member.mind.nav.custom=true
 	member.mind.nav.nested=true
 	member.mind.nav.root_override=g.house
+	member.animate()
 	members.append(member)
 	return member
 
@@ -233,6 +233,10 @@ class Walker:
 	func animate(_dt=0):
 		if fight!=null:
 			fight.pose(self)
+			for i in 5:
+				var joint=rig.parts[i]
+				var pose=rig.torso.transform*joint.transform if i in [1,2] else joint.transform
+				rig.skeleton.set_bone_pose(rig.indices[i],pose)
 		if enemy!=null:
 			enemy.sync(0)
 
@@ -241,3 +245,51 @@ class Walker:
 
 	func view():
 		return g.drill.view()
+
+# Share imported meshes and PBR materials. Each walker animates its own skeleton.
+var outfits={}
+func skin(parent,salt):
+	var style=["woman","ragged","woman","rotten_suit"][salt%4]
+	var path="res://game/alder/zombie_"+style
+	var model=load(path+".glb").instantiate()
+	parent.add_child(model)
+	var skeleton=model.find_children("*","Skeleton3D",true,false)[0]
+	var mesh=model.find_children("*","MeshInstance3D",true,false)[0]
+	if not outfits.has(style):
+		var mat=StandardMaterial3D.new() if style=="woman" else ORMMaterial3D.new()
+		var maps="res://game/alder/maps/zombie_"+style
+		mat.albedo_texture=load(maps+"_color.webp")
+		if style=="woman":
+			mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+			mat.roughness=.71
+		else:
+			mat.orm_texture=load(maps+"_orm.webp")
+		mat.normal_enabled=true
+		mat.normal_texture=load(maps+"_normal.webp")
+		mat.albedo_color=Color("c6bdb4")
+		outfits[style]=mat
+	mesh.material_override=outfits[style]
+	# Both distances use the same bone indices, inverse binds and animation.
+	var proxy=load(path+"_far.glb").instantiate()
+	var far_mesh=proxy.find_children("*","MeshInstance3D",true,false)[0]
+	var far_view=MeshInstance3D.new()
+	far_view.mesh=far_mesh.mesh
+	far_view.skin=mesh.skin
+	far_view.skeleton=mesh.skeleton
+	far_view.transform=mesh.transform
+	far_view.material_override=mesh.material_override
+	far_view.custom_aabb=mesh.mesh.get_aabb()
+	mesh.get_parent().add_child(far_view)
+	mesh.visibility_range_end=8
+	far_view.visibility_range_begin=8
+	proxy.free()
+	var torso=g.room.group(parent,Vector3.UP*1.02)
+	var arms=[]
+	var legs=[]
+	for side in [-1,1]:
+		arms.append(g.room.group(torso,Vector3(side*.252,.382,0)))
+		legs.append(g.room.group(parent,Vector3(side*.114,.933,0)))
+	var indices=[]
+	for joint in ["Chest","ArmL","ArmR","LegL","LegR"]:
+		indices.append(skeleton.find_bone(joint))
+	return {"torso":torso,"arms":arms,"legs":legs,"parts":[torso]+arms+legs,"skeleton":skeleton,"indices":indices}

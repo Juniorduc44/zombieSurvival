@@ -356,6 +356,9 @@ func choose(iid):
 func _input(event):
 	if not ready_for_play:
 		return
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
+		mouse_action(event)
+		return
 	if event is InputEventKey and event.keycode==KEY_B and not event.echo:
 		if event.pressed and hud.page=="":
 			orbit(not orbiting)
@@ -618,6 +621,10 @@ func ray(start:Vector3,end:Vector3,layers=3):
 	return get_world_3d().direct_space_state.intersect_ray(q)
 
 func camera():
+	if equipped!="" and equipped==s.d.active and is_instance_valid(view_prop) and view_prop.has_meta("mechanism"):
+		var empty=s.d.items[equipped].ammo==0
+		for weapon in [view_prop,held_prop]:
+			preload("res://game/alder/sidearm.gd").animate(weapon,handling,empty)
 	cam.rotation=Vector3(pitch+deg_to_rad(handling.kick),yaw,0)
 	var pivot=player.position+Vector3.UP*(eye_height()+.185)
 	if is_instance_valid(view_prop):
@@ -641,6 +648,14 @@ func camera():
 			var reach=sin(PI*handling.swing/handling.settings().interval) if knife_active() else 0.0
 			view_prop.position=Vector3(.102 if aiming else .19,-.145 if aiming else -.18,-.39)+Vector3(-.145*reach,reach*.098-absf(pose.z)*.15,-.29*reach)
 			view_prop.basis=Basis.from_euler(Vector3(pose.x*.45,pose.y*.33,pose.z))*Basis(Vector3.UP,PI*.5)
+			if aiming and view_prop.has_meta("sight"):
+				var sight=view_prop.get_meta("sight")
+				cam.fov=48
+				view_prop.position=Vector3(-sight.z,-sight.y-.0009,-.425)
+			if handling.loading>0 and view_prop.has_meta("mechanism"):
+				var lift=sin(PI*handling.loading/handling.settings().reload)
+				view_prop.position=view_prop.position.lerp(Vector3(.105,-.06,-.405),lift)
+				view_prop.basis=Basis.from_euler(Vector3(.21,.92,-.21)*lift)*Basis(Vector3.UP,PI*.5)
 		return
 	if knife_active():
 		var forward_hit=ray(pivot,pivot-cam.basis.z*55,weapon_layers())
@@ -735,6 +750,8 @@ func perform_action(op):
 			var eye=aim_start()
 			var hit=ray(eye,eye-aim_basis().z*2.56,1)
 			var surface=str(hit.collider.get_meta("structure","surface")) if hit else "out of reach"
+			if surface=="nightstand" and s.original(0) in s.held():
+				return decline(op,"Pistol already equipped    /    Hold right mouse to aim" if s.d.active==s.original(0) else "Pistol in pack    /    Press 1 to equip")
 			return decline(op,surface.capitalize()+"    /    Aim at the nightstand pistol or approach the ammo box")
 	if outside() and op in ["drop","place"]:
 		return decline(op,"Return to the range with L to drop or place items")
@@ -830,6 +847,8 @@ func refresh():
 			var mode="AUTO" if x.kind==1 and handling.auto_mode else "SEMI"
 			var supply=s.Training.available(d,x.kind)
 			var hint="FULL" if x.ammo==d.catalog[x.model].cap else "R Reload" if supply else "Find ammo"
+			if x.kind==0 and x.ammo==0 and at_home():
+				hint="R Reload" if supply else "E at ammo box"
 			hud.rounds="%02d | %02d   %s   %s"%[x.ammo,supply,mode,hint]
 		else:
 			hud.rounds="Throw   /   Guided arc" if x.kind==4 else "Strike   /   %.2f m"%handling.settings().reach
@@ -870,10 +889,14 @@ func refresh():
 			hud.hint="E   Pick up and equip Avigora pistol"
 		elif at_crate():
 			hud.hint="E   Restock ammo" + ("      /      Pistol on right nightstand" if waiting else "      /      R   Reload")
-		elif waiting and hud.scene_status=="BEDROOM":
-			hud.hint="Aim at the pistol on the right nightstand and press E"
+		elif handling.loading>0:
+			hud.hint=""
 		elif d.active!="" and d.items[d.active].kind<3 and d.items[d.active].ammo==0:
 			hud.hint="R   Reload" if s.Training.available(d,d.items[d.active].kind)>0 else "Ammo box by bedroom door    /    E   Restock"
+		elif not waiting and hud.scene_status=="BEDROOM" and s.original(0) in s.held():
+			hud.hint="Right mouse   Aim down sights     /     Left mouse   Fire" if d.active==s.original(0) else "1   Equip Avigora pistol"
+		elif waiting and hud.scene_status=="BEDROOM":
+			hud.hint="Aim at the pistol on the right nightstand and press E"
 	if equipped!=d.active:
 		if is_instance_valid(view_prop):
 			view_prop.hide()
@@ -902,9 +925,16 @@ func refresh():
 
 func mouse_action(e):
 	if e.button_index==MOUSE_BUTTON_RIGHT:
+		var request=recorder.begin(self,"aim_start" if e.pressed else "aim_end")
+		if hud.page!="":
+			recorder.decision(request,"rejected","menu_open")
+			recorder.finish_request(request,"rejected","menu_open")
+			return
+		recorder.decision(request,"executed")
 		aiming=e.pressed
-		recorder.line("aim",{"on":aiming})
 		camera()
+		recorder.line("aim",{"request":request,"on":aiming,"fov":cam.fov})
+		recorder.finish_request(request,"completed" if aiming==e.pressed else "failed")
 	elif e.button_index==MOUSE_BUTTON_LEFT:
 		handling.held=false
 		if not e.pressed:
@@ -979,6 +1009,8 @@ func use_active(uid="",source="player"):
 				reason="inactive_drill"
 			elif reason.begins_with("Empty"):
 				reason="empty"
+				if source=="press" and s.d.active!="" and s.d.items[s.d.active].kind==0:
+					handling.fx.sound("dry")
 	var effect=""
 	if ok:
 		var events=s.d.events.values()
@@ -1106,11 +1138,13 @@ func perform_use(uid=""):
 		var c0=out.contacts[0]
 		if indicators:
 			var line="%d area contacts"%out.contacts.size() if x.kind==4 else "%s    /    %s    ·    %.2f m"%[c0.target.to_upper(),c0.zone.capitalize(),c0.meters]
+			if home_target!=null:
+				line="Infected    /    %s    ·    %.2f m"%[c0.zone.capitalize(),c0.meters]
 			line+="    ·    %.2f DMG"%out.damage
 			if out.has("xp_preview"):
 				line+="    ·    %.2f XP preview   (+%.2f%%)"%[out.xp_preview.total,out.xp_preview.bonus_percent]
 			hud.note(line,1.35)
-	else:
+	elif not at_home() or payload.reason!="Free practice":
 		hud.note(payload.reason,.92)
 	if out.has("attack"):
 		if drill.mind!=null:

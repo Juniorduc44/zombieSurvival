@@ -20,7 +20,7 @@ func setup(g):
 		g.add_child(speaker)
 		speaker.volume_db=-10
 		pool.append(speaker)
-	for k in ["pistol","rifle","shotgun","swipe","toss","burst","step","mag","lock","plate","draw","warning","growl","impact"]:
+	for k in ["dry","pistol","rifle","shotgun","swipe","toss","burst","step","mag","lock","plate","draw","warning","growl","impact"]:
 		clips[k]=synthesize(k)
 	var shot=load("res://game/alder/sidearm.wav")
 	if shot is AudioStream:
@@ -38,7 +38,7 @@ func setup(g):
 	light.light_energy=0
 
 func synthesize(kind):
-	var specs={"growl":[.47,78,.39],"impact":[.18,102,.63],"warning":[.055,2550,.36],"pistol":[.27,165,.62],"rifle":[.19,117,.74],"shotgun":[.46,77,.8],"swipe":[.18,305,.93],"toss":[.12,241,.65],"burst":[.63,59,.75],"step":[.142,93,.47],"mag":[.22,670,.69],"lock":[.13,482,.48],"plate":[.19,1270,.32],"draw":[.14,339,.65]}
+	var specs={"dry":[.058,1220,.82],"growl":[.47,78,.39],"impact":[.18,102,.63],"warning":[.055,2550,.36],"pistol":[.27,165,.62],"rifle":[.19,117,.74],"shotgun":[.46,77,.8],"swipe":[.18,305,.93],"toss":[.12,241,.65],"burst":[.63,59,.75],"step":[.142,93,.47],"mag":[.22,670,.69],"lock":[.13,482,.48],"plate":[.19,1270,.32],"draw":[.14,339,.65]}
 	var opt=specs[kind]
 	var stream=AudioStreamWAV.new()
 	stream.mix_rate=22050
@@ -56,7 +56,7 @@ func synthesize(kind):
 		var env=exp(-5.8*f)*minf(1,t*1800)
 		if kind=="swipe":
 			env=sin(f*PI)*.42
-		if kind in ["mag","lock","draw"]:
+		if kind in ["dry","mag","lock","draw"]:
 			env=.7*env+.52*exp(-absf(f-.41)*35)
 		if kind in ["step","plate"]:
 			env*=.36
@@ -97,7 +97,7 @@ func respond(k,hit,path,contact):
 		add_fx(ball,.69,"arc",Vector3.ZERO,path)
 		return
 	if contact:
-		sound("impact" if g.outside() and g.drill.kind=="infected" else "plate")
+		sound("impact" if g.at_home() or (g.outside() and g.drill.kind=="infected") else "plate")
 	if k==3:
 		return
 	var weapon=g.visible_weapon()
@@ -108,12 +108,25 @@ func respond(k,hit,path,contact):
 	add_fx(flash,.058,"flash")
 	light.position=tip
 	light.light_energy=3.25
-	var shell=g.room.box(g,g.visible_weapon().global_position,Vector3(.021,.018,.044),"d2a158",true)
+	var shell
+	if k==0:
+		shell=MeshInstance3D.new()
+		var brass=CylinderMesh.new()
+		brass.radial_segments=12
+		brass.top_radius=.0047
+		brass.bottom_radius=.005
+		brass.height=.019
+		shell.mesh=brass
+		shell.material_override=g.room.mat("d2a158")
+		g.add_child(shell)
+		shell.global_position=weapon.to_global(Vector3(.033,.073,.019))
+	else:
+		shell=g.room.box(g,weapon.global_position,Vector3(.021,.018,.044),"d2a158",true)
 	add_fx(shell,1.42,"shell",g.aim_basis().x*rng.randf_range(1.1,2.4)+Vector3.UP*1.96)
 	if hit.is_empty():
 		return
 	var p=hit.position+hit.normal*.005
-	if contact and g.outside():
+	if contact and (g.at_home() or g.outside()):
 		return
 	var stamp=g.room.box(g,p,Vector3(.037,.037,.012),"181f20",true)
 	if hit.normal.length()>.8:

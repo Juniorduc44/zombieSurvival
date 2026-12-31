@@ -10,7 +10,7 @@
 
 The `experimental` branch is a sandbox for integrating external tools (Blender, Godot, BlendKit assets) into the local Zombie Survival development environment. Nothing here is approved for `main` until it passes the compatibility checklist and a desktop playtest.
 
-Current source **v0.8.1h** opens in [Alder House](README.md). Start with [the latest checks](lab/STATUS.md). The [v0.8.1f review](lab/REVIEW.md) covers the previous published ZIP. Keep its profile separate.
+Current source **v0.8.1i** opens in [Alder House](README.md). Start with [the latest checks](lab/STATUS.md). The [v0.8.1f review](lab/REVIEW.md) covers the previous published ZIP. Keep its profile separate.
 
 ## 02 · Compatibility assessment (do this first)
 
@@ -116,7 +116,7 @@ If you are a human or AI looking at the `experimental` branch:
 
 ## 06 · Next actions
 
-**Experiment checkpoint** See [current results](lab/STATUS.md). The v0.8.1h experimental prerelease passed 1,018 checks from a fresh ZIP. Next up is the desktop retest.
+**Experiment checkpoint** See [current results](lab/STATUS.md). The v0.8.1i Avigora and rendering pass needs a desktop F2 and F8 comparison.
 - [x] Verify Godot, Blender, Blendkit, asset access and virtual display. Repair the heartbeat status source.
 - [x] Isolate saves, test recovery and separate the range from the bedroom spawn.
 - [x] Build and verify the bedroom, house and 100 × 100 m yard in sequence. See [checkpoint results](lab/STATUS.md).

@@ -287,7 +287,8 @@ func _draw():
 			var width=minf(size.x-32,560)
 			draw_rect(Rect2(mid.x-width*.5,size.y-131,width,41),INK)
 			label(Vector2(mid.x-width*.5,size.y-104),hint,16,TEXT,width,HORIZONTAL_ALIGNMENT_CENTER)
-		draw_circle(mid,2,TEXT)
+		if not (game.aiming and game.first_person and not game.orbiting and is_instance_valid(game.view_prop) and game.view_prop.has_meta("sight")):
+			draw_circle(mid,2,TEXT)
 	else:
 		draw_rect(Rect2(31,29,290,70),INK)
 		draw_rect(Rect2(31,29,4,70),GOLD)

@@ -22,23 +22,19 @@ func build():
 	var env=Environment.new()
 	env.background_mode=Environment.BG_SKY
 	var sky=Sky.new()
-	var air=ProceduralSkyMaterial.new()
-	air.sky_top_color=Color("2c6196")
-	air.sky_cover=load(MAPS+"clouds.webp")
-	air.sky_cover_modulate=Color(1,1,1,.84)
-	air.sky_horizon_color=Color("e8dac6")
-	air.ground_horizon_color=air.sky_horizon_color
-	air.ground_bottom_color=Color("738775")
+	var air=PanoramaSkyMaterial.new()
+	air.panorama=load(MAPS+"kloofendal.webp")
+	env.sky_rotation=Vector3(0,deg_to_rad(-24),0)
 	sky.sky_material=air
 	env.sky=sky
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color=Color("dee7f2")
-	env.ambient_light_energy=.40
+	env.ambient_light_energy=.32
 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
 	if stage==3:
 		env.fog_enabled=true
 		env.fog_light_color=Color("c4d2db")
-		env.fog_density=.0027
+		env.fog_density=.0036
 		env.fog_light_energy=.52
 		env.fog_sky_affect=.19
 	world.environment=env
@@ -47,9 +43,11 @@ func build():
 	sun.name="Sun"
 	sun.rotation_degrees=Vector3(-32,-58,0)
 	sun.light_color=Color("ffebce")
-	sun.light_energy=1.5
+	sun.light_energy=1.22
 	sun.shadow_enabled=true
-	sun.directional_shadow_max_distance=56
+	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_split_1=.28
+	sun.directional_shadow_max_distance=32
 	sun.shadow_bias=.035
 	sun.shadow_normal_bias=.8
 	add_child(sun)
@@ -74,6 +72,17 @@ func build():
 func material(style):
 	if materials.has(style):
 		return materials[style]
+	if style=="grass":
+		var ground=ShaderMaterial.new()
+		ground.shader=preload("res://game/alder/heath.gdshader")
+		for layer in ["turf","stones"]:
+			var base=MAPS+("heath" if layer=="turf" else "gravel")
+			ground.set_shader_parameter(layer,load(base+"_diff.webp"))
+			ground.set_shader_parameter(layer+"_n",load(base+"_normal.webp"))
+		materials[style]=ground
+		return ground
+	if style=="grasslet":
+		return material("tuft")
 	var mat=StandardMaterial3D.new()
 	mat.resource_name=style
 	mat.vertex_color_use_as_albedo=true
@@ -88,7 +97,7 @@ func material(style):
 	if style in ["metal","ceramic","oak","walnut","tile","marble","floor"]:
 		mat.roughness=.35 if style!="floor" else .55
 		mat.metallic=.7 if style=="metal" else .04
-	if style in ["stone","needles","fern","shrub"]:
+	if style in ["stone","needles","fern","shrub","tuft","briar"]:
 		mat.albedo_texture=load(path+".webp")
 		if style!="stone":
 			mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
@@ -96,6 +105,8 @@ func material(style):
 			mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 			mat.backlight_enabled=true
 			mat.backlight=Color("655b42")
+			if style in ["tuft","briar"]:
+				mat.albedo_color=Color("dab783")
 	if style=="print":
 		mat.albedo_texture=load(MAPS+"ridges.svg")
 	if style in ["glow","light"]:

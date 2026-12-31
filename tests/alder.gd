@@ -23,7 +23,7 @@ func run():
 	g.camera()
 	test("Alder starts alone",g.at_home() and g.house.is_inside_tree() and not g.calibration.is_inside_tree())
 	test("Clear first person spawn",g.first_person and g.player.is_on_floor() and g.clear_pose(false,false,g.yaw) and g.ray(g.cam.position,g.cam.position-g.cam.basis.z*1.4,1).is_empty())
-	test("New revision saves separately",g.s.path.ends_with("081h.bin"))
+	test("New revision saves separately",g.s.path.ends_with("081i.bin"))
 	test("Door restock",g.action("collect") and g.s.d.events[g.s.last_event].type=="resupply" and g.s.d.stats.pickups==0)
 	var door=g.player.position
 	g.place_player(Vector3(-4.4,.008,-1.7))
@@ -99,7 +99,7 @@ func run():
 						if structure(pos+Vector3.UP*12,pos+Vector3.UP*.64)!="trunk":
 							missed+=1
 			test("Forest trunks match placements",planted>100 and missed==0,[planted,missed])
-			test("Outdoor surfaces ready",g.house.materials["grass"].normal_texture!=null and g.house.materials["needles"].albedo_texture!=null)
+			test("Outdoor surfaces ready",g.house.materials["grass"].get_shader_parameter("turf_n")!=null and g.house.materials["grass"].get_shader_parameter("stones_n")!=null and g.house.materials["needles"].albedo_texture!=null)
 	press(KEY_ESCAPE)
 	press(KEY_F6)
 	test("Pause rejects site change",g.at_home() and g.recorder.recent[0].status=="rejected")

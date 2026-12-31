@@ -1,3 +1,7 @@
+# Experimental v0.8.1i
+
+Align Avigora sights and animate recoil, trigger, slide lock and magazine exchange. Add player-only dry clicks and aim diagnostics. Prefer NVIDIA on supported hybrid Linux desktops. Introduce rigged infected, scanned terrain, a photographic sky, distance meshes and simpler shadow rendering. See [credits](docs/alder-assets.md).
+
 # Experimental v0.8.1h
 
 Add a gloved first-person grip to the Avigora. Show pickup, ammo and equipped-weapon prompts in the house. Block restocks through walls. Randomize the forest group, keep one initial infected in sight of the porch and support routes west of the origin. Preserve v0.8.1g saves on migration.

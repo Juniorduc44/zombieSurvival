@@ -166,3 +166,10 @@ Commit = 7475cad, manifest a2c6d78
 Decision (pass, fail, deferred) = pass
 Next step = Target desktop playtest. Use measured conditions for later versions.
 ```
+
+## 2026-12-31 · v0.8.1i source
+
+- Operator priority shifted to pistol functionality and visual fidelity. The v0.8.1h report identified Intel Mesa and 15.8 median FPS.
+- Ran Godot 4.8 import, graphical inspection of the supplied GLBs in a separate project, Xvfb gameplay captures, three-camera rendering probe and bash play.sh --test.
+- Observed 1,058 passes across 46 runs. Checked the empty slide, interrupted magazine exchange, repeat restock, sight centering, held fire and negative paths. The first reload capture showed the sleeve covering the gun. Corrected and recaptured.
+- Raw sources, restricted rifle, save data and private playtest logs remain local. Desktop GPU test outstanding.

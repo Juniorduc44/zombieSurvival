@@ -13,13 +13,6 @@ def ground(m):
     f+=m.rng.uniform(-.085,.085,size=x.shape)
     y=-.027+.007*np.sin(4*x+z)
     m.surface(np.stack((x,y,z),-1),'grass:9db059',np.stack((x,z),-1)/3.5,flip=True,shade=f)
-    # Feather gravel into both shoulders by varying the edge and vertex tint.
-    u,v=surface_grid(16,222)
-    width=4.23+.18*np.cos(v*27)+.15*m.rng.uniform(-1,1,size=v.shape)
-    x,z=1+(u-.5)*(width+2.4*np.maximum(0,v-.91)**2*100),6.946+35.29*v
-    y=-.012-.005*(z-6.946)/35
-    shade=.83-.31*(abs(u-.5)*2)**7+.10*np.cos(u*TAU*2)
-    m.surface(np.stack((x,y,z),-1),'gravel:e1c699',np.stack((x,z),-1)/3,flip=True,shade=shade)
     m.box([0,-.081,46],[220,.147,8.1],'road:817e77',0,tile=3.3,resolution=2)
     for line in [-1,1]:
         m.box([0,-.005,46+3.57*line],[220,.003,.083],'paint:d8d0b4',0,resolution=6)

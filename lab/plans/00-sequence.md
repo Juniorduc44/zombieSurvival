@@ -102,7 +102,7 @@ Do not start these in the same commit as v0.8.1h.
 
 | Next id | Use this tool only if the prior version showed this | Change |
 |---|---|---|
-| v0.8.1i | Bodies tunnel, jitter, or stick in furniture | Jolt on a branch of the house, same checks as default physics, keep the winner |
+| Deferred | Bodies tunnel, jitter, or stick in furniture | Jolt on a branch of the house, same checks as default physics, keep the winner |
 | v0.8.1j | An infected knows the player position and cannot walk there | One navigation-agent prototype beside the current grid, then a single-infected comparison |
 | v0.8.1k | A hit and a wall impact look the same | One Effekseer effect spawned only from a confirmed hit, native flash kept as fallback |
 | v0.8.1l | The pistol or forest misses the frame budget on the desktop GPU | Ship a gltfpack output only if Godot import, muzzle direction, and a desktop frame sample improve |
@@ -120,3 +120,7 @@ Each row is a new experimental ZIP, a checkpoint block, and a turnover update. S
 - A tool sample fails to build or load: record the error, leave the game unchanged, continue to the next tool.
 - A pistol test fails: stay on that fix. Do not publish v0.8.1h and do not start v0.8.1i.
 - A usage limit or an operator stop: write the open checkpoint block, update turnover, commit the notes, and push. Do not leave the handoff only in the chat.
+
+## Desktop feedback · v0.8.1i
+
+The operator prioritized the Avigora, visual quality and measured rendering cost after the Intel playtest. The Jolt comparison remains deferred until a physics fault is observed. Keep the AR15 source drop local. Next compare F2 and F8 on the NVIDIA desktop, then inspect hand articulation and animation in motion.

@@ -22,4 +22,15 @@ Run `python lab/build/grove.py DIRECTORY` with the following Poly Haven CC0 orig
 - [Fern 02](https://polyhaven.com/a/fern_02) and [Shrub 02](https://polyhaven.com/a/shrub_02) use separate 1K glTF, BIN, diffuse JPG and alpha PNG files.
 - [Mossy rocks](https://polyhaven.com/a/rock_moss_set_01) use separate 1K glTF, BIN and diffuse JPG files.
 
-The forest uses a fixed seed and MultiMesh batches by species and 20 m cell. Only trunks and large rocks need solid proxies. Ground extends from −50 to +50 on X and Z. Terrain beyond the fence provides scenery only.
+The forest uses a fixed seed and MultiMesh batches by species and 12 m cell. Only trunks and large rocks need solid proxies. Ground extends from −50 to +50 on X and Z. Terrain beyond the fence provides scenery only.
+
+## v0.8.1i
+
+See the [credits included in the ZIP](../../docs/alder-assets.md) for creators, sources and license terms. Keep original drops local under docs/assets. The AR15 display model is excluded. Its embedded license restricts commercial use.
+
+Use the same Python environment with SciPy added. Run the following from the repository root with local copies of the credited source files.
+
+- `python lab/build/survivor.py docs/assets/zombie_woman_00.glb` builds the porch encounter model.
+- `python lab/build/walkers.py "3D Zombies Pack.zip"` builds two woodland variants. The high-detail versions use two curvature refinement passes and procedural surface relief. They retain the detail limits of the source art.
+- Include 2K grass_medium_01 and shrub_03 in the grove input directory. After importing run `godot --script lab/build/fir_card.gd` with a graphical display to bake the far tree. Run the headless import again.
+- The ground uses the 2K diffuse and OpenGL normal maps. The sky uses a tone-mapped 4K panorama. The glove combines 1K neutralized leather with the existing linen.

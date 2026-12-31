@@ -23,7 +23,8 @@ def crop(name, asset, index):
     m.batches[name]=[(np.hstack([xyz,n,uv,np.broadcast_to(light,xyz.shape)]),
                       field(p['indices']).reshape(-1,3).astype(int))]
     m.export(name,0,layout=False)
-    atlas(name,asset)
+    if name!="grasslet":
+        atlas(name,asset)
 
 
 def atlas(name,asset):
@@ -71,22 +72,9 @@ def fir():
 
 
 def meadow():
-    m=Model()
-    rng=m.rng
-    u,v=surface_grid(1,2)
-    for i in range(39):
-        p=rng.normal(0,.171,3)*[1,0,1]
-        r=rotate(rng.random()*TAU)
-        pos=np.stack([(u-.5)*.029*(1.02-v**2),.224*v,.135*v*v],-1)
-        pos=p+pos@r.T*rng.uniform(.52,1.52)
-        m.surface(pos,'leaf:'+rng.choice(['849451','a8b265','bfad65','748643']),shade=.27+.73*v)
-    for i in range(3):
-        p=rng.normal(0,.16,3)*[1,0,1]
-        q=p+[.024,rng.uniform(.189,.364),.096]
-        m.rod(p,q,.004,'leaf:999646',4)
-        for a in range(5):
-            m.surface(q+np.stack([.018*(u-.5),v*.013,v*.035],-1)@rotate(a*1.2566).T,'leaf:ffe298')
-    m.export('tuft',0,layout=False)
+    crop('tuft','grass_medium_01',4)
+    crop('grasslet','grass_medium_01',11)
+    crop('briar','shrub_03',2)
 
 
 if __name__=='__main__':

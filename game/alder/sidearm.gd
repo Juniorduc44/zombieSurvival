@@ -24,7 +24,23 @@ static func mount(parent:Node) -> Node3D:
 	var muzzle=Vector3(bounds.position.x+bounds.size.x,bounds.position.y+bounds.size.y*.78,bounds.position.z+bounds.size.z*.5)
 	tip.position=(muzzle-grip)*scale
 	root.add_child(tip)
+	# Top of the front blade, centered between the two rear posts.
+	var blade=model.find_child("Front crown",true,false)
+	var sight=blade.get_aabb()
+	var edge=sight.get_center()
+	edge.y=sight.end.y
+	while blade!=model:
+		edge=blade.transform*edge
+		blade=blade.get_parent()
+	root.set_meta("sight",model.transform*edge)
 	root.set_meta("bottom",(bounds.position.y-grip.y)*scale)
+	var slide=model.find_child("Slide assembly",true,false)
+	var fixed=[]
+	for label in ["Barrel face assembly","Recoil spring face assembly"]:
+		var face=slide.find_child(label,true,false)
+		fixed.append([face,face.position.x])
+	root.set_meta("mechanism",{"slide":slide,"fixed":fixed,"trigger":model.find_child("Trigger assembly",true,false),
+		"mag":model.find_child("Magazine assembly",true,false),"scale":scale})
 	return root
 
 static func _bounds(model:Node3D) -> AABB:
@@ -74,7 +90,44 @@ static func add_glove(root,props):
 	props.box(hand,Vector3(.031,.055,.024),Vector3(.098,.022,.022),panel,true)
 	props.box(hand,Vector3(-.04,.041,-.022),Vector3(.06,.043,.04),leather,true)
 	props.box(hand,Vector3(-.008,.057,-.027),Vector3(.071,.026,.028),panel,true).rotation.z=.24
+	# Ribbed wrist closure. Only duplicate view materials, never the prop palette.
+	for i in 7:
+		props.box(sleeve,Vector3(.014,.029,-.031+i*.01),Vector3(.021,.035,.004),seam,true)
+	var finishes={}
 	for part in hand.get_children():
 		for node in [part]+part.get_children():
 			if node is MeshInstance3D:
 				node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				var fabric=part==sleeve
+				var key=[node.material_override,fabric]
+				if not finishes.has(key):
+					var finish=node.material_override.duplicate()
+					var texture="linen" if fabric else "grip"
+					var path="res://game/alder/maps/"+texture
+					finish.albedo_texture=load(path+"_diff.webp")
+					finish.normal_enabled=true
+					finish.normal_texture=load(path+"_normal.webp")
+					finish.normal_scale=1.5
+					finish.roughness=.84 if fabric else .56
+					finish.uv1_scale=Vector3.ONE*(1.75 if fabric else .65)
+					finishes[key]=finish
+				node.material_override=finishes[key]
+
+# Both views read the same committed shot timer. An interrupted reload snaps
+# back to the unchanged magazine. The empty slide stays open until ammo commits.
+static func animate(root,handling,empty):
+	if not is_instance_valid(root) or not root.has_meta("mechanism"):
+		return
+	var parts=root.get_meta("mechanism")
+	var age=handling.settings().interval-handling.cooldown
+	var rear=smoothstep(0.,.034,age)
+	if not empty:
+		rear*=1.-smoothstep(.034,.107,age)
+	parts.slide.position.x=-.031*rear/parts.scale
+	for face in parts.fixed:
+		face[0].position.x=face[1]-parts.slide.position.x
+	parts.trigger.rotation.z=-.17*(1.-smoothstep(.04,.15,age))
+	var t=1.-handling.loading/handling.settings().reload
+	var down=smoothstep(.08,.34,t)*(1.-smoothstep(.53,.81,t))
+	parts.mag.position=Vector3(-.032,-.146,0)*down/parts.scale
+	parts.mag.visible=t<.34 or t>.53

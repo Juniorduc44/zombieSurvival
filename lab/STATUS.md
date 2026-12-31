@@ -1,4 +1,18 @@
-# Alder House · experimental v0.8.1h
+# Alder House · experimental v0.8.1i
+
+[Desktop guide](../docs/builds/v0.8.1i.md) · [Credits](../docs/alder-assets.md) · [Audit](plans/CHECKPOINTS.md)
+
+The v0.8.1h report used Intel Mesa at median 15.8 FPS. The new launcher requests NVIDIA PRIME on supported desktops. Verify with F2. The software display cannot predict laptop FPS.
+
+| 800 × 500 view | Primitives before → after | Draw calls before → after |
+|---|---:|---:|
+| Bedroom | 5,482,398 → 2,267,043 | 1,840 → 772 |
+| Porch | 2,714,962 → 1,532,194 | 426 → 215 |
+| Facing house | 6,121,580 → 1,367,445 | 3,089 → 818 |
+
+Fixed cameras on llvmpipe, one sample per view after warmup. Randomized spawns vary slightly. The source passed 1,058 checks in 46 runs. Inspect the new infected at close range, check slide motion and reload timing, and record one private desktop F8 report. No FPS target has been verified.
+
+## Previous v0.8.1h
 
 [Download and test](../docs/builds/v0.8.1h.md) · [Ten tool results](plans/tool-results.md) · [Release checks](plans/CHECKPOINTS.md)
 

@@ -65,16 +65,65 @@ func run():
 	test("Collect and equip",g.hud.active_text=="Avigora pistol" and s.d.items[pistol].location==s.d.bag and s.d.active==pistol and not g.house.desk_gun.visible and g.recorder.counts.intent==intents+1)
 	test("Glove only on first-person model",g.view_prop.has_node("GripHand") and not g.held_prop.has_node("GripHand") and not g.house.desk_gun.has_node("GripHand"))
 	test("Second press is not another collect",not g.action("collect") and g.recorder.recent[0].status=="rejected" and s.d.stats.pickups==1)
+	test("Repeat explains equipped sidearm",g.recorder.recent[0].reason.contains("already equipped"),g.recorder.recent[0].reason)
 	g.handling.advance(1)
-	for i in 12:
+	var aim_button=InputEventMouseButton.new()
+	aim_button.button_index=MOUSE_BUTTON_RIGHT
+	aim_button.pressed=true
+	g._input(aim_button)
+	var sight=g.view_prop.transform*g.view_prop.get_meta("sight")
+	test("Front sight meets aim line",g.aiming and g.cam.fov==48 and absf(sight.x)<.0001 and absf(sight.y)<.001 and sight.z<0,sight)
+	aim_button.pressed=false
+	g._input(aim_button)
+	test("Releasing aim restores hip view",not g.aiming and g.cam.fov==78 and g.view_prop.position.x>.1)
+	aim_button.pressed=true
+	g._input(aim_button)
+	g.menu("pause")
+	g._input(aim_button)
+	test("Pause breaks aim and rejects repeats",not g.aiming and g.recorder.recent[0].reason=="menu_open" and g.recorder.pending.is_empty())
+	g.menu("")
+	g._input(aim_button)
+	test("Aim retry completes after pause",g.aiming and g.recorder.recent[0].status=="completed" and s.d.stats.pickups==1)
+	aim(g.house.DESK)
+	var parts=g.view_prop.get_meta("mechanism")
+	var trigger=InputEventMouseButton.new()
+	trigger.button_index=MOUSE_BUTTON_LEFT
+	trigger.pressed=true
+	g._input(trigger)
+	g.handling.advance(.04)
+	g.camera()
+	test("Slide recoils and trigger moves after a committed shot",parts.slide.position.x<0 and parts.trigger.rotation.z<0 and g.handling.kick>0)
+	g.handling.advance(.4)
+	g.handling.trigger()
+	g.camera()
+	test("Held pistol stays semi-auto and returns to battery",s.d.items[pistol].ammo==11 and is_zero_approx(parts.slide.position.x) and is_zero_approx(g.handling.kick))
+	trigger.pressed=false
+	g._input(trigger)
+	for i in 11:
 		g.handling.advance(.3)
 		click()
 	test("Twelve shots spend the magazine",s.d.items[pistol].ammo==0 and g.handling.fx.clips.pistol is AudioStreamWAV and g.handling.fx.clips.pistol.data.size()>1000,s.d.items[pistol].ammo)
-	press(KEY_R)
+	g.handling.advance(.35)
+	g.camera()
+	var serial=s.d.seq
+	var played=g.handling.fx.sounds_played
+	var effects=g.handling.fx.transient.size()
 	click()
+	test("Empty click leaves slide open without a shot or casing",parts.slide.position.x<0 and g.recorder.recent[0].reason=="empty" and s.d.seq==serial and g.handling.fx.sounds_played==played+1 and g.handling.fx.transient.size()==effects)
+	press(KEY_R)
+	g.handling.advance(.56)
+	g.refresh()
+	test("No reload prompt during active reload",not g.hud.hint.contains("R   Reload") and g.hud.rounds.contains("RELOADING"))
+	g.camera()
+	test("Magazine leaves grip before reload commits",not parts.mag.visible and s.d.items[pistol].ammo==0)
+	click()
+	g.camera()
+	test("Interrupted reload restores empty magazine",parts.mag.visible and parts.mag.position.is_zero_approx() and parts.slide.position.x<0 and s.d.items[pistol].ammo==0)
 	test("Trigger cancels the reload",g.recorder.recent[0].reason=="reload_cancelled" and g.handling.loading==0)
 	press(KEY_R)
 	g.handling.advance(2)
+	g.camera()
+	test("Reload seats magazine and releases slide",parts.mag.visible and parts.mag.position.is_zero_approx() and is_zero_approx(parts.slide.position.x))
 	test("Reload retry fills twelve",s.d.items[pistol].ammo==12 and g.recorder.pending.is_empty())
 	g.handling.advance(.3)
 	click()
@@ -85,6 +134,12 @@ func run():
 	test("Practice shots do not score range targets",damage==before)
 	g.open_land()
 	test("Twenty infected stand off the driveway",g.house.horde.living().size()==20)
+	var synced=true
+	for member in g.house.horde.living():
+		var rig=member.rig
+		var arm=rig.skeleton.get_bone_pose(rig.indices[2])
+		synced=synced and member.enemy.zones.size()==19 and arm.is_equal_approx(rig.torso.transform*rig.arms[1].transform)
+	test("Every skin follows the strike arm with 19 active regions",synced)
 	var blocked=0
 	for member in g.house.horde.living():
 		if absf(member.npc.position.x-1)<6 and member.npc.position.z>4:

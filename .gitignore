@@ -9,3 +9,7 @@ __pycache__/
 /dist/
 /logs/
 /docs/images/*.jpg.import
+
+# Local source drops can include oversized or restricted models.
+/docs/assets/*
+!/docs/assets/.gdignore

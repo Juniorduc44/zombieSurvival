@@ -88,7 +88,7 @@ func run():
 	press(KEY_1)
 	tick(1.7)
 	test("Leaving grenade clears guide and effects",not h.fx.marker.visible and h.fx.transient.is_empty())
-	test("Distinct sound buffers created and triggered",h.fx.clips.size()==14 and h.fx.clips.growl.data!=h.fx.clips.impact.data and h.fx.clips.rifle.data!=h.fx.clips.pistol.data and h.fx.sounds_played>10)
+	test("Distinct sound buffers created and triggered",h.fx.clips.size()==15 and h.fx.clips.dry.data!=h.fx.clips.pistol.data and h.fx.clips.growl.data!=h.fx.clips.impact.data and h.fx.clips.rifle.data!=h.fx.clips.pistol.data and h.fx.sounds_played>10)
 	for j in 4:
 		for i in 12:
 			assert(s.act("use",pistol,[]))

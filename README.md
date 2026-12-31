@@ -1,22 +1,24 @@
 # Zombie Survival · Alder House
 
-[![Alder House, a cedar porch and a gravel drive at the edge of the fir forest](lab/alder/gate.jpg)](lab/alder/gate.jpg)
+[![Alder House, a cedar porch and a gravel drive at the edge of the fir forest](docs/images/yard81i.jpg)](docs/images/yard81i.jpg)
 
-**Experimental v0.8.1h** opens beside the bed. Turn right past the dresser, walk through the kitchen doorway and turn right again toward the porch. Follow the gravel drive to the mailbox and street, or circle behind the house into the fir forest. The playable site measures **100 × 100 metres**.
+**Experimental v0.8.1i** opens beside the bed. Turn right past the dresser, walk through the kitchen doorway and turn right again toward the porch. Follow the gravel drive to the mailbox and street, or circle behind the house into the fir forest. The playable site measures **100 × 100 metres**.
 
 ## Try the sidearm
 
-Aim at the right nightstand and press **E** to equip the Avigora. Restock with **E** beside the bedroom door, then press **R** to reload. Check the lower right for the active weapon. Walk onto the porch and look beside the driveway.
+Press **E** at the bedroom door ammo box and again at the right nightstand. Press **1** if already carrying the pistol. Hold **right mouse** to aim, click **left mouse** once per shot and press **R** to reload. Check **F2** for the active GPU.
 
-| Pickup | Porch sightline |
+| Iron sights | Empty reload |
 | --- | --- |
-| ![Pistol interaction](lab/alder/pickup.jpg) | ![Equipped Avigora and infected](docs/images/alder81h.jpg) |
+| ![Aiming at the driveway](docs/images/sights81i.jpg) | ![Avigora slide open during reload](docs/images/alder81i.jpg) |
 
-[Playtest guide](docs/builds/v0.8.1h.md) · [Previous v0.8.1g](docs/builds/v0.8.1g.md) · [Nine-frame gallery](docs/gallery.md) · [Current checks](lab/STATUS.md) · [Tool results](lab/plans/tool-results.md)
+[![Infected in the yard, staged for inspection](docs/images/infected81i.jpg)](docs/alder-assets.md)
+
+[Playtest guide](docs/builds/v0.8.1i.md) · [Previous v0.8.1h](docs/builds/v0.8.1h.md) · [Ten-frame gallery](docs/gallery.md) · [Current checks](lab/STATUS.md) · [Tool results](lab/plans/tool-results.md)
 
 ## Play with Godot 4.8 Standard
 
-[Download Range01_Godot_v0.8.1h.zip](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.1h/Range01_Godot_v0.8.1h.zip), extract it and run `bash play.sh` on Linux. This is an unofficial experimental release, in the same sequence as v0.8.1f. The archive includes the import cache. You can also open `project.godot` in Godot 4.8. [Playtest card](docs/builds/v0.8.1g.md). The branch source remains at [experimental.zip](https://github.com/Juniorduc44/zombieSurvival/archive/refs/heads/experimental.zip). Blender and an asset account are optional authoring tools.
+[Download Range01_Godot_v0.8.1i.zip](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.1i/Range01_Godot_v0.8.1i.zip), extract it and run `bash play.sh` on Linux. This is an unofficial experimental release, in the same sequence as v0.8.1f. The archive includes the import cache. You can also open `project.godot` in Godot 4.8. [Playtest card](docs/builds/v0.8.1i.md). The branch source remains at [experimental.zip](https://github.com/Juniorduc44/zombieSurvival/archive/refs/heads/experimental.zip). Blender and an asset account are optional authoring tools.
 
 | Explore | Command |
 | --- | --- |
@@ -38,6 +40,6 @@ Use **WASD** to walk, the **mouse** to look, **X** to change camera and **P** fo
 
 ## Verification
 
-Godot rendered these views on a virtual display using Mesa software rendering. The bedroom capture uses the player camera. The other views use a positioned camera in the running game. **1,018 checks passed** across 46 runs from the extracted v0.8.1h ZIP. Run `bash play.sh --test` to repeat the headless suite. Desktop GPU performance and audible sound still need a hardware test.
+Godot rendered these views on a virtual display using Mesa software rendering. The pistol and bedroom captures use the player camera. The other views use a positioned camera in the running game. **1,018 checks passed** across 46 runs from the extracted v0.8.1i ZIP. Run `bash play.sh --test` to repeat the headless suite. Desktop GPU performance and audible sound still need a hardware test.
 
 [Build notes and tests](lab/STATUS.md) · [Asset credits](lab/build/SOURCES.md) · [FCC Claude v0.8.1f review](lab/REVIEW.md) · [Developer start](start.md)
