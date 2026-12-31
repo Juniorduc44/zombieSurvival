@@ -10,7 +10,7 @@
 
 The `experimental` branch is a sandbox for integrating external tools (Blender, Godot, BlendKit assets) into the local Zombie Survival development environment. Nothing here is approved for `main` until it passes the compatibility checklist and a desktop playtest.
 
-Current build **v0.8.1g** opens in [Alder House](README.md). Start with [the latest checks](lab/STATUS.md). The [v0.8.1f review](lab/REVIEW.md) covers the previous published ZIP. Keep its profile separate.
+Current source **v0.8.1h** opens in [Alder House](README.md). Start with [the latest checks](lab/STATUS.md). The [v0.8.1f review](lab/REVIEW.md) covers the previous published ZIP. Keep its profile separate.
 
 ## 02 · Compatibility assessment (do this first)
 
@@ -116,15 +116,15 @@ If you are a human or AI looking at the `experimental` branch:
 
 ## 06 · Next actions
 
-**Experiment checkpoint** Step 10 · The Forge · deferred. Reference cloned. No CodeLite or X11 development headers. Linux sample deferred. Runtime unchanged. Next — v0.8.1h gameplay.
+**Experiment checkpoint** See [current results](lab/STATUS.md). Repeat the full suite and test a fresh v0.8.1h package before release.
 - [x] Verify Godot, Blender, Blendkit, asset access and virtual display. Repair the heartbeat status source.
 - [x] Isolate saves, test recovery and separate the range from the bedroom spawn.
 - [x] Build and verify the bedroom, house and 100 × 100 m yard in sequence. See [checkpoint results](lab/STATUS.md).
 - [x] Test a fresh ZIP, capture both player and inspection views and preserve the [old findings](lab/REVIEW.md).
 - [x] Place the Avigora sidearm on the bedroom nightstand, restock ammunition at the door, and keep up to 20 land infected on the existing sensing rules. See [checkpoint results](lab/STATUS.md).
 - [x] Save the tool-and-pistol sequence in [lab/plans](lab/plans/README.md). Step 0 sidearm check passed, 22 / 0, on `df7b98b`.
-- [ ] Run tool steps 1–10 in [the sequence](lab/plans/00-sequence.md) and record each one in [CHECKPOINTS.md](lab/plans/CHECKPOINTS.md).
-- [ ] Fix the pistol as v0.8.1h only after those notes exist. Keep v0.8.1g published.
+- [x] Run tool steps 1–10 in [the sequence](lab/plans/00-sequence.md) and record each one in [CHECKPOINTS.md](lab/plans/CHECKPOINTS.md).
+- [x] Fix the pistol as v0.8.1h only after those notes exist. Keep v0.8.1g published.
 - [ ] On the target desktop, check F2, frame times under the trees, movement through both doorways, footsteps, and the sidearm shot. Record sanitized findings. Keep this build experimental.
 
 [Turnover entry](turnover/START.md) · [Lab operating procedure](lab/SOP.md)

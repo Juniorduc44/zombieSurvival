@@ -133,3 +133,14 @@ Commit = This checkpoint commit
 Decision (pass, fail, deferred) = deferred
 Next step = v0.8.1h gameplay
 ```
+
+```text
+Step / time = 11 gameplay / operator usage checkpoint
+Command or action = godot --headless --fixed-fps 30, 60, 120 --script tests/sidearm.gd plus Alder at 60
+Expected = Real pickup, reload, blocked access, enemy damage and hearing with no range credit
+Observed = All passed. Xvfb pickup and porch captures in README. Full suite passed before final navigation correction.
+Exit or check count = Sidearm 32/0 at each rate, Alder 46/0
+Commit = 90a5312
+Decision (pass, fail, deferred) = gameplay pass, packaging and publication deferred
+Next step = Repeat bash play.sh --test, package from pinned clean imports, verify extracted ZIP and complete release checklist
+```

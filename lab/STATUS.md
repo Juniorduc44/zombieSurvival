@@ -1,8 +1,10 @@
-# Alder House · experimental v0.8.1g
-Source `fe9a5d6` passed 913 checks on a fresh extraction. The graphical stage 3 run passed 45 checks.
-**Experiment checkpoint** Step 10 · The Forge · deferred. Reference cloned. No CodeLite or X11 development headers. Linux sample deferred. Runtime unchanged. Next — v0.8.1h gameplay.
-Next check · Follow [lab/plans/00-sequence.md](plans/00-sequence.md). Step 0 passed: 22 sidearm checks, 0 failed, at 60 Hz on `df7b98b`. Tool probes and the v0.8.1h pistol fix have not started.
-The previous published build remains v0.8.1f. No release or main merge was made.
+# Alder House · v0.8.1h source checkpoint
+Paused at operator request after gameplay commit `90a5312`. Latest published ZIP remains v0.8.1g.
+Next · Repeat the full suite, then build and test the new ZIP before publication. No merge to main.
+
+All [ten tool checks](plans/tool-results.md) recorded, including two deferrals. Before the final west-route correction the full suite passed 1,009 checks. After that correction, 32 sidearm checks passed at each of 30, 60 and 120 Hz and 46 Alder checks passed at 60 Hz. Recovery passed 20 checks. Xvfb verified the pickup prompt and porch sightline. First-person hands are missing around the pistol. Desktop audio and GPU performance remain open.
+
+## Earlier v0.8.1g results
 
 ## Checkpoints
 
@@ -44,5 +46,5 @@ One hundred three performance samples, 91 of them in the house, had a median of 
 
 - Confirm the renderer in F2 and measure the forest and porch on the target GPU. The virtual display used Mesa llvmpipe. Blender CUDA worked on the RTX 4090 Laptop GPU. OptiX failed to initialize.
 - The container lacks a working audio output driver. Sound quality and timing still need a listening test.
-- The house is for exploration. Furniture and the radio are fixed props. Access the existing combat drills through the range and depot.
+- The house now has land combat. Furniture and the radio are fixed props. Access the existing combat drills through the range and depot.
 - The turnover preflight compares the current source with the last published version and flags the expected difference on this development branch. Keep the published IDs intact.
