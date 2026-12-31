@@ -45,3 +45,14 @@ Commit = This checkpoint commit
 Decision (pass, fail, deferred) = pass
 Next step = Effekseer
 ```
+
+```text
+Step / time = 3 Effekseer / 2026-12-31 18:05 UTC
+Command or action = Instantiate EffekseerEmitter3D and inventory installed archive
+Expected = Sequence step 3 acceptance criteria
+Observed = Emitter loaded. Zero bundled effects. Confirmed-hit playback and rejection test deferred.
+Exit or check count = See observed result
+Commit = This checkpoint commit
+Decision (pass, fail, deferred) = deferred
+Next step = Voxel Tools
+```
