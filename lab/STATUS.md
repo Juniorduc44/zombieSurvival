@@ -1,6 +1,6 @@
 # Alder House · experimental v0.8.1g
 Source `fe9a5d6` passed 913 checks on a fresh extraction. The graphical stage 3 run passed 45 checks.
-**Experiment checkpoint** Step 1 · Jolt · pass. 22 sidearm and 46 Alder checks passed with floor support. Next — Terrain3D.
+**Experiment checkpoint** Step 2 · Terrain3D · pass. After correcting region coordinates, capsule traveled 0.8 m supported in both headless and GL Compatibility runs. Next — Effekseer.
 Next check · Follow [lab/plans/00-sequence.md](plans/00-sequence.md). Step 0 passed: 22 sidearm checks, 0 failed, at 60 Hz on `df7b98b`. Tool probes and the v0.8.1h pistol fix have not started.
 The previous published build remains v0.8.1f. No release or main merge was made.
 

@@ -116,7 +116,7 @@ If you are a human or AI looking at the `experimental` branch:
 
 ## 06 · Next actions
 
-**Experiment checkpoint** Step 1 · Jolt · pass. 22 sidearm and 46 Alder checks passed with floor support. Next — Terrain3D.
+**Experiment checkpoint** Step 2 · Terrain3D · pass. After correcting region coordinates, capsule traveled 0.8 m supported in both headless and GL Compatibility runs. Next — Effekseer.
 - [x] Verify Godot, Blender, Blendkit, asset access and virtual display. Repair the heartbeat status source.
 - [x] Isolate saves, test recovery and separate the range from the bedroom spawn.
 - [x] Build and verify the bedroom, house and 100 × 100 m yard in sequence. See [checkpoint results](lab/STATUS.md).

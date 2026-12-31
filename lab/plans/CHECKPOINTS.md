@@ -34,3 +34,14 @@ Commit = This checkpoint commit
 Decision (pass, fail, deferred) = pass
 Next step = Terrain3D
 ```
+
+```text
+Step / time = 2 Terrain3D / 2026-12-31 18:04 UTC
+Command or action = Terrain3DData.add_region_blank(Vector2i.ZERO), 24 steps at 60 Hz
+Expected = Sequence step 2 acceptance criteria
+Observed = After correcting region coordinates, capsule traveled 0.8 m supported in both headless and GL Compatibility runs.
+Exit or check count = See observed result
+Commit = This checkpoint commit
+Decision (pass, fail, deferred) = pass
+Next step = Effekseer
+```
