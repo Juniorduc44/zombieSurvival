@@ -90,7 +90,20 @@ profile="${XDG_DATA_HOME:-$HOME/.local/share}/range01"
 mkdir -p "$profile"
 exec 9>"$profile/game.lock"
 flock -n 9 || { echo 'Range 01 already running. Close the other game first.' >&2; exit 1; }
-if [[ "${1:-}" =~ ^--phase=[1-3]$ ]]; then
-    exec "$engine" --path "$PWD" -- "$1"
+# Apply engine options before the separator for game-specific arguments.
+engine_args=(--path "$PWD")
+phase=""
+for option in "$@"; do
+    case "$option" in
+        --uncapped)
+            engine_args+=(--disable-vsync --max-fps 0)
+            echo "Uncapped test requested. Driver and compositor limits may still apply."
+            ;;
+        --phase=[1-3]) phase="$option" ;;
+        *) echo "Usage: bash play.sh [--uncapped] [--phase=1|2|3] or bash play.sh --test" >&2; exit 2 ;;
+    esac
+done
+if [[ -n "$phase" ]]; then
+    engine_args+=(-- "$phase")
 fi
-exec "$engine" --path "$PWD"
+exec "$engine" "${engine_args[@]}"

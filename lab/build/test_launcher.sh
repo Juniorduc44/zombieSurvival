@@ -14,7 +14,7 @@ cat >engine <<'STUB'
 case "$1" in
     --version) echo 4.8.test ;;
     --headless) exit 0 ;;
-    *) echo "driver=${__GLX_VENDOR_LIBRARY_NAME:-default},offload=${__NV_PRIME_RENDER_OFFLOAD:-unset}" ;;
+    *) echo "$@" >args; echo "driver=${__GLX_VENDOR_LIBRARY_NAME:-default},offload=${__NV_PRIME_RENDER_OFFLOAD:-unset}" ;;
 esac
 STUB
 printf '%s\n' '#!/bin/bash' 'echo NVIDIA' >nvidia-smi
@@ -38,3 +38,13 @@ check_route driver=mesa,offload=unset __GLX_VENDOR_LIBRARY_NAME=mesa
 if ALDER_GPU=invalid bash play.sh >out 2>&1; then exit 1; fi
 grep -q 'ALDER_GPU must' out
 echo "PASS invalid request rejected"
+[[ "$(cat args)" == "--path $PWD" ]]
+bash play.sh --uncapped >out
+[[ "$(cat args)" == "--path $PWD --disable-vsync --max-fps 0" ]]
+bash play.sh --phase=2 --uncapped >out
+[[ "$(cat args)" == "--path $PWD --disable-vsync --max-fps 0 -- --phase=2" ]]
+bash play.sh --phase=3 >out
+[[ "$(cat args)" == "--path $PWD -- --phase=3" ]]
+if bash play.sh --uncaped >out 2>&1; then exit 1; fi
+grep -q 'Usage' out
+echo "PASS default, uncapped, both phase variants and invalid option"

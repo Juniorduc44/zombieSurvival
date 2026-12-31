@@ -16,6 +16,10 @@ Press **E** at the bedroom door ammo box and again at the right nightstand. Pres
 
 [Playtest guide](docs/builds/v0.8.1i.md) · [Previous v0.8.1h](docs/builds/v0.8.1h.md) · [Ten-frame gallery](docs/gallery.md) · [Current checks](lab/STATUS.md) · [Tool results](lab/plans/tool-results.md)
 
+## Desktop frame-rate test
+
+From the current experimental checkout, run `bash play.sh --uncapped` to disable Godot V-Sync and the engine frame limit for one session. The original v0.8.1i release ZIP predates this launcher option. F2 shows the renderer. Compare the same view with a normal launch, then check movement and firing separately. Driver limits may still apply and tearing is possible. [Desktop results](lab/STATUS.md)
+
 ## Play with Godot 4.8 Standard
 
 [Download Range01_Godot_v0.8.1i.zip](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.1i/Range01_Godot_v0.8.1i.zip), extract it and run `bash play.sh` on Linux. This is an unofficial experimental release, in the same sequence as v0.8.1f. The archive includes the import cache. You can also open `project.godot` in Godot 4.8. [Playtest card](docs/builds/v0.8.1i.md). The branch source remains at [experimental.zip](https://github.com/Juniorduc44/zombieSurvival/archive/refs/heads/experimental.zip). Blender and an asset account are optional authoring tools.

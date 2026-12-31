@@ -184,3 +184,7 @@ Next step = Target desktop playtest. Use measured conditions for later versions.
 ## 2026-12-31 · v0.8.1i public experimental prerelease
 
 Published the draft after a byte-for-byte download comparison. GitHub reports the same SHA-256 as the local ZIP. Public download returned HTTP 200 for 244,975,366 bytes. The tag targets 9362299, the manifest is 227658d and main remains b204f03. Desktop RTX rendering and audio remain open.
+
+## 2026-12-31 · v0.8.1i desktop feedback
+
+Confirmed NVIDIA in the new F8 export. Added an optional uncapped launcher test and read-only save cost probe in the checkout. Preserved the published game and ZIP. Tested the launcher with simulated routes, normal and uncapped arguments, phases, an invalid option and a graphical Xvfb smoke run. Tested report parsing with a private export and a missing file. See [results](../STATUS.md). No desktop uncapped sample yet.

@@ -2,7 +2,15 @@
 
 [Desktop guide](../docs/builds/v0.8.1i.md) · [Credits](../docs/alder-assets.md) · [Audit](plans/CHECKPOINTS.md)
 
-The v0.8.1h report used Intel Mesa at median 15.8 FPS. The new launcher requests NVIDIA PRIME on supported desktops. Verify with F2. The software display cannot predict laptop FPS.
+The v0.8.1h report used Intel Mesa at median 15.8 FPS. The v0.8.1i F8 report confirmed the RTX 4090 Laptop GPU. The median of 28 FPS samples was 221.8 with a peak of 240.2. The near-240 ceiling is consistent with display sync. The old log does not record sync mode or panel refresh. The hardware and game version both changed.
+
+## Frame pacing
+
+Ten completed uses took 36–106 ms, median 45.5 ms. The slowest recorded frame was 150 ms during the initial sample. Other long frames also occurred without firing. The main thread serializes and checksums the full history for each committed action. A headless reconstruction from exported JSON measured 0.17 ms without history, 2.64 ms with 500 events and 29.82 ms with 2,991. This excludes disk writes and auditing. JSON types and machine load can differ from the desktop game.
+
+Use `godot --headless --script lab/build/save_cost.gd -- path/to/report.zip` locally for a read-only comparison. The next performance experiment should measure small durable event writes with periodic snapshots against full saves. Preserve immediate crash recovery, duplicate rejection and the complete history.
+
+## Earlier software rendering comparison
 
 | 800 × 500 view | Primitives before → after | Draw calls before → after |
 |---|---:|---:|
@@ -10,7 +18,7 @@ The v0.8.1h report used Intel Mesa at median 15.8 FPS. The new launcher requests
 | Porch | 2,714,962 → 1,532,194 | 426 → 215 |
 | Facing house | 6,121,580 → 1,367,445 | 3,089 → 818 |
 
-Fixed cameras on llvmpipe, one sample per view after warmup. Randomized spawns vary slightly. Both the source and the [verified prerelease](https://github.com/Juniorduc44/zombieSurvival/releases/tag/v0.8.1i) passed 1,058 checks in 46 runs each. Inspect the new infected at close range, check slide motion and reload timing, and record one private desktop F8 report. No FPS target has been verified.
+Fixed cameras on llvmpipe, one sample per view after warmup. Randomized spawns vary slightly. Both the source and the [verified prerelease](https://github.com/Juniorduc44/zombieSurvival/releases/tag/v0.8.1i) passed 1,058 checks in 46 runs each. The 500 FPS target requires 2 ms per frame and remains unverified.
 
 ## Previous v0.8.1h
 
