@@ -173,3 +173,10 @@ Next step = Target desktop playtest. Use measured conditions for later versions.
 - Ran Godot 4.8 import, graphical inspection of the supplied GLBs in a separate project, Xvfb gameplay captures, three-camera rendering probe and bash play.sh --test.
 - Observed 1,058 passes across 46 runs. Checked the empty slide, interrupted magazine exchange, repeat restock, sight centering, held fire and negative paths. The first reload capture showed the sleeve covering the gun. Corrected and recaptured.
 - Raw sources, restricted rifle, save data and private playtest logs remain local. Desktop GPU test outstanding.
+
+## 2026-12-31 · v0.8.1i clean build
+
+- Pinned 9362299. Ran python3 tools/releases.py --only v0.8.1i in a fresh checkout and scanned all 455 ZIP entries. No raw drops, personal logs or untracked probes included.
+- Fresh extraction passed 1,058 checks in 46 runs and launched with bash play.sh under Xvfb. The virtual machine used llvmpipe and the dummy audio driver.
+- bash lab/build/test_launcher.sh passed nine simulated routes, including a failed NVIDIA renderer probe, user overrides, explicit software rendering and invalid configuration.
+- ZIP SHA-256 68be9cd9de9e6448e15a18e76d99aa9361c214b3922c1a7d5405722f5ab9ffee

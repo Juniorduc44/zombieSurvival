@@ -190,5 +190,15 @@
       "alder81h"
     ],
     "commit": "7475cad529a1c71e4748659081c95509c4e61c12"
+  },
+  {
+    "version": "v0.8.1i",
+    "title": "Alder House · Avigora sights and infected (experimental)",
+    "notes": "Experimental Godot 4.8 build with animated slide lock, reload and trigger, three rigged infected variants, scanned terrain and distance rendering. Desktop NVIDIA frame rate and audio mix remain unverified. See docs/builds/v0.8.1i.md for test coverage and docs/alder-assets.md for credits.",
+    "try_first": "Run bash play.sh on Linux. Check F2 for the GPU. Press E at the bedroom ammo box, then E at the right nightstand. Hold right mouse to aim, click left to fire, and press R to reload.",
+    "images": [
+      "alder81i"
+    ],
+    "commit": "9362299f7401cea2bf995eb48804686747d942b4"
   }
 ]
