@@ -1,8 +1,12 @@
-# Alder House · v0.8.1h source checkpoint
-Paused at operator request after gameplay commit `90a5312`. Latest published ZIP remains v0.8.1g.
-Next · Repeat the full suite, then build and test the new ZIP before publication. No merge to main.
+# Alder House · experimental v0.8.1h
 
-All [ten tool checks](plans/tool-results.md) recorded, including two deferrals. Before the final west-route correction the full suite passed 1,009 checks. After that correction, 32 sidearm checks passed at each of 30, 60 and 120 Hz and 46 Alder checks passed at 60 Hz. Recovery passed 20 checks. Xvfb verified the pickup prompt and porch sightline. First-person hands are missing around the pistol. Desktop audio and GPU performance remain open.
+[Download and test](../docs/builds/v0.8.1h.md) · [Ten tool results](plans/tool-results.md) · [Release checks](plans/CHECKPOINTS.md)
+
+The [experimental prerelease](https://github.com/Juniorduc44/zombieSurvival/releases/tag/v0.8.1h) uses game commit `7475cad` and manifest `a2c6d78`. The downloaded ZIP matched the local archive byte for byte. The earlier v0.8.1g remains available.
+
+The full post-route suite passed 1,015 checks. After adding the camera-only glove, the fresh ZIP passed 1,018 checks in 46 runs. Godot 4.8 opened in the bedroom on Xvfb. Inspection covered the pickup ring, grip, aimed view and porch sightline. The 342 archive entries passed the privacy scan.
+
+Next · Record F2 renderer and frame times, audible shot and reload timing, then export a private F8 report. The [later experiments](plans/00-sequence.md) depend on measured failures.
 
 ## Earlier v0.8.1g results
 
@@ -47,4 +51,3 @@ One hundred three performance samples, 91 of them in the house, had a median of 
 - Confirm the renderer in F2 and measure the forest and porch on the target GPU. The virtual display used Mesa llvmpipe. Blender CUDA worked on the RTX 4090 Laptop GPU. OptiX failed to initialize.
 - The container lacks a working audio output driver. Sound quality and timing still need a listening test.
 - The house now has land combat. Furniture and the radio are fixed props. Access the existing combat drills through the range and depot.
-- The turnover preflight compares the current source with the last published version and flags the expected difference on this development branch. Keep the published IDs intact.

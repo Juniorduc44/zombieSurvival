@@ -38,6 +38,6 @@ Use **WASD** to walk, the **mouse** to look, **X** to change camera and **P** fo
 
 ## Verification
 
-Godot rendered these views on a virtual display using Mesa software rendering. The bedroom capture uses the player camera. The other views use a positioned camera in the running game. The earlier clean extraction passed 913 checks before the combat changes. Run `bash play.sh --test` to repeat the headless suite. Desktop GPU performance and audible sound still need a hardware test.
+Godot rendered these views on a virtual display using Mesa software rendering. The bedroom capture uses the player camera. The other views use a positioned camera in the running game. **1,018 checks passed** across 46 runs from the extracted v0.8.1h ZIP. Run `bash play.sh --test` to repeat the headless suite. Desktop GPU performance and audible sound still need a hardware test.
 
 [Build notes and tests](lab/STATUS.md) · [Asset credits](lab/build/SOURCES.md) · [FCC Claude v0.8.1f review](lab/REVIEW.md) · [Developer start](start.md)

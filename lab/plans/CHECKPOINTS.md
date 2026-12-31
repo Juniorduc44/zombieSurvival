@@ -155,3 +155,14 @@ Commit = 7475cad
 Decision (pass, fail, deferred) = pass
 Next step = Verify experimental prerelease asset by download and compare.
 ```
+
+```text
+Step / time = 11 prerelease verification / 2026-12-31
+Command or action = gh release download v0.8.1h, cmp, sha256sum, verify prerelease flag and tag
+Expected = Identical archive, unchanged v0.8.1g and main
+Observed = Range01_Godot_v0.8.1h.zip verified as an experimental prerelease
+Exit or check count = cmp 0, SHA-256 ae5149fd393a7e74ade9c43924eb76c33148c1968d75cc298032a2a577330613
+Commit = 7475cad, manifest a2c6d78
+Decision (pass, fail, deferred) = pass
+Next step = Target desktop playtest. Use measured conditions for later versions.
+```

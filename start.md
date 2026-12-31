@@ -116,7 +116,7 @@ If you are a human or AI looking at the `experimental` branch:
 
 ## 06 · Next actions
 
-**Experiment checkpoint** See [current results](lab/STATUS.md). Repeat the full suite and test a fresh v0.8.1h package before release.
+**Experiment checkpoint** See [current results](lab/STATUS.md). The v0.8.1h experimental prerelease passed 1,018 checks from a fresh ZIP. Next up is the desktop retest.
 - [x] Verify Godot, Blender, Blendkit, asset access and virtual display. Repair the heartbeat status source.
 - [x] Isolate saves, test recovery and separate the range from the bedroom spawn.
 - [x] Build and verify the bedroom, house and 100 × 100 m yard in sequence. See [checkpoint results](lab/STATUS.md).
