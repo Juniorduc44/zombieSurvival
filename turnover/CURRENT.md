@@ -1,6 +1,6 @@
 # Range 01 · Turnover 001
 
-**Experiment checkpoint** Step 7 · ozz-animation · pass. Upstream 744eb9d sample loaded skeleton and exited 0. Next — gltfpack.
+**Experiment checkpoint** Step 8 · gltfpack · pass. 26440596 to 26312920 bytes. Muzzle retained positive X. No replacement. Next — FastNoise2.
 **Status — The experiment sequence is saved and the pistol fix has not started.** No active writer. v0.8.1g stays published. Do not merge into main. Do not enable a new library inside the playable project during the tool probes.
 
 ## Resume point
