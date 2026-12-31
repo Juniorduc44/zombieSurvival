@@ -57,6 +57,7 @@ func change_site():
 	s.orbit_mode=false
 	if at_home():
 		remove_child(house)
+		cam.far=135
 		add_child(calibration)
 		s.scene_id="range"
 		first_person=false
@@ -73,6 +74,7 @@ func enter_home():
 		house=Site.new()
 		house.build()
 	add_child(house)
+	cam.far=340
 	s.scene_id="house"
 	first_person=true
 	place_player(Site.SPAWN)

@@ -51,6 +51,48 @@ func run():
 			test("Interior fixture "+spec[0],tag==spec[0] or (spec[0]=="island" and tag=="counter"),tag)
 		if g.house.stage==2:
 			test("House prototype sealed",walk(Vector2.DOWN,1.4)<.38)
+		else:
+			test("Exit onto porch",walk(Vector2.DOWN,1.95)>1.88 and g.house.location(g.player.position)=="PORCH")
+			test("Continue onto gravel",walk(Vector2.DOWN,6)>5.8 and g.house.location(g.player.position)=="DRIVEWAY")
+			test("Reach street on foot",walk(Vector2.DOWN,34)>33.7 and g.player.is_on_floor() and g.house.location(g.player.position)=="STREET",g.player.position)
+			test("Stop at southern edge",walk(Vector2.DOWN,7)<4.5 and absf(g.player.position.z-49.7)<.17,g.player.position)
+			press(KEY_X)
+			g.camera()
+			test("Street in first person",g.first_person and g.cam.far>=250 and g.cam.position.y>1.44)
+			test("Walk back inside",walk(Vector2.UP,46)>45.85 and g.player.position.z<4.5 and g.player.is_on_floor(),g.player.position)
+			# One ray per square metre. Solid occupied cells also support the player.
+			var holes=0
+			for x in range(-50,50):
+				for z in range(-50,50):
+					var p=Vector3(x+.5,.11,z+.5)
+					if g.ray(p,p-Vector3.UP*.4,1).is_empty():
+						holes+=1
+			test("Every metre supported",holes==0,holes)
+			for side in [Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD,Vector3.BACK]:
+				var edge=side*50+Vector3.UP*2
+				test("Boundary blocks "+str(side),structure(edge-side*.4,edge+side*.4)=="boundary")
+				test("No extra playable ground "+str(side),structure(side*51+Vector3.UP,side*51-Vector3.UP)=="")
+			test("Front window is solid",structure(Vector3(3.75,1.74,4),Vector3(3.75,1.74,5))=="window")
+			test("Fence solid",structure(Vector3(8,.79,39),Vector3(8,.79,41))=="fence")
+			test("Closed porch rail",structure(Vector3(-3,.89,6),Vector3(-3,.89,7.5))=="railing")
+			var planted=0
+			var missed=0
+			for cell in g.house.grove.batches.fir:
+				var poses=g.house.grove.batches.fir[cell]
+				var group=g.house.get_node("Grove/fir_%s_%s"%[cell.x,cell.y])
+				if group.multimesh.instance_count!=poses.size():
+					missed+=1
+				for i in poses.size():
+					var pos=poses[i].origin
+					# Dummy rendering has no GPU transform readback.
+					if DisplayServer.get_name()!="headless" and not group.multimesh.get_instance_transform(i).is_equal_approx(poses[i]):
+						missed+=1
+					if absf(pos.x)<48 and pos.z< -10 and pos.z> -48:
+						planted+=1
+						if structure(pos+Vector3.UP*12,pos+Vector3.UP*.64)!="trunk":
+							missed+=1
+			test("Forest trunks match placements",planted>100 and missed==0,[planted,missed])
+			test("Outdoor surfaces ready",g.house.materials["grass"].normal_texture!=null and g.house.materials["needles"].albedo_texture!=null)
 	press(KEY_ESCAPE)
 	press(KEY_F6)
 	test("Pause rejects site change",g.at_home() and g.recorder.recent[0].status=="rejected")
@@ -58,6 +100,8 @@ func run():
 	press(KEY_F6)
 	test("Switch to isolated range",g.s.scene_id=="range" and g.calibration.is_inside_tree() and not g.house.is_inside_tree())
 	press(KEY_L)
+	await process_frame
+	await process_frame
 	test("Depot accessible",g.outside())
 	press(KEY_F6)
 	test("Depot cannot skip return",g.outside() and g.recorder.recent[0].status=="rejected")
@@ -65,5 +109,8 @@ func run():
 	press(KEY_F6)
 	test("Return to bedroom",g.at_home() and g.player.position.is_equal_approx(g.Site.SPAWN))
 	test("Site requests reconciled",g.recorder.report_inputs().reconciled and g.recorder.pending.is_empty())
+	# Let queued scene and footstep changes reach the renderer and mixer.
+	if DisplayServer.get_name()!="headless":
+		await create_timer(.23).timeout
 	g.free()
 	finish()

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Range 01 launcher v0.8.1c | Linux x86_64, Godot Standard 4.8
+# Range 01 launcher v0.8.1g | Linux x86_64, Godot Standard 4.8
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 engine_name=Godot_v4.8-stable_linux.x86_64
@@ -39,9 +39,15 @@ if [[ -z "$engine" || "$("$engine" --version)" != 4.8* ]]; then
 fi
 export GODOT_BIN="$engine"
 # A previous version may already have a populated import directory.
+stamp=.godot/alder-imported
 needs_import=false
 for asset in game/alder/*.glb game/alder/maps/*.{webp,svg}; do
-    if ! compgen -G ".godot/imported/${asset##*/}-*" >/dev/null || [[ "$asset" -nt .godot/imported ]]; then
+    if [[ ! -f "$asset.import" || "$asset" -nt "$stamp" || "$asset.import" -nt "$stamp" ]]; then
+        needs_import=true
+        break
+    fi
+    target="$(sed -n 's|^path="res://\(.*\)"$|\1|p' "$asset.import")"
+    if [[ ! -f "$target" ]]; then
         needs_import=true
         break
     fi
@@ -50,6 +56,7 @@ if $needs_import; then
     echo "Importing assets (one-time)…"
     "$engine" --headless --path "$PWD" --import >/dev/null 2>&1 || \
         { echo "Asset import failed. Check Godot 4.8 and available storage." >&2; exit 1; }
+    touch "$stamp"
 fi
 echo "Range 01 • Godot $("$engine" --version)"
 if [[ "${1:-}" == "--test" ]]; then

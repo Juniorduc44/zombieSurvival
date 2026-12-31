@@ -2,9 +2,10 @@ extends Node3D
 
 const MAPS="res://game/alder/maps/"
 const SPAWN=Vector3(-1.18,.015,.025)
-const STAGE=2
+const STAGE=3
 var materials={}
 var stage=STAGE
+var grove
 
 func build():
 	name="Alder"
@@ -16,8 +17,10 @@ func build():
 	env.background_mode=Environment.BG_SKY
 	var sky=Sky.new()
 	var air=ProceduralSkyMaterial.new()
-	air.sky_top_color=Color("4380b2")
-	air.sky_horizon_color=Color("f4e9d7")
+	air.sky_top_color=Color("2c6196")
+	air.sky_cover=load(MAPS+"clouds.webp")
+	air.sky_cover_modulate=Color(1,1,1,.84)
+	air.sky_horizon_color=Color("e8dac6")
 	air.ground_horizon_color=air.sky_horizon_color
 	air.ground_bottom_color=Color("738775")
 	sky.sky_material=air
@@ -26,6 +29,12 @@ func build():
 	env.ambient_light_color=Color("dee7f2")
 	env.ambient_light_energy=.40
 	env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+	if stage==3:
+		env.fog_enabled=true
+		env.fog_light_color=Color("c4d2db")
+		env.fog_density=.0027
+		env.fog_light_energy=.52
+		env.fog_sky_affect=.19
 	world.environment=env
 	add_child(world)
 	var sun=DirectionalLight3D.new()
@@ -48,6 +57,11 @@ func build():
 	radio.rotation.y=-.41
 	if stage==2:
 		seal(Vector3(1,1.22,4.61),Vector3(1.56,2.44,.09))
+		return
+	load_section("veranda")
+	load_section("land")
+	grove=preload("res://game/alder/grove.gd").new()
+	grove.grow(self)
 
 func material(style):
 	if materials.has(style):
@@ -66,6 +80,14 @@ func material(style):
 	if style in ["metal","ceramic","oak","walnut","tile","marble","floor"]:
 		mat.roughness=.35 if style!="floor" else .55
 		mat.metallic=.7 if style=="metal" else .04
+	if style in ["stone","needles","fern","shrub"]:
+		mat.albedo_texture=load(path+".webp")
+		if style!="stone":
+			mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			mat.alpha_scissor_threshold=.38
+			mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+			mat.backlight_enabled=true
+			mat.backlight=Color("655b42")
 	if style=="print":
 		mat.albedo_texture=load(MAPS+"ridges.svg")
 	if style in ["glow","light"]:
@@ -86,6 +108,8 @@ func load_section(section):
 	if node is MeshInstance3D:
 		parts.append(node)
 	for part in parts:
+		if section=="land":
+			part.layers=2
 		for i in part.mesh.get_surface_count():
 			var source=part.mesh.surface_get_material(i)
 			part.set_surface_override_material(i,material(source.resource_name))
@@ -98,6 +122,7 @@ func load_section(section):
 		light.light_color=Color(spec[3])
 		light.light_energy=spec[4]
 		light.omni_range=spec[5]
+		light.light_cull_mask=1
 		light.shadow_enabled=spec[6]
 		node.add_child(light)
 	return node
@@ -122,6 +147,14 @@ func seal(p,dims):
 	door.add_child(panel)
 
 func location(p):
+	if absf(p.x)>5.7 or absf(p.z)>4.7:
+		if p.z>=42:
+			return "STREET"
+		if p.z< -9 or absf(p.x)>32:
+			return "FOREST"
+		if absf(p.x)<=5.8 and p.z>4.7 and p.z<7:
+			return "PORCH"
+		return "DRIVEWAY" if p.z>=7 and absf(p.x-1)<2.25 else "YARD"
 	if p.z<.8:
 		return "BEDROOM" if p.x<0 else "KITCHEN"
 	if p.x< -2.04:

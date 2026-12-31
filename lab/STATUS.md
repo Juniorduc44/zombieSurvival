@@ -1,3 +1,3 @@
-Stage 2 · House complete through the interior and entry threshold.
-814 checks passed. Verified the bedroom, kitchen, bath and return walk with collision.
-Next check · Exterior shell, 100 × 100 m yard and street connection.
+Stage 3 · Alder House, forest, gravel drive and street built.
+913 headless checks passed. The graphical yard test passed all 45 checks.
+Next check · Fresh ZIP, private profile, screens and handoff.

@@ -176,7 +176,11 @@ def house():
     # Clear route at x = 1 through front entry.
     wall(m,-.90,4.6,2.2,.18)
     wall(m,1,4.6,1.6,.18,y=2.46,h=.64)
-    wall(m,3.7,4.6,3.8,.18,SAGE)
+    wall(m,2.175,4.6,.75,.18,SAGE)
+    wall(m,5.275,4.6,.65,.18,SAGE)
+    for y,h in [(0,.85),(2.75,.35)]:
+        wall(m,3.75,4.6,2.4,.18,SAGE,y,h,False)
+    window(m,[3.75,0,4.6],2.4)
     for x in [.20,1.8]:
         m.box((x,1.23,4.6),(.15,2.46,.3),WOOD)
     m.box((1,2.47,4.6),(1.81,.167,.3),WOOD)
@@ -215,13 +219,6 @@ def house():
     m.solid([2.39,.31,4.11],[.48,.62,.48],'planter')
     for k in range(3):
         m.box((3.135,.508+.037*k,2.16),(.349,.036,.22),[CREAM,JUNIPER,WOOD][k],.007,rotate(.23*k))
-    for k in range(3):
-        m.box((2.42+.83*k,1.953,4.442),(.688,.965,.072),DARK)
-        m.box((2.42+.83*k,1.953,4.397),(.623,.91,.024),CREAM)
-        m.rod((2.42+.83*k,1.953,4.372),(2.42+.83*k,1.953,4.39),.21,
-              ['paint:b96634','paint:40716a','paint:cb9446'][k],48)
-        for i in range(4):
-            m.box((2.42+.83*k,1.731-i*.036,4.367),(.42-.053*i,.021,.019),JUNIPER,0)
     m.light([3.4,2.41,2.26],'ffe4cb',.76,4.66,True)
     return m
 

@@ -114,7 +114,7 @@ class Model:
             q=q@rot.T
         self.surface(q+p,mat)
 
-    def export(self, name, samples=28):
+    def export(self, name, samples=28, layout=True):
         # Share each material's draw call across props, retaining physical scale UVs.
         batches=[]
         for mat, chunks in self.batches.items():
@@ -163,4 +163,5 @@ class Model:
             f.write(txt)
             f.write(struct.pack('<II',len(data),0x004e4942))
             f.write(data)
-        (OUT/(name+'.json')).write_text(json.dumps(dict(blocks=self.blocks,lights=self.lights),default=float)+'\n')
+        if layout:
+            (OUT/(name+'.json')).write_text(json.dumps(dict(blocks=self.blocks,lights=self.lights),default=float)+'\n')

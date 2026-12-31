@@ -34,6 +34,8 @@ check depot
 check rig
 check contact
 check recovery
+check alder --phase=1
+check alder --phase=2
 for hz in 30 60 120; do
     echo "Fixed frame loop at $hz Hz, Godot physics at 60 Hz"
     check live
