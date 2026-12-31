@@ -1,12 +1,12 @@
 # Range 01 · Turnover 001
 
-**Status — Experimental v0.8.1g is published.** The operator asked for a versioned experimental ZIP and for the compatible tools from the reference list. No active writer. The house gameplay problems in the desktop report are still open. Do not merge into main. Do not enable a new library inside the playable project until the operator picks one experiment.
+**Status — The experiment sequence is saved and the pistol fix has not started.** No active writer. v0.8.1g stays published. Do not merge into main. Do not enable a new library inside the playable project during the tool probes.
 
 ## Resume point
 
-Turnover 001 remains active. Game checkout is `experimental` at `df7b98b`. The playable release commit is `674bca4`. Main remains at `b204f03`. The private desktop report is already in hand, so diagnosis of that report still comes before a new milestone. Publishing v0.8.1g did not approve v0.8.2 or wiring a new library into the house.
+Turnover 001 remains active. Game checkout is `experimental`. The sequence lives at [lab/plans](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/plans/README.md). Read `00-sequence.md` before editing. Update `CHECKPOINTS.md` and this file after every numbered step, including a failure. An empty checkpoint block means that step was skipped. The playable release commit is `674bca4`. Main remains at `b204f03`. Step 0 passed on `df7b98b`: 22 sidearm checks, 0 failed. Tool step 1 has not started.
 
-**Next action** — The download is [Range01_Godot_v0.8.1g.zip](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.1g/Range01_Godot_v0.8.1g.zip). A fresh extract passed the 22 sidearm checks. Reproduce the three desktop failures below before changing physics or adding an addon to the game. Keep `logs/` and saves out of Git. Leave `tests/inspect_env.gd`, `tests/load_probe.gd`, and `turnover/TURNOVER-REPORT.md` untracked.
+**Next action** — Continue at tool step 1 in `lab/plans/00-sequence.md`: a Jolt physics run in a disposable copy, then the other nine tools, each with a checkpoint block. The v0.8.1h pistol fix starts only after those notes exist. The download remains [Range01_Godot_v0.8.1g.zip](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.1g/Range01_Godot_v0.8.1g.zip). Keep `logs/` and saves out of Git. Leave `tests/inspect_env.gd`, `tests/load_probe.gd`, and `turnover/TURNOVER-REPORT.md` untracked.
 
 **Tools — checked 31 December against Godot 4.8, GL Compatibility, and Linux x86-64.** Copies are under the local `aidata/tools/experiments` directory, outside Git. Jolt and `NavigationAgent3D` are already in Godot and were not switched on. Terrain3D 1.1.0, Effekseer for Godot 1.80.7, and Voxel Tools GDExtension 1.7 load in a separate probe project. Material Maker 1.8 and gltfpack 1.3 run as offline tools. ozz-animation, FastNoise2, and The Forge were not installed: they do not load this Godot project. FastNoiseLite remains the built-in generator. Recast stays behind Godot’s navigation agent. The infected still use `game/yard_path.gd`.
 
