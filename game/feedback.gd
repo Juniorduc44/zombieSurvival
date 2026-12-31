@@ -20,7 +20,7 @@ func setup(g):
 		g.add_child(speaker)
 		speaker.volume_db=-10
 		pool.append(speaker)
-	for k in ["pistol","rifle","shotgun","swipe","toss","burst","step","mag","lock","plate","draw"]:
+	for k in ["pistol","rifle","shotgun","swipe","toss","burst","step","mag","lock","plate","draw","warning"]:
 		clips[k]=synthesize(k)
 	for i in 25:
 		var dot=g.room.box(g,Vector3.ZERO,Vector3.ONE*.036,"+74e9c8",true)
@@ -35,7 +35,7 @@ func setup(g):
 	light.light_energy=0
 
 func synthesize(kind):
-	var specs={"pistol":[.27,165,.62],"rifle":[.19,117,.74],"shotgun":[.46,77,.8],"swipe":[.18,305,.93],"toss":[.12,241,.65],"burst":[.63,59,.75],"step":[.142,93,.47],"mag":[.22,670,.69],"lock":[.13,482,.48],"plate":[.19,1270,.32],"draw":[.14,339,.65]}
+	var specs={"warning":[.055,2550,.36],"pistol":[.27,165,.62],"rifle":[.19,117,.74],"shotgun":[.46,77,.8],"swipe":[.18,305,.93],"toss":[.12,241,.65],"burst":[.63,59,.75],"step":[.142,93,.47],"mag":[.22,670,.69],"lock":[.13,482,.48],"plate":[.19,1270,.32],"draw":[.14,339,.65]}
 	var opt=specs[kind]
 	var stream=AudioStreamWAV.new()
 	stream.mix_rate=22050
@@ -57,6 +57,8 @@ func synthesize(kind):
 			env=.7*env+.52*exp(-absf(f-.41)*35)
 		if kind in ["step","plate"]:
 			env*=.36
+		if kind=="warning":
+			env=0.0 if t<.022 else .88*exp(-165*(t-.022))
 		buf.encode_s16(n*2,int(27800*env*lerpf(tone,noise,opt[2])))
 	stream.data=buf
 	return stream

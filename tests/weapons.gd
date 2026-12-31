@@ -78,8 +78,11 @@ func run():
 	test("Empty trigger has zero effects",s.d.items[sg].ammo==0 and s.d.items[sg].metrics.shots==6 and s.error.contains("Empty") and var_to_bytes(s.d)==before)
 	test("Rejected inactive item has zero effects",not s.act("use",a,[]) and var_to_bytes(s.d)==before)
 	var lifetime=s.d.items[sg].metrics.duplicate()
-	press(KEY_T)
-	test("Training refill retains all lifetime values",s.d.items[sg].ammo==6 and s.d.items[sg].metrics==lifetime and s.d.items[sg].metrics.spent==6 and verify_registry())
+	assert(s.act("collect",s.original(18)))
+	g.room.sync()
+	press(KEY_R)
+	g.handling.advance(4)
+	test("Shell reload retains all lifetime values",s.d.items[sg].ammo==6 and s.d.items[sg].metrics==lifetime and s.d.items[sg].metrics.spent==6 and verify_registry(),[s.d.items[sg].ammo,g.handling.loading,s.error,g.hud.toast])
 	g.player.position=Vector3(0,0,2.8)
 	g.yaw=0
 	press(KEY_G)

@@ -2,6 +2,17 @@ extends RefCounted
 # v0.7.3 | virtual training outcomes only. All changes are in the staged snapshot.
 const Scoring=preload("res://core/scoring.gd")
 const Catalog=preload("res://core/catalog.gd")
+const BOX=[36,72,18]
+static func units(x):
+	return x.get("rounds",BOX[x.kind-7]) if x.kind in [7,8,9] else 0
+
+static func available(d,k):
+	var total=0
+	for box in d.items.values():
+		if box.location==d.bag and box.kind==k+7:
+			total+=units(box)
+	return total
+
 static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary)->String:
 	if x.location!=next.bag or x.kind>4:
 		return "Select a carried weapon"
@@ -16,7 +27,7 @@ static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary)
 		return ""
 	if next.active!=x.id:
 		return "Equip this item first"
-	var supply=x.get("reserve",defn.cap*3)
+	var supply=available(next,x.kind)
 	if op=="cancel_reload":
 		out.reason=str(targets)
 		return ""
@@ -24,24 +35,25 @@ static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary)
 		var count=mini(defn.cap-x.ammo,supply)
 		if count<=0:
 			return "Cannot reload"
-		x.reserve=supply-count
+		var left=count
+		out.sources={}
+		for box in next.items.values():
+			if box.location==next.bag and box.kind==x.kind+7 and units(box)>0:
+				var taken=mini(left,units(box))
+				box.rounds=units(box)-taken
+				out.sources[box.id]=taken
+				left-=taken
+				if left==0:
+					break
 		x.ammo+=count
 		out.added=count
 		out.remaining=x.ammo
-		out.reserve=x.reserve
-		return ""
-	if op=="refill":
-		if x.ammo>=defn.cap and supply==defn.cap*3:
-			return "No refill needed"
-		out.added=defn.cap-x.ammo
-		x.ammo=defn.cap
-		x.reserve=defn.cap*3
-		out.reserve_added=x.reserve-supply
+		out.reserve=supply-count
 		return ""
 	if op!="use" or typeof(targets) not in [TYPE_DICTIONARY,TYPE_ARRAY]:
 		return "Invalid use"
 	if defn.cap>0 and x.ammo<=0:
-		return "Empty    /    R   Reload      T   Resupply"
+		return "Empty    /    R   Reload" if supply else "Empty    /    Collect matching ammo"
 	var distinct={}
 	if targets is Dictionary:
 		var regions=preload("res://core/anatomy.gd").parts()

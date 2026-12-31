@@ -30,3 +30,7 @@ Godot 4.8 passed 270 headless checks including repeated regression cases. See do
 Added eight movement directions, backward and diagonal summaries, per-mode starts and time, crouch steps, crawl strokes, separate airborne travel and airtime, K movement panel and movement.csv. A 0.75 m estimate credits each completed step once. The previous profile stays intact and historical directions are left unknown.
 
 Godot 4.8 passed 298 headless checks including repeated regression cases. See docs/tests_v0.7.4.txt. These cover eight headings, wall contact and sliding, rotation, ground travel, vertical and diagonal jumps, crouching, crawling, persistence, equipment and report scopes. Visual output and the feel of physical input still require a desktop playtest.
+
+## 0.7.5 · Agility baseline and ammunition
+
+Backward sprint starts at half speed. Inventory boxes feed R directly, with partial transfers, shared compatible ammo and source IDs in reload events. Removed T resupply. Added a synthesized warning on the final five shots. See README for migration and range exchange rules. Godot 4.8 passed 322 headless checks including regressions. Audio timing was checked by trigger and stream selection only.

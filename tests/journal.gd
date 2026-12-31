@@ -26,6 +26,7 @@ func run():
 	var rec=g.recorder
 	test("Unclosed trace discovered on next start",rec.recovered==t.path.get_file() and rec.start_seq==3 and s.d.player==old.d.player)
 	test("Prior unknown hit has no invented mode or location",Stats.compute(s.d,3).lifetime.total.unknown_aim==1 and Stats.compute(s.d,3).lifetime.total.unknown_contacts==1)
+	assert(s.act("collect",s.original(14)))
 	test("Events bridge aim, hip, misses, two copies",shot(s,a,"head",8,true) and shot(s,a) and s.act("reload",a) and s.act("collect",b) and s.act("equip",b) and shot(s,b,"left_hand",5) and shot(s,b,"right_thigh",11,true))
 	g.refresh()
 	g.handling.advance(1.0)
@@ -59,7 +60,7 @@ func run():
 	test("One jump lands under gravity",highest>.5 and g.player.is_on_floor() and not g.crouched,highest)
 	stats=Stats.compute(s.d,3)
 	m=stats.session.total
-	test("Post-collision movement broken down without double counting",m.sprinting>.6 and m.walking>.4 and m.crouching>.1 and m.air>.3 and m.crouches==1 and m.jumps==1 and absf(m.meters-m.walking-m.sprinting-m.crouching-m.air)<.001,[m.walking,m.sprinting,m.crouching,m.air])
+	test("Post-collision movement broken down without double counting",absf(m.sprinting-.44583)<.002 and m.walking>.4 and m.crouching>.1 and m.air>.3 and m.crouches==1 and m.jumps==1 and absf(m.meters-m.walking-m.sprinting-m.crouching-m.air)<.001,[m.walking,m.sprinting,m.crouching,m.air])
 	test("Equipment time and movement credited to correct item",stats.session.instances[b].seconds>1.5 and stats.session.instances[a].seconds==0 and stats.session.models[model].meters==m.meters)
 	var bad=g.BLANK.duplicate()
 	bad.meters=12

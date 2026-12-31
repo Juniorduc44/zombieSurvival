@@ -119,9 +119,15 @@ func render_page():
 			if x.kind<5:
 				text+="THIS ITEM\n"+metrics(x.metrics)+"\n\nALL OF THIS MODEL\n"+metrics(s.model_stats(x.model))
 				if x.kind<3:
-					text+="\n\nTraining rounds    %d / %d"%[x.ammo,d.catalog[x.model].cap]
+					text+="\n\nCarried ammo    %d"%s.Training.available(d,x.kind)
+					text+="\nLoaded rounds    %d / %d"%[x.ammo,d.catalog[x.model].cap]
 			else:
-				text+="Inventory and inspection only"
+				if x.kind in [7,8,9]:
+					text+="Rounds in box    %d"%s.Training.units(x)
+					if s.Training.units(x)==0:
+						text+="\nReturn empty box with X, then collect a replacement with E."
+				else:
+					text+="Inventory and inspection only"
 			text+="\n\nFace a matching empty slot and press X to place your selection."
 		else:
 			text="Your pack is empty.\n\nTurn around with Q. Approach a rack or table, line up the marker and press E."
@@ -200,7 +206,7 @@ WASD   Move       SHIFT   Sprint       MOUSE   Look       Q   Turn around
 E   Collect       F   Inspect       I   Pack       G   Drop selection on open floor
 X   Place selection in a matching slot or return it near its original position
 1–5   Select weapon type       WHEEL   Cycle weapons       ENTER   Equip selection
-LEFT CLICK   Use       RIGHT CLICK   Aim       R   Reload       V   Rifle mode       T   Resupply
+LEFT CLICK   Use       RIGHT CLICK   Aim       R   Reload       V   Rifle mode
 
 C   Crouch      LEFT CTRL   Prone      SPACE   Jump      H   Damage labels\nJ   Combat record + XP preview       F4   Anatomy
 K   Movement by direction       F2   Performance      P   Screenshot

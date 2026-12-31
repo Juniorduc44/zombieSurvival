@@ -53,8 +53,8 @@ func reload_mag():
 		return false
 	var x=g.s.d.items[key]
 	var cap=g.s.d.catalog[x.model].cap
-	if x.ammo==cap or x.get("reserve",cap*3)==0:
-		return g.decline("reload","Magazine full" if x.ammo==cap else "Reserve empty    /    T   Resupply")
+	if x.ammo==cap or g.s.Training.available(g.s.d,x.kind)==0:
+		return g.decline("reload","Magazine full" if x.ammo==cap else "Collect matching ammunition with E")
 	held=false
 	if draw>0:
 		queued=true

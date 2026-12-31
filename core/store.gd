@@ -152,6 +152,8 @@ func audit(data:Dictionary) -> String:
 				return "Invalid floor position"
 		elif x.world!=null or x.dropped_by!="":
 			return "Carried item on floor"
+		if x.has("rounds") and (x.kind not in [7,8,9] or typeof(x.rounds)!=TYPE_INT or x.rounds<0 or x.rounds>Training.BOX[x.kind-7]):
+			return "Invalid ammo count"
 		var m=x.metrics
 		if x.get("reserve",0)<0 or x.get("reserve",0)>data.catalog[x.model].cap*3 or x.ammo<0 or x.ammo>data.catalog[x.model].cap or m.hits+m.misses!=m.uses or m.shots!=m.spent:
 			return "Invalid usage"
@@ -224,7 +226,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 				st.fraction=estimate-out.steps
 			st.meters+=out.meters
 			st.steps+=out.steps
-		"equip","use","refill","reload","cancel_reload":
+		"equip","use","reload","cancel_reload":
 			var msg=Training.apply(next,x,op,arg,out)
 			if msg!="":
 				return reject(msg)
@@ -237,6 +239,9 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 			out.recovered=x.dropped_by==d.player
 			if out.recovered:
 				st.recoveries+=1
+			if x.kind in [7,8,9] and not out.recovered and Training.units(x)==0:
+				x.rounds=Training.BOX[x.kind-7]
+				out.rack_exchange=x.rounds
 			x.location=d.bag
 			x.owner=d.player
 			x.history.append(x.owner)
@@ -293,7 +298,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 
 # Each checkpoint forks once. Older snapshots are only read, even on failure.
 func open_revision(dir:String) -> bool:
-	var versions=["v1","070","071","072","073","074"]
+	var versions=["v1","070","071","072","073","074","075"]
 	var i=versions.find(BUILD.replace(".",""))
 	var dest=dir+"range_"+versions[i]+".bin"
 	for n in range(i,-1,-1):

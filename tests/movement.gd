@@ -39,19 +39,19 @@ func run():
 	var inputs=[Vector2.UP,Vector2(1,-1),Vector2.RIGHT,Vector2(1,1),Vector2.DOWN,Vector2(-1,1),Vector2.LEFT,Vector2(-1,-1)]
 	for i in 8:
 		reset_pos(i*.41)
-		walk(inputs[i],17)
+		walk(inputs[i],22 if inputs[i].y>0 else 17)
 		var t=total()
 		var row=t.directions[Directions.NAMES[i]]
-		test("Player-relative "+Directions.NAMES[i]+" after turning",row.steps==1 and row.walking.steps==1 and row.starts==1 and absf(row.meters-.77067)<.002 and t.steps==i+1,[row.steps,row.meters])
+		test("Player-relative "+Directions.NAMES[i]+" after turning",row.steps==1 and row.walking.steps==1 and row.starts==1 and absf(row.meters-(.78467 if inputs[i].y>0 else .77067))<.002 and t.steps==i+1,[row.steps,row.meters])
 	var m=total()
-	test("Diagonal pace normalized, no extra steps",absf(m.meters-8*.77067)<.003 and m.steps==8 and Directions.subtotal(m.directions,Directions.NAMES).steps==8)
+	test("Diagonal pace normalized, no extra steps",absf(m.meters-(5*.77067+3*.78467))<.003 and m.steps==8 and Directions.subtotal(m.directions,Directions.NAMES).steps==8)
 	reset_pos()
 	walk(Vector2.DOWN,12,true)
 	g.checkpoint()
 	walk(Vector2.DOWN,14,true)
 	m=total()
 	var back=m.directions.backward
-	test("Backward sprint spans checkpoints without phantom start",back.sprinting.starts==1 and back.sprinting.steps==3 and back.sprinting.meters>2.30 and absf(back.sprinting.seconds-26.0/60)<.0001)
+	test("Backward sprint spans checkpoints without phantom start",back.sprinting.starts==1 and back.sprinting.steps==1 and absf(back.sprinting.meters-1.15917)<.001 and absf(back.sprinting.seconds-26.0/60)<.0001)
 	walk(Vector2.ZERO,3)
 	walk(Vector2.DOWN,12,true)
 	test("Stopping then restarting counts distinct sprint",total().directions.backward.sprinting.starts==2)
@@ -101,7 +101,7 @@ func run():
 	walk(Vector2(1,1),28,true)
 	walk(Vector2.ZERO,35)
 	m=total()
-	test("Airborne diagonal sprint earns no steps",m.directions.backward_right.air.meters>2 and m.steps==before.steps and m.air_seconds>1.0 and m.tracked_jumps==2)
+	test("Airborne diagonal sprint earns no steps",m.directions.backward_right.air.meters>1 and m.steps==before.steps and m.air_seconds>1.0 and m.tracked_jumps==2)
 	var family=Directions.subtotal(m.directions,Directions.NAMES)
 	test("All directions reconcile with actual total",absf(family.meters-m.meters)<.0001 and family.steps==m.steps and family.strokes==m.crawl_strokes and family.air.steps==0 and family.crawling.steps==0,[family.meters,m.steps])
 	var candidate=g.BLANK.duplicate()

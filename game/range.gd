@@ -323,7 +323,8 @@ func drive(dir:Vector2,sprint:bool,dt:float):
 	var airborne=rising or not player.is_on_floor()
 	var vertical=4.65 if rising else -1.7 if player.is_on_floor() else maxf(-19,player.velocity.y-14.0*dt)
 	rising=false
-	player.velocity=motion*(.78 if prone else 1.32 if crouched else 1.78 if aiming else 5.35 if sprint else 2.72)
+	var sprint_speed=5.35*(.50 if dir.y>0 else 1.0)
+	player.velocity=motion*(.78 if prone else 1.32 if crouched else 1.78 if aiming else sprint_speed if sprint else 2.14 if dir.y>0 else 2.72)
 	player.velocity.y=vertical
 	var start=player.position
 	player.move_and_slide()
@@ -507,7 +508,9 @@ func refresh():
 		var x=d.items[d.active]
 		if x.kind<3:
 			var mode="AUTO" if x.kind==1 and handling.auto_mode else "SEMI"
-			hud.rounds="%02d | %02d    %s    R  Reload"%[x.ammo,x.get("reserve",d.catalog[x.model].cap*3),mode]
+			var supply=s.Training.available(d,x.kind)
+			var hint="FULL" if x.ammo==d.catalog[x.model].cap else "R Reload" if supply else "Find ammo"
+			hud.rounds="%02d | %02d   %s   %s"%[x.ammo,supply,mode,hint]
 		else:
 			hud.rounds="Throw   /   Guided arc" if x.kind==4 else "Strike   /   %.2f m"%handling.settings().reach
 		if handling.loading>0:
@@ -562,10 +565,6 @@ func weapons_key(k):
 		handling.auto_mode=not handling.auto_mode
 		recorder.line("rifle_mode",{"auto":handling.auto_mode})
 		refresh()
-	elif k==KEY_T:
-		if handling.interrupt("refill") and commit("refill",s.d.active):
-			hud.note("Training rounds restored")
-			refresh()
 
 func switch(kind,step):
 	var choices=[]
@@ -631,6 +630,9 @@ func use_active(uid=""):
 	var out=s.d.events[s.last_event].outcome
 	handling.cooldown=cfg.interval
 	handling.fx.respond(x.kind,hit,path,out.hit)
+	if x.kind<3 and out.remaining<5:
+		handling.fx.sound("warning")
+		recorder.line("low_ammo",{"remaining":out.remaining,"item":key})
 	if x.kind<3:
 		handling.kick=minf(7,handling.kick+cfg.kick*(.68 if aiming else 1.0))
 	else:

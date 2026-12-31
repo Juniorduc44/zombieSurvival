@@ -22,5 +22,6 @@ check handling
 check journal
 check controls
 check movement
+check ammo
 identity
 check range

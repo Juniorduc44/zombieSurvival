@@ -18,7 +18,7 @@ func run():
 	var s=g.s
 	var rifle=s.original(1)
 	var pistol=s.original(0)
-	for i in [0,3,6,1]:
+	for i in [14,16,0,3,6,1]:
 		visit(i)
 		press(KEY_E)
 	test("Draw blocks premature use",h.draw>0 and not g.use_active() and s.d.items[rifle].ammo==24)
@@ -50,7 +50,7 @@ func run():
 	tick(1)
 	press(KEY_R)
 	tick(2)
-	test("Top up only missing rounds",s.d.items[rifle].ammo==24 and s.d.items[rifle].reserve==68 and s.d.events[s.last_event].outcome.added==4)
+	test("Top up only missing rounds",s.d.items[rifle].ammo==24 and s.Training.available(s.d,1)==68 and s.d.events[s.last_event].outcome.added==4)
 	h.rng.seed=178
 	var hip=0.0
 	var ads=0.0
@@ -66,7 +66,7 @@ func run():
 	test("Aim narrows dispersion and records state",ads<hip*.3 and s.d.events[s.last_event].outcome.aimed,[hip,ads])
 	press(KEY_R)
 	press(KEY_ESCAPE)
-	test("No pending fire or reload on pause",not h.held and h.loading==0 and s.d.items[rifle].reserve==68)
+	test("No pending fire or reload on pause",not h.held and h.loading==0 and s.Training.available(s.d,1)==68)
 	press(KEY_ESCAPE)
 	press(KEY_4)
 	tick(2)
@@ -88,17 +88,17 @@ func run():
 	press(KEY_1)
 	tick(1.7)
 	test("Leaving grenade clears guide and effects",not h.fx.marker.visible and h.fx.transient.is_empty())
-	test("Distinct sound buffers created and triggered",h.fx.clips.size()==11 and h.fx.clips.rifle.data!=h.fx.clips.pistol.data and h.fx.sounds_played>10)
+	test("Distinct sound buffers created and triggered",h.fx.clips.size()==12 and h.fx.clips.rifle.data!=h.fx.clips.pistol.data and h.fx.sounds_played>10)
 	for j in 4:
 		for i in 12:
 			assert(s.act("use",pistol,[]))
 		var ok=s.act("reload",pistol)
 		test("Reserve cycle "+str(j+1),ok==(j<3))
-	test("Empty reserve persists after last reload",s.d.items[pistol].ammo==0 and s.d.items[pistol].reserve==0 and s.d.items[rifle].reserve==68)
+	test("Empty reserve persists after last reload",s.d.items[pistol].ammo==0 and s.Training.available(s.d,0)==0 and s.Training.available(s.d,1)==68)
 	press(KEY_T)
-	test("Training resupply resets this instance only",s.d.items[pistol].ammo==12 and s.d.items[pistol].reserve==36 and s.d.items[rifle].reserve==68)
+	test("T cannot refill",s.d.items[pistol].ammo==0 and s.Training.available(s.d,0)==0 and s.Training.available(s.d,1)==68)
 	g.free()
 	await launch()
-	test("Ammo retained on reopen",g.s.d.items[rifle].ammo==23 and g.s.d.items[rifle].reserve==68)
+	test("Ammo retained on reopen",g.s.d.items[rifle].ammo==23 and g.s.Training.available(g.s.d,1)==68)
 	g.free()
 	finish()
