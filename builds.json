@@ -172,5 +172,13 @@
     "try_first": "Extract the zip, open project.godot in Godot 4.8 Standard and press F5, or run `bash play.sh` from the extracted root folder on Linux.",
     "images": [],
     "commit": "8c60fe7e0f4d7508e4617140b2ae5841d641a8a4"
+  },
+  {
+    "version": "v0.8.1g",
+    "title": "Alder House sidearm and forest infected (experimental)",
+    "notes": "Unofficial experimental build. Alder House opens in the bedroom on a 100 by 100 m site. The Avigora pistol is on the right nightstand. E collects it when you look at it, and E by the bedroom door restocks ammunition. Up to 20 infected stand in the side and rear forest and use the existing sight and hearing rules. This is not an official release. A desktop session on Mesa Intel graphics walked 115.53 m, fired 16 shots with no contacts, and ran near 18 fps. Headless sidearm checks passed at 30, 60 and 120 Hz.",
+    "try_first": "Extract the zip and run bash play.sh. Look at the pistol on the right nightstand and press E. Press E by the bedroom door to restock. The infected are in the forest beside and behind the house.",
+    "images": [],
+    "commit": "674bca46c1264cac886995969531bcb223c543bd"
   }
 ]
