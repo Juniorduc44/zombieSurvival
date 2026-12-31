@@ -34,22 +34,16 @@
 
 ---
 
-## Phase Milestones (tracked in `start.md` section 06)
+## Phase acceptance
 
-| Phase | Goal | Status |
-|-------|------|--------|
-| 1 | Single high-detail room, quality colors, items placed | Not started |
-| 2 | House — bedroom (Phase 1 room) + kitchen + bathroom | Not started |
-| 3 | House on 100×100 grassy grid, forest backyard, driveway to off-map street | Not started |
-
----
+Track progress in [start.md section 06](../start.md#06--next-actions). For each phase, verify dimensions, placement and collisions in addition to named nodes. Compare an ordinary player camera with isolated previews, using a fresh extraction and disposable profile. Record the source revision and test failures separately from results on temporary fixes. See [the v0.8.1f review](REVIEW.md).
 
 ## Tool Checkpoints (verify before use, record in `start.md` section 02)
 
 | Tool | Path | Headless? | License | Verified |
 |------|------|-----------|---------|----------|
 | Blender 5.3.1 | `/home/coder/aidata/blender/blender-5.3.1-linux-x64/blender` | Yes (`bpy OK`) | Free + open source | Yes |
-| Godot 4.8 | `/home/coder/aidata/tools/godot/Godot_v4.8-stable_linux.x86_64` | Yes (701 checks pass) | Free + open source | Yes |
+| Godot 4.8 | `/home/coder/aidata/tools/godot/Godot_v4.8-stable_linux.x86_64` | Yes (see review for branch results) | Free + open source | Yes |
 | BlendKit | https://www.blendkit.com/ | Add-on/browser only | Proprietary (free plan, royalty-free) | Partial |
 
 ---

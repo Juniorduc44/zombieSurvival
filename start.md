@@ -10,7 +10,7 @@
 
 The `experimental` branch is a sandbox for integrating external tools (Blender, Godot, BlendKit assets) into the local Zombie Survival development environment. Nothing here is approved for `main` until it passes the compatibility checklist and a desktop playtest.
 
-Current commit: `877003f` — Isolate the experimental lab from Godot resource imports (`lab/.gdignore` created, `lab/` is empty placeholder).
+Reviewed build **v0.8.1f** at `c6d0e31`. See the [visual review](README.md) and [test evidence](lab/REVIEW.md) before starting work. Use a disposable profile for all experimental runs.
 
 ## 02 · Compatibility assessment (do this first)
 
@@ -18,9 +18,11 @@ Before touching any tool or asset, verify it on the system. Check off each item:
 
 | Tool | Path | Free? | Open source? | Status |
 |------|------|-------|--------------|--------|
-| Blender 5.3.1 | `/home/coder/aidata/blender/blender-5.3.1-linux-x64/blender` | Yes | Yes | Verified headless: `bpy OK (5, 3, 1)` |
-| Godot 4.8 Standard | `/home/coder/aidata/tools/godot/Godot_v4.8-stable_linux.x86_64` | Yes | Yes | Verified: `4.8.stable.official.6b1d9928d`, 701 headless checks pass |
+| Blender 5.3.1 | `/home/coder/aidata/blender/blender-5.3.1-linux-x64/blender` | Yes | Yes | Verified offline in background mode with factory settings and bpy 5.3.1 |
+| Godot 4.8 Standard | `/home/coder/aidata/tools/godot/Godot_v4.8-stable_linux.x86_64` | Yes | Yes | Verified offline with `4.8.stable.official.6b1d9928d`. Main passed 701 checks. Experimental failed save migration. |
 | BlendKit (accessory colors) | https://www.blendkit.com/ | Free plan available | No (proprietary platform) | Assets are free + royalty-free; CLI download requires add-on/browser |
+
+**Environment review** — Godot 4.8 ran headlessly and rendered on a local Xvfb display using Mesa llvmpipe. Blender 5.3.1 launched in background mode. The local colors directory was empty. The 24 entries below are a reference list. Material download, provenance and use still need verification.
 
 **How to assess:** For each tool, confirm (a) it launches headlessly, (b) its license is acceptable for the project, (c) it works offline or with available network. Record results here before proceeding.
 
@@ -97,27 +99,19 @@ If you are a human or AI looking at the `experimental` branch:
 - Preserve unrelated work on other branches.
 - Record test results and blockers here before moving on.
 
-## 06 · Next actions (phase milestones)
+## 06 · Next actions
 
-| Phase | Goal | Status |
-|-------|------|--------|
-| 1 | Single high-detail room, quality BlendKit colors, items placed | Complete |
-| 2 | House — bedroom (Phase 1 room) + kitchen + bathroom | Complete |
-| 3 | House on 100×100 grassy grid, forest backyard, driveway to off-map street | Complete |
+The review covered the published v0.8.1f package and a clean experimental checkout. All three assets import. The old range still controls player movement. No gameplay changes were made during the review.
 
-### Immediate next actions
+| Phase | Confirmed in Godot | Remaining acceptance check |
+| --- | --- | --- |
+| 1 · Room | 5 checks pass | Set bedroom scale, seat the bedding and verify one material from the collection. |
+| 2 · House | 15 checks pass | Align parent transforms, floors, walls, fixtures and doors. Walk between rooms. |
+| 3 · Yard | 10 checks pass | Close grass and driveway gaps. Verify solid terrain from the front door to the street. |
+| Playable scene | 50 range checks pass | Separate the house from the firing range. Check spawn, camera clearance, collisions and interaction occlusion. |
 
-- [x] Verify Blender 5.3.1 headless (already confirmed: `bpy OK`)
-- [x] Verify Godot 4.8 headless (already confirmed: 701 checks pass)
-- [x] Download at least one BlendKit color material to validate the download path
-- [x] Import a material into Blender and export to Godot format
-- [x] **Phase 1:** Model a single high-detail room with quality colors and items
-- [x] **Phase 1:** Test the room scene in Godot 4.8 (5 checks pass / 0 failed)
-- [x] **Phase 2:** Build the house (bedroom = Phase 1 room, kitchen, bathroom)
-- [x] **Phase 2:** Test the house scene in Godot 4.8 (15 checks pass / 0 failed)
-- [x] **Phase 3:** Build the 100×100 environment (grass, forest backyard, driveway to off-map street)
-- [x] **Phase 3:** Test the environment scene in Godot 4.8 (12 checks pass / 0 failed)
+**First repair** — Isolate experimental saves. Both v0.8.1e and v0.8.1f select the v0.8.1c filename. See the [controlled comparison](lab/REVIEW.md#save-regression) before changing the version list and recovery tests. Preserve existing profiles. Confirm the intended release channel before publishing another build.
 
----
+**Retest** — Run the full suite, then launch a clean extraction with a disposable profile. Check the route in both camera modes. Record measured failures and player views alongside asset counts. Keep the reviewed ZIP unchanged.
 
-*This start file is for the experimental branch only. For the project turnover workflow, see `turnover/START.md` on the `turnover` branch.*
+[Turnover entry](turnover/START.md) · [Lab operating procedure](lab/SOP.md)
