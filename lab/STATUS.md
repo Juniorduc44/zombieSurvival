@@ -10,7 +10,7 @@ The v0.8.1h report used Intel Mesa at median 15.8 FPS. The new launcher requests
 | Porch | 2,714,962 → 1,532,194 | 426 → 215 |
 | Facing house | 6,121,580 → 1,367,445 | 3,089 → 818 |
 
-Fixed cameras on llvmpipe, one sample per view after warmup. Randomized spawns vary slightly. The source passed 1,058 checks in 46 runs. Inspect the new infected at close range, check slide motion and reload timing, and record one private desktop F8 report. No FPS target has been verified.
+Fixed cameras on llvmpipe, one sample per view after warmup. Randomized spawns vary slightly. Both the source and the [verified prerelease](https://github.com/Juniorduc44/zombieSurvival/releases/tag/v0.8.1i) passed 1,058 checks in 46 runs each. Inspect the new infected at close range, check slide motion and reload timing, and record one private desktop F8 report. No FPS target has been verified.
 
 ## Previous v0.8.1h
 

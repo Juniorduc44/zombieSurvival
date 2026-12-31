@@ -180,3 +180,7 @@ Next step = Target desktop playtest. Use measured conditions for later versions.
 - Fresh extraction passed 1,058 checks in 46 runs and launched with bash play.sh under Xvfb. The virtual machine used llvmpipe and the dummy audio driver.
 - bash lab/build/test_launcher.sh passed nine simulated routes, including a failed NVIDIA renderer probe, user overrides, explicit software rendering and invalid configuration.
 - ZIP SHA-256 68be9cd9de9e6448e15a18e76d99aa9361c214b3922c1a7d5405722f5ab9ffee
+
+## 2026-12-31 · v0.8.1i public experimental prerelease
+
+Published the draft after a byte-for-byte download comparison. GitHub reports the same SHA-256 as the local ZIP. Public download returned HTTP 200 for 244,975,366 bytes. The tag targets 9362299, the manifest is 227658d and main remains b204f03. Desktop RTX rendering and audio remain open.
