@@ -188,3 +188,9 @@ Published the draft after a byte-for-byte download comparison. GitHub reports th
 ## 2026-12-31 · v0.8.1i desktop feedback
 
 Confirmed NVIDIA in the new F8 export. Added an optional uncapped launcher test and read-only save cost probe in the checkout. Preserved the published game and ZIP. Tested the launcher with simulated routes, normal and uncapped arguments, phases, an invalid option and a graphical Xvfb smoke run. Tested report parsing with a private export and a missing file. See [results](../STATUS.md). No desktop uncapped sample yet.
+
+## 2026-12-31 · v0.8.1i desktop follow-up
+
+- Verified the latest F8 archive integrity and compared both RTX runs. The follow-up recorded 220.6 median FPS and 241.4 peak across 20 samples. The export cannot verify the requested sync mode.
+- Reconciled ten request IDs across intents, decisions and outcomes. Six pistol hits completed, one repeat encountered cooldown and one reload completed. The longest completed shot took 132 ms.
+- Repeated the read-only save benchmark and launcher routing checks. See [frame pacing](../STATUS.md). Raw reports and player history remain private. No gameplay or release changes.

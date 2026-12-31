@@ -2,11 +2,20 @@
 
 [Desktop guide](../docs/builds/v0.8.1i.md) · [Credits](../docs/alder-assets.md) · [Audit](plans/CHECKPOINTS.md)
 
-The v0.8.1h report used Intel Mesa at median 15.8 FPS. The v0.8.1i F8 report confirmed the RTX 4090 Laptop GPU. The median of 28 FPS samples was 221.8 with a peak of 240.2. The near-240 ceiling is consistent with display sync. The old log does not record sync mode or panel refresh. The hardware and game version both changed.
+Both v0.8.1i desktop reports confirm the NVIDIA GeForce RTX 4090 Laptop GPU. The earlier v0.8.1h report used Intel Mesa and recorded 15.8 median FPS. Both the renderer and build changed between versions.
 
 ## Frame pacing
 
-Ten completed uses took 36–106 ms, median 45.5 ms. The slowest recorded frame was 150 ms during the initial sample. Other long frames also occurred without firing. The main thread serializes and checksums the full history for each committed action. A headless reconstruction from exported JSON measured 0.17 ms without history, 2.64 ms with 500 events and 29.82 ms with 2,991. This excludes disk writes and auditing. JSON types and machine load can differ from the desktop game.
+| RTX desktop run | FPS samples | Median FPS | Peak FPS | Median use duration | Longest recorded frame |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First | 28 | 221.8 | 240.2 | 45.5 ms | 150 ms |
+| Follow-up | 20 | 220.6 | 241.4 | 40 ms | 150 ms |
+
+The operator reported improved play. Throughput stayed similar across these short sessions. Neither export records the launcher arguments, V-Sync state or panel refresh rate, so the peaks alone cannot establish a frame cap.
+
+In the follow-up, the initial sample contained the longest frame. Two later samples exceeded 137 ms during firing. Six completed pistol shots registered hits. The slowest took 132 ms. One additional press was rejected during cooldown. Aim, release and reload completed. All ten intents matched one decision and one outcome each.
+
+The main thread serializes and checksums the full history for each committed action. A read-only headless benchmark of the follow-up export took a median 0.17 ms without history, 2.69 ms with 500 events and 30.29 ms with all 3,016 events. The first export took 29.82 ms with 2,991 events. These measurements exclude auditing and disk writes. Reconstructed JSON types and machine load can differ from the desktop game. This identifies a cost worth reducing, but cannot attribute every long frame to saving.
 
 Use `godot --headless --script lab/build/save_cost.gd -- path/to/report.zip` locally for a read-only comparison. The next performance experiment should measure small durable event writes with periodic snapshots against full saves. Preserve immediate crash recovery, duplicate rejection and the complete history.
 
