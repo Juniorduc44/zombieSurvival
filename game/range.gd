@@ -80,8 +80,11 @@ func enter_home():
 	place_player(Site.SPAWN)
 	yaw=.565
 	pitch=-.178
+	if house.sidearm_ready(s):
+		house.show_sidearm(true)
 	camera()
 	refresh()
+	hud.note("Nightstand sidearm      /      E restocks by the door",5)
 
 func visible_weapon():
 	return view_prop if first_person and not orbiting and is_instance_valid(view_prop) else held_prop
@@ -507,12 +510,20 @@ func _physics_process(dt):
 		drill.tick(dt)
 		refresh()
 		return
+	if at_home() and house.stage==3 and house.horde==null:
+		open_land()
+	if at_home() and house.horde!=null and house.horde.down:
+		house.horde.tick(dt)
+		refresh()
+		return
 	room.recover(dt)
 	handling.advance(dt)
 	var dir=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	drive(dir,Input.is_key_pressed(KEY_SHIFT),dt)
 	if outside():
 		drill.tick(dt)
+	elif at_home() and house.horde!=null:
+		house.horde.tick(dt)
 	camera()
 	handling.trigger()
 	find_focus()
@@ -550,6 +561,8 @@ func drive(dir:Vector2,sprint:bool,dt:float):
 		var category="air" if not player.is_on_floor() or (airborne and vertical< -1.7) else "crawling" if prone else "crouching" if crouched else "sprinting" if sprint and not aiming else "walking"
 		if drill.mind!=null and drill.phase=="running":
 			drill.mind.foot(drill,meters,category)
+		if at_home() and house.horde!=null:
+			house.horde.hear_steps(meters,category)
 		unflushed+=meters
 		movement[category]+=meters
 		var earned=travel.record(movement,delta,yaw,category,dt)
@@ -662,7 +675,15 @@ func find_focus():
 	station=-1
 	focus=""
 	hud.marker=Vector2.ZERO
-	if at_home() or outside():
+	if outside():
+		return
+	if at_home():
+		var spot=house.DESK
+		if house.sidearm_ready(s) and in_reach(spot):
+			var score=-aim_basis().z.dot(aim_start().direction_to(spot))
+			if score>=.955 and ray(aim_start(),spot,1).is_empty():
+				focus=s.original(0)
+				hud.marker=cam.unproject_position(spot) if not cam.is_position_behind(spot) else Vector2.ZERO
 		return
 	var points=room.stations.duplicate()
 	var floor_ids=[]
@@ -707,7 +728,8 @@ func perform_action(op):
 	if not checkpoint():
 		return false
 	if at_home() and op in ["collect","drop","place"]:
-		return decline(op,"F6   Equipment is in the range")
+		if not (op=="collect" and (at_crate() or focus==s.original(0))):
+			return decline(op,"F6   Equipment is in the range")
 	if outside() and op in ["drop","place"]:
 		return decline(op,"Return to the range with L to drop or place items")
 	if op=="collect":
@@ -766,6 +788,8 @@ func perform_action(op):
 		selected=key
 		if s.d.items[key].kind<=4:
 			commit("equip",key)
+		if at_home() and key==s.original(0):
+			house.show_sidearm(false)
 		hud.note("Collected    /    "+item_label(key))
 	elif op in ["drop","place"]:
 		selected=s.d.active if s.d.active!="" else s.held().front() if not s.held().is_empty() else ""
@@ -830,7 +854,14 @@ func refresh():
 		hud.hint=ammo_hint()
 	if at_home():
 		hud.scene_status=house.location(player.position)
-		hud.hint=""
+		if focus==s.original(0):
+			hud.hint="Avigora sidearm      E   Collect"
+		elif at_crate():
+			hud.hint="E   Restock ammunition"
+		elif s.d.active!="" and s.d.items[s.d.active].kind==0:
+			hud.hint="Sidearm ready      R   Reload"
+		else:
+			hud.hint="Nightstand sidearm      /      Ammo by the door"
 	if equipped!=d.active:
 		if is_instance_valid(view_prop):
 			view_prop.hide()
@@ -842,10 +873,15 @@ func refresh():
 			held_prop.hide()
 			held_prop.queue_free()
 		if equipped!="":
-			view_prop=room.prop(cam,d.items[equipped].kind)
-			room.box(view_prop,Vector3(-.065,-.055,0),Vector3(.12,.13,.112),"242b29",true)
-			room.box(view_prop,Vector3(-.225,-.105,.022),Vector3(.32,.145,.137),"414b42",true)
-			held_prop=room.prop(rig.arms[1],d.items[equipped].kind)
+			var kind=d.items[equipped].kind
+			if kind==0:
+				view_prop=preload("res://game/alder/sidearm.gd").mount(cam)
+				held_prop=preload("res://game/alder/sidearm.gd").mount(rig.arms[1])
+			else:
+				view_prop=room.prop(cam,kind)
+				room.box(view_prop,Vector3(-.065,-.055,0),Vector3(.12,.13,.112),"242b29",true)
+				room.box(view_prop,Vector3(-.225,-.105,.022),Vector3(.32,.145,.137),"414b42",true)
+				held_prop=room.prop(rig.arms[1],kind)
 			held_prop.position=Vector3(0,-.513,-.158)
 			held_prop.basis=rig.arms[1].basis.inverse()*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.UP,PI*.5)
 
@@ -1010,11 +1046,31 @@ func perform_use(uid=""):
 			uid=payload.attack.id
 		else:
 			payload.attack.id=uid
+	var home_target=null
 	if at_home():
-		payload.contacts=[]
-		payload.reason="Free practice"
+		var kept=[]
+		for c in affected:
+			if house.horde!=null and house.horde.get_id(c.target)!=null:
+				kept.append(c)
+		if kept.is_empty():
+			payload.contacts=[]
+			payload.reason="Free practice"
+		else:
+			payload.contacts=kept
+			home_target=house.horde.get_id(kept[0].target)
+			var impact={"position":path.back()} if x.kind==4 else hit
+			payload.attack=_home_shot(home_target,payload,impact,origin,key)
+	var prior_context=s.context
+	var prior_live=s.live
+	if home_target!=null:
+		s.context=home_target.context
+		s.live=home_target.id
 	if not commit("use",key,payload,uid):
+		s.context=prior_context
+		s.live=prior_live
 		return false
+	s.context=prior_context
+	s.live=prior_live
 	var out=s.d.events[s.last_event].outcome
 	handling.cooldown=cfg.interval
 	handling.fx.respond(x.kind,hit,path,out.hit)
@@ -1030,6 +1086,8 @@ func perform_use(uid=""):
 		for c in out.contacts:
 			if outside():
 				drill.enemy.flash(out.attack.zone)
+			elif home_target!=null:
+				home_target.enemy.flash(c.zone)
 			else:
 				room.flash(c.target,c.zone)
 		var c0=out.contacts[0]
@@ -1047,7 +1105,14 @@ func perform_use(uid=""):
 				drill.mind.alert=1
 			var sound_point=out.attack.position if x.kind==4 else origin
 			drill.mind.sound(drill,s.d.catalog[x.model].name,sound_point,out.attack.id)
-		drill.resolve(out.attack)
+		if home_target!=null:
+			home_target.fight.resolve(home_target,out.attack)
+			var sound_point=out.attack.position if x.kind==4 else origin
+			house.horde.hear(s.d.catalog[x.model].name,sound_point,out.attack.id)
+		else:
+			drill.resolve(out.attack)
+	elif at_home() and house.horde!=null and x.kind<=4:
+		house.horde.hear(s.d.catalog[x.model].name,origin,s.last_event)
 	refresh()
 	return true
 
@@ -1055,7 +1120,23 @@ var body=preload("res://game/body.gd").new()
 var drill=preload("res://game/drill.gd").new()
 
 func weapon_layers():
-	return 33 if outside() else 3
+	return 33 if outside() or at_home() else 3
+
+func open_land():
+	if not at_home() or house==null or house.stage<3 or house.horde!=null:
+		return false
+	house.horde=preload("res://game/alder/horde.gd").new()
+	house.horde.setup(self)
+	return true
+
+func _home_shot(walker,payload,hit,origin,key):
+	var point=hit.get("position",origin-aim_basis().z*55)
+	var c=payload.contacts[0] if payload.contacts else {}
+	var raw=s.d.catalog[s.d.items[key].model].power
+	var attack={"id":s.ID.uuid(),"source":s.d.player,"victim":walker.id,"position":point,"origin":origin,"meters":c.get("meters",origin.distance_to(point)),"stance":drill.stance(),"view":drill.view(),"weapon":key,"model":s.d.items[key].model,"zone":c.get("zone",""),"result":"hit" if c else payload.reason.to_lower(),"raw":raw if c else 0,"effective":raw if c else 0,"mitigated":0,"before":null,"after":null,"elapsed":walker.elapsed}
+	if walker.fight!=null:
+		walker.fight.prepare(attack)
+	return attack
 
 var calibration=Node3D.new()
 var depot=preload("res://game/depot.gd").new()
@@ -1139,7 +1220,7 @@ func crate(parent,p,angle):
 
 func at_crate():
 	if at_home():
-		return false
+		return focus=="" and house!=null and player.position.distance_to(house.SUPPLY)<2.32
 	var p=BAY if outside() else RACK
 	return focus=="" and station<0 and player.position.distance_to(p)<2.32
 

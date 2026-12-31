@@ -42,6 +42,7 @@ for hz in 30 60 120; do
     check live_hunt
     check alder
     check perception
+    check sidearm
 done
 check resupply
 check watch

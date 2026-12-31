@@ -22,6 +22,9 @@ func setup(g):
 		pool.append(speaker)
 	for k in ["pistol","rifle","shotgun","swipe","toss","burst","step","mag","lock","plate","draw","warning","growl","impact"]:
 		clips[k]=synthesize(k)
+	var shot=load("res://game/alder/sidearm.wav")
+	if shot is AudioStream:
+		clips.pistol=shot
 	for i in 25:
 		var dot=g.room.box(g,Vector3.ZERO,Vector3.ONE*.036,"+74e9c8",true)
 		dot.hide()
@@ -97,7 +100,9 @@ func respond(k,hit,path,contact):
 		sound("impact" if g.outside() and g.drill.kind=="infected" else "plate")
 	if k==3:
 		return
-	var tip=g.visible_weapon().to_global(Vector3(.156 if k==0 else .53,.047,0))
+	var weapon=g.visible_weapon()
+	var muzzle=weapon.find_child("Muzzle",true,false) if weapon else null
+	var tip=muzzle.global_position if muzzle else weapon.to_global(Vector3(.156 if k==0 else .53,.047,0))
 	var flash=g.room.box(g,tip,Vector3(.091,.094,.193),"+ffcb63",true)
 	flash.basis=g.aim_basis().scaled_local(Vector3(.091,.094,.193))
 	add_fx(flash,.058,"flash")

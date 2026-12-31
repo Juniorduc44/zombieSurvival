@@ -69,11 +69,19 @@ var exposed=""
 var reach=0.0
 var distance_m=0.0
 
+func daylight(g):
+	var sun=g.depot.sun
+	if sun!=null and is_instance_valid(sun) and sun.is_visible_in_tree():
+		return sun
+	if g.house!=null and is_instance_valid(g.house) and g.house.is_inside_tree() and g.house.sun!=null and g.house.sun.is_visible_in_tree():
+		return g.house.sun
+	return null
+
 func sight_range(g):
 	if not g.prone:
 		return CROUCHED if g.crouched else STANDING
-	var sun=g.depot.sun
-	if not sun.is_visible_in_tree() or sun.light_energy<=0:
+	var sun=daylight(g)
+	if sun==null or sun.light_energy<=0:
 		return PRONE_DARK
 	var motion=g.player.get_position_delta()
 	if Vector2(motion.x,motion.z).length()>.00001:
@@ -118,8 +126,8 @@ func sight(d):
 
 func shadow_point(d):
 	var g=d.g
-	var sun=g.depot.sun
-	if distance_m>STANDING or not sun.shadow_enabled or not sun.is_visible_in_tree() or sun.light_energy<=0:
+	var sun=daylight(g)
+	if sun==null or distance_m>STANDING or not sun.shadow_enabled or sun.light_energy<=0:
 		return null
 	var eye=d.npc.position+Vector3.UP*1.58
 	# A low stance in an open lane still benefits from its shorter range.

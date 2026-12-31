@@ -1,0 +1,138 @@
+extends "res://tests/play.gd"
+
+const DT=1.0/60
+
+func aim(point):
+	var eye=g.player.position+Vector3.UP*g.eye_height()
+	var vec=point-eye
+	g.yaw=atan2(-vec.x,-vec.z)
+	g.pitch=atan2(vec.y,Vector2(vec.x,vec.z).length())
+	g.aiming=true
+	g.camera()
+	g.find_focus()
+	g.refresh()
+
+func click():
+	var button=InputEventMouseButton.new()
+	button.button_index=MOUSE_BUTTON_LEFT
+	button.pressed=true
+	g._input(button)
+	button.pressed=false
+	g._input(button)
+
+func run():
+	g=load("res://game/alder/home.tscn").instantiate()
+	g.folder=folder
+	g.handling.rng.seed=947
+	root.add_child(g)
+	g.set_physics_process(false)
+	await physics_frame
+	await physics_frame
+	var s=g.s
+	var pistol=s.original(0)
+	var before=s.d.damage.duplicate()
+	test("Sidearm waiting on the nightstand",g.house.sidearm_ready(s) and g.house.desk_gun.visible and g.house.desk_gun.get_node("Muzzle")!=null)
+	var mounted=preload("res://game/alder/sidearm.gd").mount(g)
+	mounted.basis=Basis(Vector3.UP,PI*.5)
+	await physics_frame
+	var crown=mounted.find_child("Front crown",true,false)
+	var back=mounted.find_child("Back panel",true,false)
+	var barrel=Vector3.ZERO
+	if crown and back:
+		var a=crown.global_transform*(crown.get_aabb().position+crown.get_aabb().size*.5)
+		var b=back.global_transform*(back.get_aabb().position+back.get_aabb().size*.5)
+		barrel=a-b
+	# Front crown is the muzzle cue. The mount rotation is the same Basis the camera applies to every firearm.
+	test("Barrel faces the camera forward",crown!=null and back!=null and barrel.z< -0.05 and absf(barrel.z)>absf(barrel.x),barrel)
+	mounted.free()
+	test("Spawn restocks without a pickup",g.at_crate() and g.action("collect") and s.d.events[s.last_event].type=="resupply" and s.d.stats.pickups==0 and s.Training.available(s.d,0)==72)
+	var seq=s.d.seq
+	press(KEY_E)
+	test("Full station rejects another restock",s.d.seq==seq and g.recorder.recent[0].status=="rejected")
+	g.place_player(Vector3(-1.2,.008,-2.55))
+	aim(g.house.DESK)
+	test("Looking at the sidearm",g.focus==pistol and g.in_reach(g.house.DESK))
+	var intents=g.recorder.counts.intent
+	test("Collect and equip",g.action("collect") and s.d.items[pistol].location==s.d.bag and s.d.active==pistol and not g.house.desk_gun.visible and g.recorder.counts.intent==intents+1)
+	test("Second press is not another collect",not g.action("collect") and g.recorder.recent[0].status=="rejected" and s.d.stats.pickups==1)
+	g.handling.advance(1)
+	for i in 12:
+		g.handling.advance(.3)
+		click()
+	test("Twelve shots spend the magazine",s.d.items[pistol].ammo==0 and g.handling.fx.clips.pistol is AudioStreamWAV and g.handling.fx.clips.pistol.data.size()>1000,s.d.items[pistol].ammo)
+	press(KEY_R)
+	click()
+	test("Trigger cancels the reload",g.recorder.recent[0].reason=="reload_cancelled" and g.handling.loading==0)
+	press(KEY_R)
+	g.handling.advance(2)
+	test("Reload retry fills twelve",s.d.items[pistol].ammo==12 and g.recorder.pending.is_empty())
+	g.handling.advance(.3)
+	click()
+	g.handling.advance(.05)
+	click()
+	test("Cooldown rejects the repeat",g.recorder.recent[0].reason=="cooldown" and s.d.items[pistol].ammo==11)
+	var damage=s.d.damage.duplicate()
+	test("Practice shots do not score range targets",damage==before)
+	g.open_land()
+	test("Twenty infected stand off the driveway",g.house.horde.living().size()==20)
+	var blocked=0
+	for member in g.house.horde.living():
+		if absf(member.npc.position.x-1)<6 and member.npc.position.z>4:
+			blocked+=1
+	test("Driveway stays clear",blocked==0,blocked)
+	var near=g.house.horde.living()[0]
+	var far=g.house.horde.living()[1]
+	near.npc.position=Vector3(12,0,24)
+	far.npc.position=Vector3(12,0,54)
+	near.npc.force_update_transform()
+	far.npc.force_update_transform()
+	g.place_player(Vector3(12,.008,20.5))
+	g.body.sync(0)
+	near.face_player()
+	near.animate(0)
+	near.mind.seen=false
+	near.mind.sense(near,DT)
+	test("Open contact inside standing range",near.mind.seen and near.mind.exposed!="" and near.mind.distance_m<18,[near.mind.seen,near.mind.exposed,near.mind.distance_m])
+	far.face_player()
+	far.mind.seen=false
+	far.mind.sense(far,DT)
+	test("No contact past standing range",not far.mind.seen and far.mind.distance_m>18,far.mind.distance_m)
+	g.place_player(Vector3(-1.1,.008,-1.2))
+	g.body.sync(0)
+	near.face_player()
+	near.mind.seen=false
+	near.mind.sense(near,DT)
+	test("House blocks sight",not near.mind.seen and near.mind.exposed=="",near.mind.exposed)
+	var heard=near.mind
+	heard.sound(near,"Pistol",Vector3(8,.8,18),"burst-test")
+	heard.sense(near,DT)
+	test("Gunshot is investigated at the burst",heard.memory.distance_to(Vector3(8,0,18))<.2 and heard.memory.distance_to(g.player.position)>8)
+	heard.hearing_delay=0
+	heard.memory=Vector3.ZERO
+	heard.sound(near,"Pistol",Vector3(-40,.8,40),"far-shot")
+	heard.sense(near,DT)
+	test("Shot beyond the pistol radius is ignored",heard.memory==Vector3.ZERO)
+	g.place_player(Vector3(12,.008,20.5))
+	g.body.sync(0)
+	near.npc.position=Vector3(12,0,24)
+	near.npc.force_update_transform()
+	near.animate(0)
+	g.handling.advance(.3)
+	aim(near.enemy.zones.upper_torso.b.global_position)
+	var hp=near.fight.hp
+	click()
+	test("Aimed shot lands and stays off the scoreboard",near.fight.hp<hp and s.d.damage==before and g.recorder.recent[0].status=="completed",[near.fight.hp,g.recorder.recent[0].reason])
+	var mover=g.house.horde.living()[2]
+	g.place_player(Vector3(-30,.008,30))
+	var origin=mover.npc.position
+	mover.mind.state="alert"
+	mover.mind.active_alert=true
+	mover.mind.seen=true
+	mover.mind.memory=origin+Vector3(0,0,4)
+	for i in 40:
+		mover.mind.tick(mover,DT)
+	var stepped=mover.npc.position-origin
+	test("Alerted infected steps toward the remembered point",stepped.z>0.2 and absf(stepped.x)<1.2,stepped)
+	test("Requests reconciled",g.recorder.report_inputs().reconciled and g.recorder.pending.is_empty())
+	g.free()
+	finish()

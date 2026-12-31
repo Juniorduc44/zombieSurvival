@@ -105,6 +105,7 @@ If you are a human or AI looking at the `experimental` branch:
 - [x] Isolate saves, test recovery and separate the range from the bedroom spawn.
 - [x] Build and verify the bedroom, house and 100 × 100 m yard in sequence. See [checkpoint results](lab/STATUS.md).
 - [x] Test a fresh ZIP, capture both player and inspection views and preserve the [old findings](lab/REVIEW.md).
-- [ ] On the target desktop, check F2, frame times under the trees, movement through both doorways in both views and audible footsteps. Record sanitized findings. Keep this build experimental.
+- [x] Place the Avigora sidearm on the bedroom nightstand, restock ammunition at the door, and keep up to 20 land infected on the existing sensing rules. See [checkpoint results](lab/STATUS.md).
+- [ ] On the target desktop, check F2, frame times under the trees, movement through both doorways, footsteps, and the sidearm shot. Record sanitized findings. Keep this build experimental.
 
 [Turnover entry](turnover/START.md) · [Lab operating procedure](lab/SOP.md)

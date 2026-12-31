@@ -10,28 +10,56 @@ var cooldown=0.0
 var stalls=0.0
 var retries=0
 var builds=0
+# Depot hunts keep the original direct-child grid. The land opts into both flags.
+var custom=false
+var nested=false
+var root_override=null
+var region=Rect2i(1,1,95,119)
 
 func build(root):
-	grid.region=Rect2i(1,1,95,119)
+	var source=root if root_override==null else root_override
+	if custom:
+		grid=AStarGrid2D.new()
+	else:
+		region=Rect2i(1,1,95,119)
+	grid.region=region
 	grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
-	for n in root.get_children():
-		if not n is StaticBody3D or (n.collision_layer & 1)==0:
-			continue
-		var cs=n.get_child(0)
-		if not cs is CollisionShape3D or not cs.shape is BoxShape3D:
-			continue
-		var half=cs.shape.size*.5
-		var p=cs.global_position
-		if p.y+half.y<.02 or p.y-half.y>1.84:
-			continue
-		var left=maxi(1,ceili((p.x-half.x-PAD)/STEP))
-		var top=maxi(1,ceili((-p.z-half.z-PAD)/STEP))
-		var right=mini(95,floori((p.x+half.x+PAD)/STEP))
-		var bottom=mini(119,floori((-p.z+half.z+PAD)/STEP))
-		if right>=left and bottom>=top:
-			grid.fill_solid_region(Rect2i(left,top,right-left+1,bottom-top+1))
+	if nested:
+		_fill(source)
+	else:
+		for n in source.get_children():
+			_solid(n)
 	builds+=1
+
+func _fill(node):
+	_solid(node)
+	for child in node.get_children():
+		_fill(child)
+
+func _solid(n):
+	if not n is StaticBody3D or (n.collision_layer & 1)==0:
+		return
+	var cs=n.get_child(0)
+	if not cs is CollisionShape3D or not cs.shape is BoxShape3D:
+		return
+	var half=cs.shape.size*.5
+	var p=cs.global_position
+	if p.y+half.y<.02 or p.y-half.y>1.84:
+		return
+	var origin=region.position
+	var far=origin+region.size-Vector2i.ONE
+	var left=clampi(ceili((p.x-half.x-PAD)/STEP),origin.x,far.x)
+	var top=clampi(ceili((-p.z-half.z-PAD)/STEP),origin.y,far.y)
+	var right=clampi(floori((p.x+half.x+PAD)/STEP),origin.x,far.x)
+	var bottom=clampi(floori((-p.z+half.z+PAD)/STEP),origin.y,far.y)
+	if not custom:
+		left=maxi(1,ceili((p.x-half.x-PAD)/STEP))
+		top=maxi(1,ceili((-p.z-half.z-PAD)/STEP))
+		right=mini(95,floori((p.x+half.x+PAD)/STEP))
+		bottom=mini(119,floori((-p.z+half.z+PAD)/STEP))
+	if right>=left and bottom>=top:
+		grid.fill_solid_region(Rect2i(left,top,right-left+1,bottom-top+1))
 
 func cell(pos):
 	var c=Vector2i(roundi(pos.x/STEP),roundi(-pos.z/STEP))

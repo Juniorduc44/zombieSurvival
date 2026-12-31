@@ -1,6 +1,6 @@
 # Alder House · experimental v0.8.1g
 Source `fe9a5d6` passed 913 checks on a fresh extraction. The graphical stage 3 run passed 45 checks.
-Next check · Measure frame times and confirm audible playback on the target desktop.
+Next check · Measure frame times and confirm the sidearm shot and footsteps on the target desktop.
 The previous published build remains v0.8.1f. No release or main merge was made.
 
 ## Checkpoints
@@ -24,6 +24,12 @@ The original bedroom, house, veranda and terrain meshes total 890,628 triangles 
 4. The local test ZIP is `dist/Range01_Alder_v0.8.1g_experimental.zip`. It contains tracked config, core, game, tests, launcher, project and asset credits from the playable commit. The archive excludes cached imports, logs and profiles. A fresh launch with a disposable profile opened the bedroom. P captured the README bedroom image and F10 exited cleanly.
 
 The earlier version used the wrong profile. The new build uses `range_081g.bin`. Keep v0.8.1e and v0.8.1f tests on disposable profiles. [Earlier audit](REVIEW.md).
+
+## Sidearm and land
+
+The right nightstand shows the Avigora model until that pistol is collected and equipped. E beside the bedroom door runs the existing ammunition restock and does not add a pickup. Misses in the house stay free practice. A hit uses the infected damage rules and does not add range-target score. The pistol shot is `game/alder/sidearm.wav`.
+
+Up to 20 infected stand in the side and rear forest. They use `game/awareness.gd` for sight, cover, shadow and hearing, including the pistol radius. The driveway used by the walk test stays clear. Replacements spawn only after a collapse. The full 913-check suite was not repeated. At 60 Hz, sidearm passed 22, alder 46, watch 33, perception 25, and the handling, ammo, controls, movement, contact, depot, weapons, resupply, pursuit, hunt, live and live-hunt checks passed. Sidearm also passed at 30 and 120 Hz. Headless playback does not prove the shot is audible.
 
 ## Open checks
 

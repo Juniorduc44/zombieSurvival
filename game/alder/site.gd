@@ -3,9 +3,15 @@ extends Node3D
 const MAPS="res://game/alder/maps/"
 const SPAWN=Vector3(-1.18,.015,.025)
 const STAGE=3
+# Right nightstand top, forward of the lamp. Supply sits by the bedroom door.
+const DESK=Vector3(-1.556,.78,-3.72)
+const SUPPLY=Vector3(-2.35,.31,.35)
 var materials={}
 var stage=STAGE
 var grove
+var sun
+var desk_gun
+var horde=null
 
 func build():
 	name="Alder"
@@ -37,7 +43,8 @@ func build():
 		env.fog_sky_affect=.19
 	world.environment=env
 	add_child(world)
-	var sun=DirectionalLight3D.new()
+	sun=DirectionalLight3D.new()
+	sun.name="Sun"
 	sun.rotation_degrees=Vector3(-32,-58,0)
 	sun.light_color=Color("ffebce")
 	sun.light_energy=1.5
@@ -47,6 +54,7 @@ func build():
 	sun.shadow_normal_bias=.8
 	add_child(sun)
 	load_section("bedroom")
+	_armory()
 	if stage==1:
 		seal(Vector3(0,1.2,-.59),Vector3(.14,2.4,1.42))
 		return
@@ -145,6 +153,28 @@ func seal(p,dims):
 	panel.mesh.size=dims
 	panel.material_override=material("walnut")
 	door.add_child(panel)
+
+func _armory():
+	var supply=block(self,SUPPLY,Vector3(.72,.62,.48),"supply")
+	supply.name="Supply"
+	var room=preload("res://game/props.gd").new()
+	room.box(supply,Vector3.ZERO,Vector3(.72,.62,.48),"394834")
+	room.tag(supply,"AMMO",Vector3(0,.08,.25),.09)
+	room.tag(supply,"E  /  RESTOCK",Vector3(0,.42,0),.07)
+	desk_gun=preload("res://game/alder/sidearm.gd").mount(self)
+	desk_gun.position=DESK-Vector3(0,desk_gun.get_meta("bottom"),0)
+	desk_gun.name="DeskSidearm"
+
+func sidearm_ready(store) -> bool:
+	var id=store.original(0)
+	if id=="" or not store.d.items.has(id):
+		return false
+	var item=store.d.items[id]
+	return item.location==item.origin and item.world==null
+
+func show_sidearm(on):
+	if is_instance_valid(desk_gun):
+		desk_gun.visible=on
 
 func location(p):
 	if absf(p.x)>5.7 or absf(p.z)>4.7:
