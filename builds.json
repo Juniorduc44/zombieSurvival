@@ -156,5 +156,13 @@
       "contact81"
     ],
     "commit": "675ea6b4a4756e0b8c9f6a53050f8885389bb649"
+  },
+  {
+    "version": "v0.8.1e",
+    "title": "Phase 3 environment complete (experimental)",
+    "notes": "Unofficial experimental build. All three environment phases complete: a single high-detail room, a house with bedroom/kitchen/bathroom, and the house on a 100x100 grassy grid with a backyard forest and a driveway leading to an off-map street. Headless Godot tests pass for all three phases (room 5, house 15, environment 12 checks, 0 failed). Version kept at 0.8.1; this is not an official release.",
+    "try_first": "Extract the zip, open project.godot in Godot 4.8 Standard and press F5, or run `bash play.sh` from the extracted root folder on Linux.",
+    "images": [],
+    "commit": "56899743e7da1d5ef5aee34911ad6fb0064443f7"
   }
 ]
