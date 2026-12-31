@@ -2,6 +2,10 @@
 
 **Purpose:** Entry point for anyone (human or AI) engaging with the `experimental` branch. Read this first, then proceed to the compatibility assessment below. This file is maintained on `experimental` only — never merge it into `main`.
 
+**How to deal with this space:** Start by reading `lab/GOLDEN_RULES.md` (rules G1–G9), then follow `lab/SOP.md` (PLAN → WORK → IMPROVE → CONTINUE). End every session by reciting the golden rules and updating section 06 below. The golden rules bind all work — if a task conflicts with a rule, revise the task, not the rule.
+
+**Lab files:** `lab/GOLDEN_RULES.md` — binding rules for every session. `lab/SOP.md` — the persistent work loop (PLAN → WORK → IMPROVE → CONTINUE).
+
 ## 01 · What this branch is for
 
 The `experimental` branch is a sandbox for integrating external tools (Blender, Godot, BlendKit assets) into the local Zombie Survival development environment. Nothing here is approved for `main` until it passes the compatibility checklist and a desktop playtest.
@@ -93,13 +97,26 @@ If you are a human or AI looking at the `experimental` branch:
 - Preserve unrelated work on other branches.
 - Record test results and blockers here before moving on.
 
-## 06 · Next actions
+## 06 · Next actions (phase milestones)
 
-- [ ] Verify Blender 5.3.1 headless (already confirmed: `bpy OK`)
-- [ ] Verify Godot 4.8 headless (already confirmed: 701 checks pass)
-- [ ] Download at least one BlendKit color material to validate the download path
-- [ ] Import a material into Blender and export to Godot format
-- [ ] Test the material in a range scene
+| Phase | Goal | Status |
+|-------|------|--------|
+| 1 | Single high-detail room, quality BlendKit colors, items placed | Complete |
+| 2 | House — bedroom (Phase 1 room) + kitchen + bathroom | Complete |
+| 3 | House on 100×100 grassy grid, forest backyard, driveway to off-map street | In progress |
+
+### Immediate next actions
+
+- [x] Verify Blender 5.3.1 headless (already confirmed: `bpy OK`)
+- [x] Verify Godot 4.8 headless (already confirmed: 701 checks pass)
+- [x] Download at least one BlendKit color material to validate the download path
+- [x] Import a material into Blender and export to Godot format
+- [x] **Phase 1:** Model a single high-detail room with quality colors and items
+- [x] **Phase 1:** Test the room scene in Godot 4.8 (5 checks pass / 0 failed)
+- [x] **Phase 2:** Build the house (bedroom = Phase 1 room, kitchen, bathroom)
+- [x] **Phase 2:** Test the house scene in Godot 4.8 (15 checks pass / 0 failed)
+- [ ] **Phase 3:** Build the 100×100 environment (grass, forest backyard, driveway to off-map street)
+- [ ] **Phase 3:** Test the environment scene in Godot 4.8
 
 ---
 

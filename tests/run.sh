@@ -26,6 +26,8 @@ check movement
 check ammo
 check views
 identity
+check phase1_room_test
+check phase2_house_test
 check range
 check depot
 check rig
