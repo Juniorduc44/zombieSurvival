@@ -1,6 +1,6 @@
 # Range 01 · Turnover 001
 
-**Experiment checkpoint** Step 6 · Material Maker · pass. Godot export crashed. Blender target produced 2K maps. Resampled albedo and normals and used material roughness 0.85. Three textures imported. Next — ozz-animation.
+**Experiment checkpoint** Step 7 · ozz-animation · pass. Upstream 744eb9d sample loaded skeleton and exited 0. Next — gltfpack.
 **Status — The experiment sequence is saved and the pistol fix has not started.** No active writer. v0.8.1g stays published. Do not merge into main. Do not enable a new library inside the playable project during the tool probes.
 
 ## Resume point
