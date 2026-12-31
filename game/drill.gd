@@ -4,7 +4,10 @@ const ROUTES=[
 	["Crossing",Vector3(8,0,-18),Vector3(40,0,-18),1.5,Vector3(24,0,-10)],
 	["Occlusion",Vector3(17,0,-35),Vector3(38,0,-35),1.5,Vector3(24,0,-10)],
 	["Approach",Vector3(18,0,-55),Vector3(18,0,-12),2.0,Vector3(18,0,-10)],
-	["Contact",Vector3(24,0,-22),Vector3(24,0,-12),1.4,Vector3(24,0,-10)]]
+	["Contact",Vector3(24,0,-22),Vector3(24,0,-12),1.4,Vector3(24,0,-10)],
+	["Watch",Vector3(19,0,-40),Vector3(19,0,-21),2.7,Vector3(19,0,-21)]]
+var mind
+const Awareness=preload("res://game/awareness.gd")
 const Regions=preload("res://game/body.gd")
 var g
 var index=0
@@ -37,7 +40,7 @@ func setup(game):
 	g.recorder.routes=ROUTES
 	var prior={}
 	for e in g.s.d.events.values():
-		if e.type=="encounter" and e.outcome.result!="strike":
+		if e.type=="encounter" and e.outcome.result not in ["strike","awareness","pursuit"]:
 			prior=e.drill if e.outcome.result=="start" else {}
 	if not prior.is_empty():
 		g.transfer()
@@ -105,7 +108,7 @@ func dress():
 func draw_path():
 	if is_instance_valid(guide):
 		guide.free()
-	if phase=="idle" or not guide_on:
+	if phase=="idle" or not guide_on or index==4:
 		return
 	var a=ROUTES[index][1]
 	var b=ROUTES[index][2]
@@ -114,10 +117,11 @@ func draw_path():
 		g.room.box(guide,a.move_toward(b,i)+Vector3.UP*.014,Vector3(.13,.012,.13),"+86d5ba")
 
 func start(n):
-	if not g.outside() or n<0 or n>3 or not g.handling.interrupt("start") or not g.checkpoint() or not stop():
+	if not g.outside() or n<0 or n>=ROUTES.size() or not g.handling.interrupt("start") or not g.checkpoint() or not stop():
 		return false
 	index=n
-	kind=selected_kind
+	kind="infected" if index==4 else selected_kind
+	mind=Awareness.new() if index==4 else null
 	fight=Infected.new() if kind=="infected" else null
 	if fight!=null:
 		fight.shield=shield_next and index==3
@@ -153,6 +157,7 @@ func start(n):
 	return true
 
 func clear():
+	mind=null
 	g.actor.rotation.x=0
 	g.actor.position.y=0
 	if fight!=null and is_instance_valid(fight.cover):
@@ -205,6 +210,13 @@ func end(reason):
 	g.s.live=""
 	enemy.enable(false)
 	npc.collision_layer=0
+	if reason in ["complete","obstruction"] and fight!=null:
+		npc.hide()
+		last="Survived with %.2f HP   /   Practice only"%fight.hp
+	if reason=="defeat":
+		last="Kill confirmed    /    Free practice"
+	if reason=="death":
+		last="You died    /    Resetting at the bay"
 	result=reason
 	if not record(reason):
 		g.hud.note("Drill ended. Check space on disk.",5)
@@ -249,6 +261,9 @@ func tick(dt):
 		g.recorder.line("anatomy_probe",g.recorder.audit_bodies)
 		return
 	elapsed+=dt
+	if mind!=null:
+		mind.tick(self,dt)
+		return
 	if fight!=null and (index==3 or intercepted):
 		if fight.stage!="walk":
 			fight.process_attack(self,dt)
@@ -314,6 +329,8 @@ func hint():
 		return "ENCOUNTER ENDED"
 	if phase=="finished":
 		return result.to_upper()+"     /     T   Repeat     N   Drills     Backspace   Bay"
+	if index==4:
+		return "Watch    /    O   Regions     T   Retry     Backspace   Leave"
 	return "U   Path      O   Regions      N   Drills      Backspace   Abort"
 
 func display(h):
@@ -325,10 +342,14 @@ func display(h):
 	h.draw_rect(Rect2(x,29,410,69),h.INK)
 	h.label(Vector2(x+16,55),"0%d    /    %s"%( [index+1,ROUTES[index][0].to_upper()] ),18,h.TEAL)
 	var status="READY   %d"%ceili(timer) if phase=="countdown" else result.to_upper() if phase=="finished" else "%.1f s"%elapsed
+	if phase in ["collapse","finished"] and fight!=null:
+		status="KILLED" if result=="defeat" else "YOU DIED" if result=="death" else "NO KILL"
+	if phase=="running" and mind!=null:
+		mind.display(self,h)
 	h.label(Vector2(x+237,55),status,17,h.GOLD,156,HORIZONTAL_ALIGNMENT_RIGHT)
 	if fight!=null:
 		show_health(h)
-	h.label(Vector2(x+16,81),last if last!="" else "Follow the marked lane",16)
+	h.label(Vector2(x+16,81),last if last!="" else "Stay out of sight or make noise" if index==4 else "Follow the marked lane",16)
 
 func show_health(h):
 	var x=h.size.x-230

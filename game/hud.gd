@@ -228,12 +228,14 @@ func render_page():
 
 4     CONTACT             The infected strikes here. Sidestep when the arm rises.
 
+5     WATCH                  Infected only. Test sight, cover and hearing in the depot.
+
 [color=#ffba53]Each selection places you at the firing mark and starts a three-second countdown.[/color]
 Movement, orbit and reload remain available. The clock stops while a menu is open.
 Standing in the path will stop the drill. Travel and resets preserve the rounds you spent.
 
 U   Path markers      O   Hit regions      T   Repeat      BACKSPACE   Abort to ready bay"""
-		controls.text="1 – 4   Begin      /      ESC   Resume      /      N   Close"
+		controls.text="1 – 5   Begin      /      ESC   Resume      /      N   Close"
 	elif page=="pause":
 		title.text="RANGE   /   01       •       CONTROLS"
 		text="""[color=#ffba53]GET STARTED[/color]

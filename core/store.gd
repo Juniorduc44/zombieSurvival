@@ -327,7 +327,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 
 # Each checkpoint forks once. Older snapshots are only read, even on failure.
 func open_revision(dir:String) -> bool:
-	var versions=["v1","070","071","072","073","074","075","076","077","077a","080a","080b","080c","080d","080e"]
+	var versions=["v1","070","071","072","073","074","075","076","077","077a","080a","080b","080c","080d","080e","081a"]
 	var i=versions.find(BUILD.replace(".",""))
 	var dest=dir+"range_"+versions[i]+".bin"
 	for n in range(i,-1,-1):

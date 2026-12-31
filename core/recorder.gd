@@ -229,4 +229,4 @@ func finish_request(rid,status,reason="",effect=""):
 
 func report_inputs():
 	var resolved=counts.completed+counts.rejected+counts.cancelled+counts.failed
-	return {"schema":"0.8.0d","session":session,"counts":counts,"pending":pending,"last32":recent,"interrupted_previous":interrupted,"reconciled":counts.intent==resolved+pending.size() and counts.unmatched==0 and counts.dropped==0,"trace":"session.jsonl"}
+	return {"build":BUILD,"schema":"0.8.0d","session":session,"counts":counts,"pending":pending,"last32":recent,"interrupted_previous":interrupted,"reconciled":counts.intent==resolved+pending.size() and counts.unmatched==0 and counts.dropped==0,"trace":"session.jsonl"}

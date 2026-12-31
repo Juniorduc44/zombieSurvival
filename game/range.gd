@@ -316,14 +316,14 @@ func _input(event):
 		hud.group_index=(hud.group_index+1)%hud.GROUPS.size()
 		hud.rebuild()
 		hud.render_page()
-	elif hud.page=="drills" and k>=KEY_1 and k<=KEY_4:
+	elif hud.page=="drills" and k>=KEY_1 and k<=KEY_5:
 		menu("")
-		drill.start(k-KEY_1)
+		request_drill(k-KEY_1)
 	elif k==KEY_N and outside() and hud.page in ["","drills"]:
 		menu("drills" if hud.page=="" else "")
 	elif k==KEY_T and outside() and hud.page=="":
 		drill.selected_kind=drill.kind
-		drill.start(drill.index)
+		request_drill(drill.index)
 	elif k==KEY_BACKSPACE and outside() and hud.page in ["","pause"]:
 		menu("")
 		drill.abort()
@@ -401,6 +401,14 @@ func _input(event):
 		return
 	get_viewport().set_input_as_handled()
 
+func request_drill(index,source="player"):
+	var id=recorder.begin(self,"drill_"+str(index+1),source)
+	var ok=drill.start(index)
+	var why=drill.ROUTES[index][0] if ok else "start_rejected"
+	recorder.decision(id,"executed" if ok else "rejected",why)
+	recorder.finish_request(id,"completed" if ok else "rejected",why,s.last_event if ok else "")
+	return ok
+
 func _physics_process(dt):
 	if not ready_for_play or hud.page!="":
 		return
@@ -451,6 +459,8 @@ func drive(dir:Vector2,sprint:bool,dt:float):
 	if dir!=Vector2.ZERO and meters>.00001 and meters<=5.4*dt+.002:
 		var delta=player.position-start
 		var category="air" if not player.is_on_floor() or (airborne and vertical< -1.7) else "crawling" if prone else "crouching" if crouched else "sprinting" if sprint and not aiming else "walking"
+		if drill.mind!=null and drill.phase=="running":
+			drill.mind.foot(drill,meters,category)
 		unflushed+=meters
 		movement[category]+=meters
 		var earned=travel.record(movement,delta,yaw,category,dt)
@@ -929,6 +939,8 @@ func perform_use(uid=""):
 	else:
 		hud.note(payload.reason,.92)
 	if out.has("attack"):
+		if drill.mind!=null:
+			drill.mind.sound(drill,s.d.catalog[x.model].name,player.position)
 		drill.resolve(out.attack)
 	refresh()
 	return true

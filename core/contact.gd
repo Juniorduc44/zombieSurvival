@@ -19,7 +19,7 @@ static func side(zone):
 	return ""
 
 static func blank():
-	return {"runs":0,"complete":0,"aborted":0,"incomplete":0,"obstruction":0,"defeat":0,"death":0,"slowed":0,"outgoing":0,"hits":0,"misses":0,"blocked":0,"incoming":0,"taken":0,"evaded":0,"shielded":0,"dealt":0.0,"received":0.0,"to_enemy":{},"to_player":{},"hurt_m":0.0,"hurt_steps":0}
+	return {"alerts":0,"escapes":0,"sources":{},"runs":0,"complete":0,"aborted":0,"incomplete":0,"obstruction":0,"defeat":0,"death":0,"slowed":0,"outgoing":0,"hits":0,"misses":0,"blocked":0,"incoming":0,"taken":0,"evaded":0,"shielded":0,"dealt":0.0,"received":0.0,"to_enemy":{},"to_player":{},"hurt_m":0.0,"hurt_steps":0}
 
 static func totals(d,start,mode,space="all"):
 	var t=blank()
@@ -30,6 +30,11 @@ static func totals(d,start,mode,space="all"):
 			continue
 		var o=e.outcome
 		if e.type=="encounter":
+			if o.result=="awareness":
+				if o.first:
+					t.alerts+=1
+					t.sources[o.cue]=t.sources.get(o.cue,0)+1
+				t.escapes+=int(o.escaped)
 			if o.result=="start":
 				t.runs+=1
 			elif o.result in ["incomplete","aborted","obstruction","defeat","death","complete"]:
@@ -67,6 +72,10 @@ static func describe(t):
 	text+="Dealt %.2f     %d attempts     %d hits     %d misses     %d blocked\n"%[t.dealt,t.outgoing,t.hits,t.misses,t.blocked]
 	text+="Received %.2f     %d swings     %d contacts     %d evaded     %d blocked\n"%[t.received,t.incoming,t.taken,t.evaded,t.shielded]
 	text+="Hurt   %.2f m   %d steps     Aborted %d     Incomplete %d     Obstructed %d\n"%[t.hurt_m,t.hurt_steps,t.aborted,t.incomplete,t.obstruction]
+	text+="Alerts %d     Escapes %d     "%[t.alerts,t.escapes]
+	for cue in t.sources:
+		text+=str(cue)+" "+str(t.sources[cue])+"   "
+	text+="\n"
 	for k in ["to_player","to_enemy"]:
 		if t[k].size():
 			text+="Received by region     " if k=="to_player" else "Dealt by region     "

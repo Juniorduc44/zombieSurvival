@@ -1,3 +1,9 @@
+# Range 01 · v0.8.1a — Watch
+
+A fifth drill tests infected awareness. Infected stay at their posts while tracking sight and noise. Completed Contact drills now distinguish a surviving opponent from a kill.
+
+Godot 4.8 passed 579 headless checks. Test visual feedback and movement feel on a desktop. [Playtest card](docs/builds/v0.8.1a.md)
+
 # Range 01 · v0.8.0e — Free practice
 
 Fire or swing before, during and after drills. Practice spends ammo and counts in overall usage and accuracy without enemy damage or XP. The brief player respawn still locks weapons. Normal handling delays apply. No calorie system yet. F7 reports Free practice. Godot 4.8 passed 559 headless checks including migration, countdown swings, post-defeat ammo and repeated swings. Visual timing needs live testing. Movement and menu diagnostics remain partial.

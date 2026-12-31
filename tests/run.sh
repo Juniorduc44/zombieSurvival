@@ -36,3 +36,4 @@ for hz in 30 60 120; do
     check live
 done
 check resupply
+check watch

@@ -52,6 +52,7 @@ func run():
 	for i in 93:
 		d.tick(hz)
 	test("Exit reach completes",d.result=="complete")
+	test("Survivor removed and labelled",not d.npc.visible and d.last.contains("Survived") and d.fight.hp>0)
 	press(KEY_N)
 	press(KEY_Y)
 	press(KEY_4)

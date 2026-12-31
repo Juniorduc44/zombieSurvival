@@ -122,7 +122,7 @@ func run():
 	zip.open(g.last_export)
 	var data=JSON.parse_string(zip.read_file("drills.json").get_string_from_utf8())
 	zip.close()
-	test("Report includes routes, probes and events",data.events.size()>20 and data.probe.player.size()==19 and data.probe.opponent.size()==19 and data.routes.size()==4)
+	test("Report includes routes, probes and events",data.events.size()>20 and data.probe.player.size()==19 and data.probe.opponent.size()==19 and data.routes.size()==5)
 	g.free()
 	finish()
 
