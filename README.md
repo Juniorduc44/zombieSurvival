@@ -1,8 +1,8 @@
-# Range 01 · Resupply and close combat v0.8.0d
+# Range 01 · Free practice v0.8.0e
 
-## [Download the latest build · v0.8.0d ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0d/Range01_Godot_v0.8.0d.zip)
+## [Download the latest build · v0.8.0e ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0e/Range01_Godot_v0.8.0e.zip)
 
-[Resupply and close combat guide](docs/builds/v0.8.0d.md) · [All 14 versions](#build-history) · [Controls and testing](#playtest)
+[Free practice guide](docs/builds/v0.8.0e.md) · [All 15 versions](#build-history) · [Controls and testing](#playtest)
 
 1. Extract the ZIP and open the folder containing `project.godot`.
 2. In **Godot 4.8 Standard**, click **Import**, select `project.godot` and open the project.
@@ -20,6 +20,7 @@ Choose a version number for its guide or **Download ZIP** to get the full game p
 
 | Version guide | Download | What changed |
 |---|---|---|
+| [v0.8.0e](docs/builds/v0.8.0e.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0e/Range01_Godot_v0.8.0e.zip)** | Free weapon use during countdown and after drills |
 | [v0.8.0d](docs/builds/v0.8.0d.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0d/Range01_Godot_v0.8.0d.zip)** | Training crates, repeat knife strikes and F7 history |
 | [v0.8.0c](docs/builds/v0.8.0c.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0c/Range01_Godot_v0.8.0c.zip)** | First infected encounter, regional damage and recovery |
 | [v0.8.0b](docs/builds/v0.8.0b.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0b/Range01_Godot_v0.8.0b.zip)** | Moving trainers and shared body regions |
@@ -61,7 +62,7 @@ Blender previews of the playable scenes. Lighting and HUD visibility differ in G
 
 ## Playtest
 
-**Start here** — [Resupply and knife tests](docs/builds/v0.8.0d.md).
+**Start here** — [Free practice tests](docs/builds/v0.8.0e.md). You can swing and shoot before and after drills. Practice shots spend ammo and affect overall accuracy.
 
 [First Contact playtest card](docs/contact_v0.8.0c.md). Press **L**, then **N**, then **4** for the first infected. **M** inside the drill menu chooses the harmless mannequin. **T** repeats. **Backspace** aborts to safety.
 
