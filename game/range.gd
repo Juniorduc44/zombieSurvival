@@ -879,6 +879,11 @@ func perform_use(uid=""):
 			if obstruction and origin.distance_to(obstruction.position)+.01<origin.distance_to(hit.position):
 				hit=obstruction
 	var affected=[]
+	var blast={}
+	if x.kind==4 and outside() and drill.phase=="running" and drill.fight!=null:
+		blast=drill.blast_contact(path.back(),hit,cfg.radius)
+		if blast:
+			affected.append({"target":drill.kind,"zone":"area","meters":origin.distance_to(path.back())})
 	var reason="Miss"
 	if not hit.is_empty():
 		var p=hit.position
@@ -886,13 +891,13 @@ func perform_use(uid=""):
 		var t=body.get_meta("target","") if body.has_meta("target") else ""
 		# A visible point from the camera must also have a clear path from the character.
 		var clear=ray(origin,p,1).is_empty()
-		if x.kind==4:
+		if x.kind==4 and (not outside() or drill.fight==null):
 			var centers=drill.centers() if outside() else room.targets
 			for name_key in centers:
 				var center=centers[name_key]
 				if p.distance_to(center)<=cfg.radius and ray(p+hit.normal*.05,center,1).is_empty():
 					affected.append({"target":name_key,"zone":"area","meters":origin.distance_to(center)})
-		elif clear and t!="":
+		elif x.kind!=4 and clear and t!="":
 			if x.kind==3 and origin.distance_to(p)>cfg.reach:
 				reason="Out of reach    /    %.1f m    ·    Move within %.2f m"%[origin.distance_to(p),cfg.reach]
 			else:
@@ -905,9 +910,10 @@ func perform_use(uid=""):
 		payload.contacts=[]
 		payload.reason="Free practice"
 	elif outside():
-		if hit and affected.is_empty() and hit.collider.collision_layer==1:
+		if hit and x.kind!=4 and affected.is_empty() and hit.collider.collision_layer==1:
 			payload.reason="Blocked"
-		payload.attack=drill.shot(payload,hit,origin,key)
+		var impact={"position":path.back()} if x.kind==4 else hit
+		payload.attack=drill.shot(payload,impact,origin,key,blast)
 		if uid=="":
 			uid=payload.attack.id
 		else:
@@ -928,7 +934,7 @@ func perform_use(uid=""):
 		hud.hit_timer=.21
 		for c in out.contacts:
 			if outside():
-				drill.enemy.flash(c.zone)
+				drill.enemy.flash(out.attack.zone)
 			else:
 				room.flash(c.target,c.zone)
 		var c0=out.contacts[0]
@@ -944,7 +950,8 @@ func perform_use(uid=""):
 		if drill.mind!=null:
 			if out.hit and not out.attack.lethal:
 				drill.mind.alert=1
-			drill.mind.sound(drill,s.d.catalog[x.model].name,player.position)
+			var sound_point=out.attack.position if x.kind==4 else origin
+			drill.mind.sound(drill,s.d.catalog[x.model].name,sound_point,out.attack.id)
 		drill.resolve(out.attack)
 	refresh()
 	return true

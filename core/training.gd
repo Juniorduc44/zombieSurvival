@@ -69,7 +69,19 @@ static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary,
 			distinct[c.target]=true
 			var amount=defn.power
 			if scene=="depot":
-				if not out.has("attack") or out.attack.zone!=c.zone or out.attack.raw!=defn.power or out.attack.effective<0 or out.attack.effective>defn.power*4:
+				if not out.has("attack") or out.attack.raw!=defn.power or not is_finite(out.attack.effective) or out.attack.effective<0:
+					return "Invalid drill contact"
+				var a=out.attack
+				if a.has("blast"):
+					var blast=a.blast
+					if x.kind!=4 or live!="infected" or not regions.has(a.zone) or a.zone!=blast.zone:
+						return "Invalid blast region"
+					if blast.radius<=0 or blast.distance<0 or blast.distance>=blast.radius or (blast.direct and blast.distance!=0):
+						return "Invalid blast distance"
+					var expected=preload("res://core/contact.gd").blast_damage(blast)
+					if not is_equal_approx(a.effective,minf(a.before,expected)):
+						return "Invalid blast damage"
+				elif a.zone!=c.zone or a.effective>defn.power*4:
 					return "Invalid drill contact"
 				amount=out.attack.effective
 			out.contacts.append({"target":c.target,"zone":c.zone,"meters":c.meters,"damage":amount})

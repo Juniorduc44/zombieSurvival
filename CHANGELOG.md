@@ -1,10 +1,14 @@
-# Unreleased · Hunt sight
+# Unreleased · Hunt sight, hearing and grenades
 
 Once spotted, you must be both fully behind cover and beyond your current stance range to break contact. Close cover hides movement and blocks new strikes. The infected remembers your last known position and can still hear you. After contact breaks, approach within its forward view and normal range to be seen again.
 
 Standing reaches 18 m and crouching 13 m. Crawling in daylight or lying in direct sun reaches 10.4 m. Lying still in shade or going prone with the sun off reaches 8 m. Sight samples the centres and corners of 19 animated body regions. Narrow gaps between samples can still hide a sliver of the player.
 
-Godot 4.8 passed 626 headless checks. Desktop testing of cover edges and perceived detection timing remains open.
+The infected investigates a grenade at its impact or final arc point. A gunshot still attracts attention to the firing position. A visible player shadow can prompt investigation of the projected spot within 18 m without confirming the player. Shadow checks sample seven body regions against sunlight and solid surfaces.
+
+Direct grenade hits on infected and unobstructed bursts within 1 m of the head are lethal. Other bursts fall off linearly from 95 damage to zero at 4.3 m from exposed anatomy. Low bursts up to 45 cm above the feet prioritize exposed legs and feet. One blast credits at most the remaining health. Range targets retain training damage.
+
+Godot 4.8 passed 701 headless checks, including perception tests at 30, 60 and 120 FPS. Desktop testing of shadow alignment, cover edges and perceived timing remains open.
 
 # Range 01 · v0.8.1c — Hunt
 

@@ -311,11 +311,40 @@ func tick(dt):
 		else:
 			end("complete")
 
-func shot(payload,hit,origin,key):
+func blast_contact(point,hit,radius):
+	if hit.has("collider") and hit.collider.get_meta("target","")==kind:
+		return {"zone":hit.collider.get_meta("zone"),"distance":0.0,"radius":radius,"direct":true}
+	var start=point+hit.get("normal",Vector3.ZERO)*.01
+	var nearest={}
+	var limit=radius
+	var low=point.y-npc.position.y<=.45
+	var lower={}
+	for name in enemy.zones:
+		var region=enemy.zones[name]
+		var half=region.cs.shape.size*.5
+		var local=region.b.to_local(point).clamp(-half,half)
+		var surface=region.b.to_global(local)
+		var gap=surface.distance_to(point)
+		if gap>=radius or not g.ray(start,surface,1).is_empty():
+			continue
+		var candidate={"zone":name,"distance":gap,"radius":radius,"direct":false}
+		if name=="head" and gap<=Contact.HEAD_BLAST:
+			return candidate
+		if low and Contact.side(name)!="" and gap<lower.get("distance",radius):
+			lower=candidate
+		if gap<limit:
+			nearest=candidate
+			limit=gap
+	return lower if lower else nearest
+
+func shot(payload,hit,origin,key,blast={}):
 	var point=hit.get("position",origin-g.aim_basis().z*55)
 	var c=payload.contacts[0] if payload.contacts else {}
 	var raw=g.s.d.catalog[g.s.d.items[key].model].power
 	var attack={"id":g.s.ID.uuid(),"source":g.s.d.player,"victim":g.s.context.opponent,"position":point,"origin":origin,"meters":c.get("meters",origin.distance_to(point)),"stance":stance(),"view":view(),"weapon":key,"model":g.s.d.items[key].model,"zone":c.get("zone",""),"result":"hit" if c else payload.reason.to_lower(),"raw":raw if c else 0,"effective":raw if c else 0,"mitigated":0,"before":null,"after":null,"elapsed":elapsed}
+	if blast:
+		attack.blast=blast
+		attack.zone=blast.zone
 	if fight!=null:
 		fight.prepare(attack)
 	return attack

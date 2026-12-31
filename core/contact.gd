@@ -1,10 +1,20 @@
 extends RefCounted
 # v0.8.0c | amounts are local simulation units. Keep fractional values.
 const RULES={"health":100.0,"head":4.0,"neck":2.0,"upper_torso":1.0,"abdomen":1.0,"pelvis":.9,"area":1.0,"limb":.65,"leg_threshold":25.0,"slow":.65,"strike":15.0,"player_scale":1.0,"windup":.65,"swing":.23,"recovery":1.5,"hand_radius":.087}
+const HEAD_BLAST=1.0
+
+static func blast_damage(b):
+	if b.direct or (b.zone=="head" and b.distance<=HEAD_BLAST):
+		return RULES.health
+	return RULES.health*.95*clampf(1.0-b.distance/b.radius,0.0,1.0)
+
 static func damage(a,hp,incoming=false):
 	a.before=hp
 	a.multiplier=RULES.player_scale if incoming else RULES.get(a.zone,RULES.limb)
 	a.scaled=a.raw*a.multiplier
+	if a.has("blast"):
+		a.scaled=blast_damage(a.blast)
+		a.multiplier=a.scaled/a.raw
 	a.mitigated=0.0
 	a.effective=clampf(a.scaled-a.mitigated,0,hp)
 	a.after=hp-a.effective

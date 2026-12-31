@@ -37,13 +37,16 @@ func transition(d,next,why):
 	if not d.record("awareness",info):
 		d.g.hud.note("Could not save awareness event")
 
-func sound(d,what,pos):
+func sound(d,what,pos,effect=""):
 	if not HEARING.has(what):
 		return
 	var listener=d.npc.position+Vector3.UP*1.54
-	var blocked=not d.g.ray(listener,pos+Vector3.UP*.8,1).is_empty()
+	var blocked=not d.g.ray(listener,pos.move_toward(listener,.01),1).is_empty()
 	var limit=HEARING[what]*(.68 if blocked else 1.0)
-	if listener.distance_to(pos+Vector3.UP*.8)>limit:
+	var audible=listener.distance_to(pos)<=limit
+	if effect!="":
+		d.g.recorder.line("sound",{"effect":effect,"cue":what,"point":pos,"blocked":blocked,"radius":limit,"audible":audible})
+	if not audible:
 		return
 	if hearing_delay<=0 or HEARING[what]>=HEARING.get(source,0):
 		source=what
@@ -56,7 +59,7 @@ func foot(d,meters,category):
 	noise_m+=meters
 	if noise_m>=.75:
 		noise_m=fmod(noise_m,.75)
-		sound(d,category,d.g.player.position)
+		sound(d,category,d.g.player.position+Vector3.UP*.8)
 
 const STANDING=18.0
 const CROUCHED=13.0
@@ -113,6 +116,35 @@ func sight(d):
 	# Nearby cover retains contact, never live coordinates or strike permission.
 	return exposed!="" or (seen and distance_m<=reach)
 
+func shadow_point(d):
+	var g=d.g
+	var sun=g.depot.sun
+	if distance_m>STANDING or not sun.shadow_enabled or not sun.is_visible_in_tree() or sun.light_energy<=0:
+		return null
+	var eye=d.npc.position+Vector3.UP*1.58
+	# A low stance in an open lane still benefits from its shorter range.
+	var to_player=g.player.position-d.npc.position
+	to_player.y=0
+	if distance_m>reach and (-d.npc.basis.z).dot(to_player.normalized())>=.5 and visible_region(g,eye)!="":
+		return null
+	var light=sun.global_basis.z
+	# Project sunlit anatomy onto the first solid receiver, independently
+	# of the camera and the visibility of the first-person player mesh.
+	for name in ["head","left_hand","right_hand","upper_torso","pelvis","left_foot","right_foot"]:
+		var part=g.body.zones[name].b.global_position
+		if not g.ray(part,part+light*80,1).is_empty():
+			continue
+		var hit=g.ray(part,part-light*STANDING,1)
+		if hit.is_empty():
+			continue
+		var offset=hit.position-d.npc.position
+		offset.y=0
+		if offset.length()>STANDING or (offset.length()>1.25 and (-d.npc.basis.z).dot(offset.normalized())<.5):
+			continue
+		if hit.normal.dot(eye-hit.position)>0 and g.ray(eye,hit.position+hit.normal*.01,1).is_empty():
+			return hit.position
+	return null
+
 func face(d,pos,dt):
 	var v=pos-d.npc.position
 	if Vector2(v.x,v.z).length()>.01:
@@ -127,6 +159,7 @@ func sense(d,dt):
 		d.g.recorder.line("sight",{"prior":prior,"contact":seen,"region":exposed,"distance_m":distance_m,"range_m":reach})
 	var heard=hearing_delay>0
 	hearing_delay=maxf(0.0,hearing_delay-dt)
+	var shadow=null if seen or heard else shadow_point(d)
 	if visible or heard:
 		blind=0
 		memory=d.g.player.position if visible else audio_pos
@@ -140,6 +173,10 @@ func sense(d,dt):
 			transition(d,"alert",source if heard else "sight")
 		else:
 			transition(d,"suspicious",source if heard else "sight")
+	elif shadow!=null:
+		blind=0
+		memory=Vector3(shadow.x,0,shadow.z)
+		transition(d,"suspicious","shadow")
 	elif seen:
 		blind=0
 	else:
