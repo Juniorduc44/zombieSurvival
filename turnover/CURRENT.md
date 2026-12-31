@@ -8,7 +8,9 @@ Source `9362299`, manifest `227658d`. The local archive is dist/Range01_Godot_v0
 
 The fresh extraction passed 1,058 checks in 46 runs and launched in the bedroom under Xvfb with llvmpipe and dummy audio. Nine simulated launcher cases passed. See [render counts and test notes](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/STATUS.md).
 
-**Next action** — Follow the [desktop playtest guide](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/docs/builds/v0.8.1i.md). On Linux use bash play.sh, F2 to confirm NVIDIA, then F8 after testing sights, firing, recoil, ejection, slide lock, interruptible reloads and repeat restock. Keep the operator’s log private.
+**RTX confirmed** — The v0.8.1i desktop log measured 221.8 median FPS, 240.2 peak, 150 ms worst frame. The ten completed uses took 45.5 ms median. See [frame pacing results](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/STATUS.md).
+
+**Next action** — Compare bash play.sh --uncapped against a normal launch in the current experimental checkout. The original ZIP lacks that switch. Prioritize reducing full-history save stalls without losing durability. The read-only probe is lab/build/save_cost.gd. Keep operator reports private.
 
 Prioritize the Avigora. The original rifle drop in docs/assets is CC BY-NC and includes display props. Keep it local. Zombie Woman by samsikua is credited in docs/alder-assets.md. The staged sample still has stiff shoulders and the reload lacks a second hand. The bedroom and furnishings need a separate realism pass. Compare desktop numbers before more GPU changes.
 
