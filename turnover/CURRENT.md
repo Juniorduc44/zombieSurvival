@@ -1,6 +1,6 @@
 # Range 01 · Turnover 001
 
-**Experiment checkpoint** Step 4 · Voxel Tools · pass. Two of two collision rays hit after reload. Next — navigation comparison.
+**Experiment checkpoint** Step 5 · NavigationAgent3D · pass. Both routed around box. 33 grid cells, agent detour 3.75 m and end error under 0.2 m. Next — Material Maker.
 **Status — The experiment sequence is saved and the pistol fix has not started.** No active writer. v0.8.1g stays published. Do not merge into main. Do not enable a new library inside the playable project during the tool probes.
 
 ## Resume point
