@@ -1,6 +1,6 @@
 # FCC Claude review · Experimental v0.8.1f
 
-**Verdict — partial delivery.** The room, house and yard load in Godot. The requested experience of starting in a furnished house and walking out to the street still fails. [See the screenshots](../README.md).
+**Verdict — partial delivery.** The room, house and yard load in Godot. The requested experience of starting in a furnished house and walking out to the street still fails. [See the screenshots](REVIEW-IMAGES.md).
 
 ## What worked
 

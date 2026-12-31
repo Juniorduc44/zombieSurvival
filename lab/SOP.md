@@ -43,10 +43,12 @@ Track progress in [start.md section 06](../start.md#06--next-actions). For each 
 | Tool | Path | Headless? | License | Verified |
 |------|------|-----------|---------|----------|
 | Blender 5.3.1 | `/home/coder/aidata/blender/blender-5.3.1-linux-x64/blender` | Yes (`bpy OK`) | Free + open source | Yes |
-| Godot 4.8 | `/home/coder/aidata/tools/godot/Godot_v4.8-stable_linux.x86_64` | Yes (see review for branch results) | Free + open source | Yes |
-| BlendKit | https://www.blendkit.com/ | Add-on/browser only | Proprietary (free plan, royalty-free) | Partial |
+| Godot 4.8 | `/home/coder/aidata/tools/godot/Godot_v4.8-stable_linux.x86_64` | Yes (see [current results](STATUS.md)) | Free + open source | Yes |
+| BlendKit | https://www.blendkit.com/ | Add-on and offline bake | Check each asset license | Black Plastic verified |
 
 ---
+
+Use `bash lab/check_tools.sh` for the local probes. The project builds with Godot alone. [Authoring instructions](build/SOURCES.md) cover Blender, the Python geometry tools and the local asset inputs. Run [the clean extraction and camera checks](STATUS.md) for each new playable revision.
 
 ## When Stuck
 - Document the blocker precisely (what, where, error, attempted fixes).

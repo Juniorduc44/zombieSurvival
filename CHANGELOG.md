@@ -1,3 +1,9 @@
+# Experimental · v0.8.1g · Unreleased
+
+Alder House opens in a furnished bedroom. Walk through the kitchen, lounge and bathroom, then out to a porch, gravel drive, forest and street on a 100 × 100 m site. Try the earlier stages with `bash play.sh --phase=1` or `--phase=2`.
+
+F6 switches between the house and the range. Return from the depot with L before switching. Experimental progress uses a separate save. See [checks and limitations](lab/STATUS.md).
+
 # Unreleased · Hunt sight, hearing and grenades
 
 Once spotted, you must be both fully behind cover and beyond your current stance range to break contact. Close cover hides movement and blocks new strikes. The infected remembers your last known position and can still hear you. After contact breaks, approach within its forward view and normal range to be seen again.

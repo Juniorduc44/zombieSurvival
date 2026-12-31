@@ -1,32 +1,33 @@
-# Zombie Survival · Experimental house
+# Zombie Survival · Alder House
 
-**v0.8.1f loads the house inside the shooting range.** At spawn, a partition cuts through the player and blocks the view. The house and yard have no collision shapes, so the old range still determines where you can walk.
+[![Alder House, a cedar porch and a gravel drive at the edge of the fir forest](lab/alder/gate.jpg)](lab/alder/gate.jpg)
 
-| Experimental · v0.8.1f | Main · v0.8.1c |
+**Experimental v0.8.1g** opens beside the bed. Turn right past the dresser, walk through the kitchen doorway and turn right again toward the porch. Follow the gravel drive to the mailbox and street, or circle behind the house into the fir forest. The playable site measures **100 × 100 metres**.
+
+## Play with Godot 4.8 Standard
+
+[Download the experimental source ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/refs/heads/experimental.zip), extract it and run `bash play.sh` on Linux. The first launch imports the models and textures. You can also open `project.godot` in Godot. Blender and an asset account are optional authoring tools.
+
+| Explore | Command |
 | --- | --- |
-| [![The player and firing booth are mostly hidden by a partition at spawn](lab/review/spawn.png)](lab/review/spawn.png) | [![The original spawn has a clear view of all three shooting lanes](lab/review/baseline.png)](lab/review/baseline.png) |
+| Bedroom with the exit closed | `bash play.sh --phase=1` |
+| Furnished house up to the front door | `bash play.sh --phase=2` |
+| House, yard, forest and road | `bash play.sh` |
 
-| After turning and walking 5.1 m | Outside the same scene · inspection camera |
+Use **WASD** to walk, the **mouse** to look, **X** to change camera and **P** for a screenshot. **F6** switches between the house and the range. From the range, **L** enters the depot for combat drills. Return with **L** before using **F6**. The house is an exploration scene. Hunt stays in the depot.
+
+| Bedroom · first frame from the playable ZIP | Kitchen · radio on the island |
 | --- | --- |
-| [![A rifle prompt appears through the wall beside the supply bench](lab/review/equipment.png)](lab/review/equipment.png) | [![The shooting range encloses the house, with props sticking through the building](lab/review/exterior.png)](lab/review/exterior.png) |
+| [![Bedroom with fir trees through the window](lab/alder/bedroom.png)](lab/alder/bedroom.png) | [![Kitchen, stools and sink facing the woods](lab/alder/kitchen.jpg)](lab/alder/kitchen.jpg) |
+| **Bathroom** | **Lounge and front door** |
+| [![Bath and vanity](lab/alder/bath.jpg)](lab/alder/bath.jpg) | [![Lounge looking out onto the porch](lab/alder/lounge.jpg)](lab/alder/lounge.jpg) |
+| **Backyard forest** | **Street** |
+| [![Firs and ferns behind the house](lab/alder/pines.jpg)](lab/alder/pines.jpg) | [![Road, mailbox and power lines](lab/alder/street.jpg)](lab/alder/street.jpg) |
 
-## What FCC Claude built
+[![Elevated inspection view of the clearing, driveway and forest](lab/alder/lookout.jpg)](lab/alder/lookout.jpg)
 
-The release ZIP includes three Blender exports and their Godot import data. All **30 asset checks passed** on a fresh extract. The full suite stopped on save migration. These inspection views show each model separately under preview lighting. Click any image for the full capture.
+## Verification
 
-| 01 · Bedroom | 02 · House | 03 · Yard |
-| --- | --- | --- |
-| [![Separated bedding above a mattress beside a lamp](lab/review/room.png)](lab/review/room.png) | [![Disconnected walls and furniture outside the house](lab/review/house.png)](lab/review/house.png) | [![Separated lawn tiles, 17 trees and a driveway ending short of the street](lab/review/yard.png)](lab/review/yard.png) |
-| 25 meshes. Bedding floats above the mattress. | 51 meshes. Kitchen and bathroom fixtures sit outside the walls. | 187 meshes. Grass tiles have 5 m gaps. The driveway stops 9.5 m short of the street. |
+Godot rendered these views on a virtual display using Mesa software rendering. The bedroom capture uses the player camera. The other views use a positioned camera in the running game. **913 checks passed** on a clean extraction. Run `bash play.sh --test` to repeat the headless suite. Desktop GPU performance and audible sound still need a hardware test.
 
-## Try it with a separate save
-
-**v0.8.1f uses the v0.8.1c save filename.** On Linux, run this from a fresh [v0.8.1f extract](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.1f/Range01_Godot_v0.8.1f.zip) with Godot 4.8 Standard available. The temporary profile keeps the experiment away from your regular saves.
-
-```bash
-XDG_DATA_HOME="$(mktemp -d)" bash play.sh
-```
-
-Press **Q** to turn toward the equipment, **W** to walk, **P** to capture a screenshot and **F10** to exit.
-
-[Read the test results and repair priorities](lab/REVIEW.md) · [See the experiment plan and material list](start.md)
+[Build notes and tests](lab/STATUS.md) · [Asset credits](lab/build/SOURCES.md) · [FCC Claude v0.8.1f review](lab/REVIEW.md) · [Developer start](start.md)

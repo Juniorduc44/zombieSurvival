@@ -10,7 +10,7 @@
 
 The `experimental` branch is a sandbox for integrating external tools (Blender, Godot, BlendKit assets) into the local Zombie Survival development environment. Nothing here is approved for `main` until it passes the compatibility checklist and a desktop playtest.
 
-Reviewed build **v0.8.1f** at `c6d0e31`. See the [visual review](README.md) and [test evidence](lab/REVIEW.md) before starting work. Use a disposable profile for all experimental runs.
+Current build **v0.8.1g** opens in [Alder House](README.md). Start with [the latest checks](lab/STATUS.md). The [v0.8.1f review](lab/REVIEW.md) covers the previous published ZIP. Keep its profile separate.
 
 ## 02 · Compatibility assessment (do this first)
 
@@ -20,11 +20,13 @@ Before touching any tool or asset, verify it on the system. Check off each item:
 
 | Tool | Path | Free? | Open source? | Status |
 |------|------|-------|--------------|--------|
-| Blender 5.3.1 | `/home/coder/aidata/blender/blender-5.3.1-linux-x64/blender` | Yes | Yes | Verified offline in background mode with factory settings and bpy 5.3.1 |
-| Godot 4.8 Standard | `/home/coder/aidata/tools/godot/Godot_v4.8-stable_linux.x86_64` | Yes | Yes | Verified offline with `4.8.stable.official.6b1d9928d`. Main passed 701 checks. Experimental failed save migration. |
-| BlendKit (accessory colors) | https://www.blendkit.com/ | Free plan available | No (proprietary platform) | Assets are free + royalty-free; CLI download requires add-on/browser |
+| Blender 5.3.1 | `/home/coder/aidata/blender/blender-5.3.1-linux-x64/blender` | Yes | Yes | Verified background mode and CUDA on the RTX 4090 Laptop GPU. OptiX unavailable. |
+| Godot 4.8 Standard | `/home/coder/aidata/tools/godot/Godot_v4.8-stable_linux.x86_64` | Yes | Yes | Verified offline with `4.8.stable.official.6b1d9928d`. The repaired experimental build passed 913 checks. |
+| BlendKit (accessory colors) | https://www.blendkit.com/ | Free plan available | No (proprietary platform) | Add-on 3.23.0-261231 enabled. Black Plastic downloaded and baked onto the radio. |
+| Python geometry and baking tools | `~/aidata/tools/range-lab/venv` | Yes | Yes | NumPy 2.6.0, Pillow 13.0.0, trimesh 5.2.6 and embreex 4.4.0.post1 import successfully. |
+| Virtual display | `~/aidata/tools/range-lab/bin/display` | Yes | Yes | Private Xvfb with xdotool, Mesa OpenGL Compatibility, keyboard screenshot and clean exit tested. |
 
-**Environment review** — Godot 4.8 ran headlessly and rendered on a local Xvfb display using Mesa llvmpipe. Blender 5.3.1 launched in background mode. The local colors directory was empty during the review of v0.8.1f. The 24 entries below are a reference list. Verify each imported material individually.
+Run `bash lab/check_tools.sh` on this host. The five-minute heartbeat in `~/aidata/heartbeat.py` reads [lab/STATUS.md](lab/STATUS.md). Use `--once` for a checkpoint. Local libraries and logs stay outside Git. The full 24-item inventory remains a reference list.
 
 **How to assess:** For each tool, confirm (a) it launches headlessly, (b) its license is acceptable for the project, (c) it works offline or with available network. Record results here before proceeding.
 
@@ -33,15 +35,11 @@ Before touching any tool or asset, verify it on the system. Check off each item:
 **Source:** https://www.blendkit.com/creator/juniorduc44/collection/accessory-colors/
 **Description:** "This will be for all armor and guns. Colors to choose from."
 **License:** Royalty free. Free plan. 24 material assets.
-**Download target:** `/home/coder/aidata/downloads/blender-assets/colors/` (empty — downloads go here)
+**Download target:** `/home/coder/aidata/downloads/blender-assets/colors/` (contains Black Plastic)
 
-### How to download (CLI limitation)
+### Material access
 
-BlendKit does not offer a bulk ZIP for the whole collection. Each asset must be retrieved individually:
-
-1. Open the asset detail page: `https://www.blendkit.com/asset-gallery-detail/{asset-uuid}/`
-2. The "Get this material" link triggers a download at `https://www.blendkit.com/download/blenderkit.zip?source=get-blenderkit-asset&source_asset_id={asset-uuid}&repository=/api/v1/extensions/&blender_version_min=4.2.0`
-3. Direct `curl` returns an HTML page (JavaScript-rendered, session-gated). For unattended CLI download, use the **BlendKit Blender add-on** inside Blender 5.3.1, or download via a browser and copy files into `/home/coder/aidata/downloads/blender-assets/colors/`.
+The [Blendkit add-on](https://github.com/BlenderKit/Blendkit) is installed locally. The gallery download button supplies an installer. For the verified material, the asset API search by base UUID returned a downloadable Blender library. Use the add-on or a permitted library download, check its terms and keep the original under aidata. The radio model contains the baked finish. See [asset notes](lab/build/SOURCES.md).
 
 ### Asset list (24 materials)
 
@@ -103,17 +101,10 @@ If you are a human or AI looking at the `experimental` branch:
 
 ## 06 · Next actions
 
-The review covered the published v0.8.1f package and a clean experimental checkout. All three assets import. The old range still controls player movement. No gameplay changes were made during the review.
-
-| Phase | Confirmed in Godot | Remaining acceptance check |
-| --- | --- | --- |
-| 1 · Room | 5 checks pass | Set bedroom scale, seat the bedding and verify one material from the collection. |
-| 2 · House | 15 checks pass | Align parent transforms, floors, walls, fixtures and doors. Walk between rooms. |
-| 3 · Yard | 10 checks pass | Close grass and driveway gaps. Verify solid terrain from the front door to the street. |
-| Playable scene | 50 range checks pass | Separate the house from the firing range. Check spawn, camera clearance, collisions and interaction occlusion. |
-
-**First repair** — Isolate experimental saves. Both v0.8.1e and v0.8.1f select the v0.8.1c filename. See the [controlled comparison](lab/REVIEW.md#save-regression) before changing the version list and recovery tests. Preserve existing profiles. Confirm the intended release channel before publishing another build.
-
-**Retest** — Run the full suite, then launch a clean extraction with a disposable profile. Check the route in both camera modes. Record measured failures and player views alongside asset counts. Keep the reviewed ZIP unchanged.
+- [x] Verify Godot, Blender, Blendkit, asset access and virtual display. Repair the heartbeat status source.
+- [x] Isolate saves, test recovery and separate the range from the bedroom spawn.
+- [x] Build and verify the bedroom, house and 100 × 100 m yard in sequence. See [checkpoint results](lab/STATUS.md).
+- [x] Test a fresh ZIP, capture both player and inspection views and preserve the [old findings](lab/REVIEW.md).
+- [ ] On the target desktop, check F2, frame times under the trees, movement through both doorways in both views and audible footsteps. Record sanitized findings. Keep this build experimental.
 
 [Turnover entry](turnover/START.md) · [Lab operating procedure](lab/SOP.md)
