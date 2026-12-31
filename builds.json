@@ -1,0 +1,114 @@
+[
+  {
+    "version": "v0.6",
+    "commit": "d87ccdcb535c348138e9f436fe64919bae0a88fd",
+    "title": "The first firing range",
+    "notes": "Pick up a weapon, drop it and find it again. Each item keeps its identity, and the pack survives a restart.",
+    "try_first": "Press Q to face the equipment wall. Walk up to a weapon and press E to collect it.",
+    "images": [
+      "armed",
+      "supply"
+    ]
+  },
+  {
+    "version": "v0.7.0",
+    "commit": "9811f163e4d0fb5b8714e66526ca2b3cbeca5c8f",
+    "title": "Where did the shot land?",
+    "notes": "Six stationary trainers each have 19 hit regions. Left and right refer to the trainer’s own body. Compare a hand hit with a torso hit.",
+    "try_first": "Try hitting different parts of a stationary target. Press F4 to review the regions.",
+    "images": []
+  },
+  {
+    "version": "v0.7.1",
+    "commit": "13ff9226a5369b2bd1654c3031d13bf129ef6518",
+    "title": "Weapon handling and feedback",
+    "notes": "Try the rifle in both firing modes. Watch the kick settle and switch weapons during a reload to test cancellation.",
+    "try_first": "Compare the sound and recoil of a pistol and rifle.",
+    "images": []
+  },
+  {
+    "version": "v0.7.2",
+    "commit": "c127af22b8c17cfb1fe52e370fed356a0384de64",
+    "title": "Combat journal",
+    "notes": "Compare individual weapons against their model totals. The performance overlay and local reports help diagnose a slow session.",
+    "try_first": "Open the combat record after a few shots to review your hits.",
+    "images": []
+  },
+  {
+    "version": "v0.7.3",
+    "commit": "2cd0600c7664a2c111fd6ab6d19cb0c8c44ff915",
+    "title": "Stance and scoring",
+    "notes": "Reload moves to R. C crouches and Left Ctrl toggles prone. Compare XP previews at different ranges, then crawl under cover.",
+    "try_first": "Compare a near hit with a long shot to see the distance bonus.",
+    "images": []
+  },
+  {
+    "version": "v0.7.4",
+    "commit": "34504ceba3d0730769b76a2f7562bd7601e4041f",
+    "title": "Every step counts",
+    "notes": "Forward, backward, side and diagonal movement each have a record. Air time and crawling are tracked separately. Try walking into a wall and watching your distance.",
+    "try_first": "Walk backward and sideways, then press K to review your movement.",
+    "images": []
+  },
+  {
+    "version": "v0.7.5",
+    "commit": "e433dd2f39e44a282ae85c05cee6fc978e511019",
+    "title": "Ammo and agility",
+    "notes": "Backward sprint starts at half speed. Matching ammo boxes feed the magazine directly. Two pistols can draw from the same supply.",
+    "try_first": "Collect matching ammunition and reload with R.",
+    "images": []
+  },
+  {
+    "version": "v0.7.6",
+    "commit": "80f2f95ee9bf224188b537ae9560388431ceb805",
+    "title": "First-person view",
+    "notes": "Switch perspective with X. Check the centered knife strike and listen for the final three semiautomatic rounds or five automatic rounds. The semiautomatic shotgun stays quiet.",
+    "try_first": "Use X to switch between first and third person.",
+    "images": []
+  },
+  {
+    "version": "v0.7.7",
+    "commit": "03c0c32e56f2eca60b9ef1258b9a02d4cc007e56",
+    "title": "Orbit in action",
+    "notes": "B rotates the view independently while you keep moving and using equipment. Compare your normal route against a lap in orbit.",
+    "try_first": "Press B to orbit the camera while moving.",
+    "images": []
+  },
+  {
+    "version": "v0.7.7a",
+    "commit": "4c5f3c49fc9ed8265be52ac2c16cf056f3cde349",
+    "title": "Compare both camera modes",
+    "notes": "Cycle B in the combat or movement journal. A covers regular first and third person, B covers orbit, and All combines tagged activity once.",
+    "try_first": "Open J and press B to compare A, B and All.",
+    "images": []
+  },
+  {
+    "version": "v0.8.0a",
+    "commit": "2d18f9b1954d5416054ae5f736237e732bc0e3bb",
+    "title": "Ambulance depot",
+    "notes": "The new yard separates free exploration from the calibration range. Walk around the ambulance, check the service gate and return with your equipment. This build has no active enemy.",
+    "try_first": "Press L to explore the ambulance depot. Press L again to return.",
+    "images": []
+  },
+  {
+    "version": "v0.8.0b",
+    "commit": "4b22a7fdd139ac9a3b2dc0682287374b51f0d8f7",
+    "title": "Moving targets",
+    "notes": "One jointed mannequin runs four marked routes. Check cover at the ambulance and use O to inspect the moving hit regions. The mannequin cannot hurt you.",
+    "try_first": "Press L, then N, then 2 to watch the trainer pass behind the ambulance.",
+    "images": [
+      "trainer"
+    ]
+  },
+  {
+    "version": "v0.8.0c",
+    "commit": "0501ce68545d1224e0a59875fb29d619e935f895",
+    "title": "First Contact",
+    "notes": "Take a hit or sidestep a raised arm in Contact. Track incoming damage on the body diagram. Try slowing the infected by injuring one leg in Approach. The opponent follows a marked lane.",
+    "try_first": "Press L, then N, then 4. Sidestep when the infected raises its arm. Press T to repeat.",
+    "images": [
+      "third",
+      "first"
+    ]
+  }
+]

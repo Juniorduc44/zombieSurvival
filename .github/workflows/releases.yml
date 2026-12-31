@@ -1,0 +1,22 @@
+name: Publish Range 01 builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [builds.json, .github/workflows/releases.yml]
+permissions:
+  contents: write
+concurrency:
+  group: range01-publishing
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 tools/releases.py --publish
+        env:
+          GH_TOKEN: ${{ github.token }}
