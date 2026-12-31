@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Range 01 launcher v0.8.1a | Linux x86_64, Godot Standard 4.8
+# Range 01 launcher v0.8.1b | Linux x86_64, Godot Standard 4.8
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 engine_name=Godot_v4.8-stable_linux.x86_64

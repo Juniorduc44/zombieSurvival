@@ -1,2 +1,2 @@
 extends RefCounted
-const BUILD = "0.8.1a"
+const BUILD = "0.8.1b"

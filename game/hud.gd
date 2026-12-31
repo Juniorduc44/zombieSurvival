@@ -228,7 +228,7 @@ func render_page():
 
 4     CONTACT             The infected strikes here. Sidestep when the arm rises.
 
-5     WATCH                  Infected only. Test sight, cover and hearing in the depot.
+5     PURSUIT             Draw the infected around the ambulance. Break sight to escape.
 
 [color=#ffba53]Each selection places you at the firing mark and starts a three-second countdown.[/color]
 Movement, orbit and reload remain available. The clock stops while a menu is open.
@@ -311,6 +311,6 @@ func _draw():
 		label(Vector2(45,133),"%.0f FPS    %.2f ms    %.1f MiB"%[m.fps,m.mean_ms,m.memory],16,TEAL)
 		label(Vector2(45,155),game.recorder.gpu.left(38),14,TEXT)
 	if ttl>0:
-		var pos=Vector2(size.x*.5-392,18 if page!="" else 109)
+		var pos=Vector2(size.x*.5-392,18 if page!="" else 146 if game.drill.mind!=null else 109)
 		draw_rect(Rect2(pos,Vector2(784,42)),Color("121a1bfc"))
 		label(pos+Vector2(5,27),toast,17,GOLD,774,HORIZONTAL_ALIGNMENT_CENTER)

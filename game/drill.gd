@@ -5,7 +5,7 @@ const ROUTES=[
 	["Occlusion",Vector3(17,0,-35),Vector3(38,0,-35),1.5,Vector3(24,0,-10)],
 	["Approach",Vector3(18,0,-55),Vector3(18,0,-12),2.0,Vector3(18,0,-10)],
 	["Contact",Vector3(24,0,-22),Vector3(24,0,-12),1.4,Vector3(24,0,-10)],
-	["Watch",Vector3(19,0,-40),Vector3(19,0,-21),2.7,Vector3(19,0,-21)]]
+	["Pursuit",Vector3(19,0,-40),Vector3(19,0,-21),2.7,Vector3(19,0,-21)]]
 var mind
 const Awareness=preload("res://game/awareness.gd")
 const Regions=preload("res://game/body.gd")
@@ -330,7 +330,7 @@ func hint():
 	if phase=="finished":
 		return result.to_upper()+"     /     T   Repeat     N   Drills     Backspace   Bay"
 	if index==4:
-		return "Watch    /    O   Regions     T   Retry     Backspace   Leave"
+		return "Pursuit    /    O   Regions     T   Retry     Backspace   Leave"
 	return "U   Path      O   Regions      N   Drills      Backspace   Abort"
 
 func display(h):

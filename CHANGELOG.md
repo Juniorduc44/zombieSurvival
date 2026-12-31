@@ -1,3 +1,9 @@
+# Range 01 · v0.8.1b — Pursuit
+
+The infected follows sight and sound around the depot. Lose it behind cover and it investigates the last known location. This checkpoint stops short of striking.
+
+Godot 4.8 passed 586 headless checks. Test visual feedback and movement feel on a desktop. [Playtest card](docs/builds/v0.8.1b.md)
+
 # Range 01 · v0.8.1a — Watch
 
 A fifth drill tests infected awareness. Infected stay at their posts while tracking sight and noise. Completed Contact drills now distinguish a surviving opponent from a kill.

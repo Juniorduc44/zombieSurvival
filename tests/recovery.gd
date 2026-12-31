@@ -1,6 +1,6 @@
 extends "res://tests/play.gd"
 func run():
-	for version in ["077","077a","080a","080b","080c","080d","080e"]:
+	for version in ["077","077a","080a","080b","080c","080d","080e","081a"]:
 		var temp=folder+version+"/"
 		DirAccess.make_dir_recursive_absolute(temp)
 		var s=Store.new()
@@ -13,7 +13,7 @@ func run():
 		s.act("reload",id)
 		var before=FileAccess.get_sha256(s.path)
 		var upgraded=Store.new()
-		test("Direct fork from "+version+" with partially spent box",upgraded.open_revision(temp) and upgraded.path.ends_with("081a.bin") and var_to_bytes(upgraded.d)==var_to_bytes(s.d) and before==FileAccess.get_sha256(s.path))
+		test("Direct fork from "+version+" with partially spent box",upgraded.open_revision(temp) and upgraded.path.ends_with("081b.bin") and var_to_bytes(upgraded.d)==var_to_bytes(s.d) and before==FileAccess.get_sha256(s.path))
 	await launch()
 	press(KEY_L)
 	press(KEY_N)
@@ -30,7 +30,7 @@ func run():
 	test("Exit during drill records incomplete",check1.d.events[check1.last_event].outcome.result=="incomplete")
 	folder+="unclosed/"
 	DirAccess.make_dir_recursive_absolute(folder)
-	var f=FileAccess.open(folder+"range_081a.bin",FileAccess.WRITE)
+	var f=FileAccess.open(folder+"range_081b.bin",FileAccess.WRITE)
 	f.store_buffer(staged)
 	f.close()
 	await launch()

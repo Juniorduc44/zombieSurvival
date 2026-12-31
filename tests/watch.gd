@@ -17,6 +17,7 @@ func run():
 	for i in 181:
 		d.tick(dt)
 	var m=d.mind
+	m.following=false # Isolate stationary sensing. Moving search is tested in pursuit.gd.
 	test("Start outside sight",not m.seen and m.state=="quiet")
 	g.player.position=Vector3(19,0,-25)
 	test("Open lane",m.sight(d))

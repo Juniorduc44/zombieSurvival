@@ -6,7 +6,9 @@ var stimulus="watching"
 var memory=Vector3.ZERO
 var alert=0.0
 var seen=false
-var locked=false
+var nav=preload("res://game/yard_path.gd").new()
+var searching=0.0
+var following=false
 var last_detection=""
 var blind=0.0
 var noise_m=0.0
@@ -94,13 +96,23 @@ func sense(d,dt):
 		alert=maxf(0,alert-dt*.4)
 		if state in ["alert","suspicious"] and blind>.45:
 			transition(d,"search","last position")
-		if state=="search" and blind>4.5:
+		if state=="search" and ((not following and blind>4.5) or searching>=3.2 or blind>22):
 			transition(d,"quiet","lost contact")
-	if state!="quiet" and d.fight.stage=="walk":
+	if state!="quiet" and d.fight.stage=="walk" and searching==0:
 		face(d,memory,dt)
 
 func tick(d,dt):
+	following=true
 	sense(d,dt)
+	var delta=memory-d.npc.position
+	delta.y=0
+	if state!="search":
+		searching=0
+	if state=="search" and delta.length()<=.9:
+		searching+=dt
+		d.npc.rotation.y+=dt*2
+	elif state!="quiet" and delta.length()>.80:
+		nav.follow(d,memory,dt,(2.7 if active_alert else 1.5)*d.speed_scale)
 	d.animate(dt)
 
 func display(d,h):

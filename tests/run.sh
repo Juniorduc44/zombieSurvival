@@ -37,3 +37,4 @@ for hz in 30 60 120; do
 done
 check resupply
 check watch
+check pursuit
