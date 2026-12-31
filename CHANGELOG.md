@@ -12,3 +12,9 @@ Added per-instance ammo reserves, reload completion and cancellation events, rif
 
 
 Godot 4.8 headless suite passed 212 checks including repeated regression cases. See docs/tests_v0.7.1.txt.
+
+## 0.7.2 · Combat record and diagnostics
+
+Added six combat views, crouch, jump, measured travel categories, equipped time, usage share, performance overlay and CSV history, GPU identification, separate PNG capture, automatic exit reports and unclosed-session trace recovery. Added tests for legacy classifications, two copies of one model, movement, journal controls, PNG encoding, report content and session isolation.
+
+Godot 4.8 headless suite passed 236 checks including repeated regression cases. See docs/tests_v0.7.2.txt.

@@ -1,4 +1,4 @@
-# Range 01 · playable checkpoint v0.7.1
+# Range 01 · playable checkpoint v0.7.2
 
 Run `bash play.sh` with Godot 4.8 on Linux. [Controls and testing](#playtest)
 
@@ -24,7 +24,7 @@ I opens your pack. Click a row to select it and Enter to equip. F inspects. G dr
 
 F8 saves a local test ZIP. F9 opens its directory. Check the contents before sharing. A trace includes sampled poses, gameplay commands, local IDs, the profile record and the engine log if available. No upload. The gameplay save is under ~/.local/share/range01 by default.
 
-Run `bash play.sh --test` for the automated test suite in separate local profiles. See docs/tests_v0.7.1.txt. See CHANGELOG.md for the test total. Automated checks are headless. Test the display and physical controls on your PC.
+Run `bash play.sh --test` for the automated test suite in separate local profiles. See docs/tests_v0.7.2.txt. See CHANGELOG.md for the test total. Automated checks are headless. Test the display and physical controls on your PC.
 
 ## First drill
 
@@ -41,3 +41,11 @@ Equip the rifle with 2. Wait for the draw arc, hold left click, release, then pr
 Press 4 near the left trainer for a knife test. Press 5 for the reusable grenade. The mint dots and amber endpoint use the same obstruction checks as the throw. Scoring commits on release of the simulated projectile at trigger press. The moving ball and burst replay that path visually. The shotgun uses a single scored ray. The training sounds are locally synthesized effects.
 
 Edit config/handling.json before launching to tune timing in seconds, spread and kick in degrees, kick recovery in degrees per second and spatial values in metres. Keep the five model entries in order and use positive durations. Rank arrays reserve tuning space for later skills. All characters currently use baseline speeds. H toggles numeric feedback and F4 shows the last five direct contacts.
+
+## Report drill
+
+1. Carry the rifle. Press 2 to select it if needed. Fire one aimed shot and one from the hip. Start reloading with X, switch to a second weapon and then finish a reload on the rifle.
+2. Walk, hold Shift to sprint, press C to toggle crouch, stand and jump with Space. J opens the combat record. Up and Down change between six views. Left and Right choose a weapon in model or individual views. Scroll for the full anatomy list. Tab still opens the inventory and collection totals.
+3. F2 toggles live performance. P saves the game window as a separate PNG. F8 creates a report immediately. F9 opens the local directory. F10 or normal window close writes a report ending in _exit.zip. Stop with F10 when running from the editor since forcing the editor to stop may bypass final export.
+
+See docs/report_v0.7.2.md for definitions, privacy and recovery limits. All gameplay remains offline. This range is a mechanics test for the zombie project.

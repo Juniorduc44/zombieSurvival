@@ -19,5 +19,6 @@ check range
 check weapons
 check anatomy
 check handling
+check journal
 identity
 check range

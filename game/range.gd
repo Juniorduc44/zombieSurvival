@@ -30,8 +30,50 @@ var was_running=false
 var indicators=true
 var handling=preload("res://game/handling.gd").new()
 
+const BLANK={"meters":0.0,"walking":0.0,"sprinting":0.0,"crouching":0.0,"air":0.0,"seconds":0.0,"crouches":0,"jumps":0}
+var movement=BLANK.duplicate()
+var crouched=false
+var rising=false
+var capsule
+var show_perf=false
+var screen_pending=false
+
 func eye_height():
-	return 1.45
+	return 1.10 if crouched else 1.45
+
+func _process(dt):
+	if ready_for_play:
+		recorder.frame(dt)
+
+func capture():
+	if DisplayServer.get_name()=="headless":
+		hud.note("Screenshots need a graphical window")
+		return
+	if screen_pending:
+		return
+	screen_pending=true
+	await RenderingServer.frame_post_draw
+	var ok=recorder.save_image(get_viewport().get_texture().get_image())
+	screen_pending=false
+	hud.note("PNG saved    /    F9   Open folder" if ok else "Screenshot failed")
+
+func crouch():
+	if not crouched and not player.is_on_floor():
+		return
+	if crouched and not ray(player.position+Vector3.UP*1.45,player.position+Vector3.UP*1.88).is_empty():
+		hud.note("Low clearance")
+		return
+	crouched=not crouched
+	capsule.shape.height=1.51 if crouched else 1.86
+	capsule.position.y=capsule.shape.height*.5+.005
+	movement.crouches+=int(crouched)
+	recorder.line("crouch",{"active":crouched})
+
+func jump():
+	if not crouched and not rising and player.is_on_floor():
+		rising=true
+		movement.jumps+=1
+		recorder.line("jump")
 
 func _ready():
 	if not s.open_revision(folder):
@@ -51,6 +93,7 @@ func _ready():
 	shape.shape.height=1.86
 	shape.position.y=.935
 	player.add_child(shape)
+	capsule=shape
 	actor=room.group(player)
 	rig=room.operator_body(actor)
 	add_child(cam)
@@ -69,7 +112,12 @@ func _ready():
 	if folder=="user://":
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 		get_tree().auto_accept_quit=false
-		hud.note("Q   Turn to equipment      /      WASD   Move      /      E   Collect",6)
+		if recorder.recovered!="":
+			hud.note("Recovered session trace   /   F8 includes the previous log",6)
+		elif s.d.active!="":
+			hud.note("Resumed   /   "+item_label(s.d.active)+"      J   Combat record      ESC   Controls",6)
+		else:
+			hud.note("Q   Turn to equipment      /      WASD   Move      /      E   Collect",6)
 		print("Range 01 v",Store.BUILD,"  •  Local records ",ProjectSettings.globalize_path(folder))
 
 func _notification(what):
@@ -89,9 +137,9 @@ func exit_range():
 
 func _exit_tree():
 	if ready_for_play:
+		handling.interrupt("exit")
 		checkpoint()
-		recorder.line("end",{"seq":s.d.seq})
-		recorder.file=null
+		recorder.close_session(s)
 
 func commit(op:String,key="",arg=null,uid=""):
 	var ok=s.act(op,key,arg,uid)
@@ -101,10 +149,12 @@ func commit(op:String,key="",arg=null,uid=""):
 	return ok
 
 func checkpoint():
-	if unflushed>0:
-		if not commit("move","",unflushed):
+	if unflushed>0 or movement.seconds>0 or movement.crouches or movement.jumps:
+		movement.meters=unflushed
+		if not commit("move","",movement):
 			return false
 		unflushed=0.0
+		movement=BLANK.duplicate()
 	interval=0.0
 	return true
 
@@ -159,6 +209,14 @@ func _input(event):
 	elif k==KEY_F9:
 		if folder=="user://":
 			OS.shell_open(ProjectSettings.globalize_path(folder))
+	elif k==KEY_P:
+		capture()
+	elif k==KEY_F2:
+		show_perf=not show_perf
+	elif k==KEY_J:
+		menu("" if hud.page=="journal" else "journal")
+	elif hud.page=="journal" and k in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+		hud.cycle(k)
 	elif k==KEY_F4:
 		menu("" if hud.page=="anatomy" else "anatomy")
 	elif k==KEY_H and hud.page=="":
@@ -170,6 +228,12 @@ func _input(event):
 		menu("" if hud.page==which else which,key)
 	elif hud.page=="" or hud.page=="inventory":
 		match k:
+			KEY_C:
+				if hud.page=="":
+					crouch()
+			KEY_SPACE:
+				if hud.page=="":
+					jump()
 			KEY_Q:
 				if hud.page=="":
 					yaw+=PI
@@ -211,16 +275,24 @@ func drive(dir:Vector2,sprint:bool,dt:float):
 		recorder.line("movement_input",{"direction":dir,"shift":sprint})
 		previous_drive=dir
 		was_running=sprint
+	if s.d.active!="":
+		movement.seconds+=dt
 	var motion=Vector3(dir.x,0,dir.y).normalized().rotated(Vector3.UP,yaw)
-	player.velocity=motion*(1.78 if aiming else 5.35 if sprint else 2.72)
-	player.velocity.y=-1.7
+	var airborne=rising or not player.is_on_floor()
+	var vertical=4.65 if rising else -1.7 if player.is_on_floor() else maxf(-19,player.velocity.y-14.0*dt)
+	rising=false
+	player.velocity=motion*(1.32 if crouched else 1.78 if aiming else 5.35 if sprint else 2.72)
+	player.velocity.y=vertical
 	var start=player.position
 	player.move_and_slide()
 	var meters=Vector2(player.position.x-start.x,player.position.z-start.z).length()
 	if dir!=Vector2.ZERO and meters>0.000001 and meters<=5.4*dt+.002:
 		unflushed+=meters
-		gait+=meters*PI/.75
-		handling.steps+=meters
+		var category="air" if airborne and not player.is_on_floor() else "crouching" if crouched else "sprinting" if sprint and not aiming else "walking"
+		movement[category]+=meters
+		if category!="air":
+			gait+=meters*PI/.75
+			handling.steps+=meters
 		if handling.steps>=.75:
 			handling.steps-=.75
 			handling.fx.sound("step")
@@ -230,7 +302,9 @@ func drive(dir:Vector2,sprint:bool,dt:float):
 	var stride=sin(gait)*.44 if meters>.00001 and dir!=Vector2.ZERO else 0.0
 	for j in 2:
 		var step=stride if j==0 else -stride
-		rig.legs[j].rotation.x=step
+		rig.legs[j].position.y=.583 if crouched else .933
+		rig.legs[j].scale.y=.63 if crouched else 1.0
+		rig.legs[j].rotation.x=step if player.is_on_floor() else .32 if j==0 else -.35
 		rig.arms[j].rotation.x=-step*.7 if s.d.active=="" else 1.045+(pitch*.72)
 		rig.arms[j].rotation.y=0 if s.d.active=="" else (-.64 if j==0 else .033)
 	if is_instance_valid(held_prop) and equipped!="":
@@ -245,7 +319,7 @@ func drive(dir:Vector2,sprint:bool,dt:float):
 		var k=s.d.items[equipped].kind
 		var offset=Vector3(.0,.07,-.068) if k<=2 else Vector3(0,0,-.079) if k==3 else Vector3.ZERO
 		held_prop.position=Vector3(0,-.513,-.158)+grip.basis.inverse()*Basis(Vector3.RIGHT,pitch)*offset
-	rig.torso.position.y=1.02+abs(stride)*.051
+	rig.torso.position.y=(.67 if crouched else 1.02)+abs(stride)*.051
 	actor.rotation.y=yaw
 
 func ray(start:Vector3,end:Vector3,layers=3):
@@ -254,7 +328,7 @@ func ray(start:Vector3,end:Vector3,layers=3):
 
 func camera():
 	cam.rotation=Vector3(pitch+deg_to_rad(handling.kick),yaw,0)
-	var pivot=player.position+Vector3.UP*1.635
+	var pivot=player.position+Vector3.UP*(eye_height()+.185)
 	var shoulder=pivot+cam.basis.x*(.41 if aiming else .60)
 	var obstruction=ray(pivot,shoulder)
 	if not obstruction.is_empty():
@@ -299,7 +373,8 @@ func decline(op,why):
 func action(op):
 	var key=selected
 	var arg=null
-	checkpoint()
+	if not checkpoint():
+		return false
 	if op=="collect":
 		key=focus
 		if key=="":
@@ -364,6 +439,8 @@ func action(op):
 func refresh():
 	var d=s.d
 	hud.scene_status="ISSUE AREA" if player.position.z>2 else "FIRING LINE" if player.position.z> -1 else "DOWNRANGE"
+	if crouched:
+		hud.scene_status+="    /    CROUCH"
 	hud.numbers="PACK   %02d / 23       %.1f m       ~%d steps"%[s.held().size(),d.stats.meters+unflushed,int((d.stats.meters+unflushed)/d.stats.stride)]
 	hud.active_text=item_label(d.active) if d.active!="" else "Hands free"
 	hud.rounds="Q   Turn around"

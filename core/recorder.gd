@@ -1,40 +1,137 @@
 extends RefCounted
-# v0.2 | Non-authoritative, game-only playtest trace
 const BUILD=preload("res://core/version.gd").BUILD
+const Stats=preload("res://core/stats.gd")
 var file:FileAccess
 var folder:String
 var path:String
 var session:String
+var start_seq=0
+var gpu=""
+var perf_file:FileAccess
+var frames=0
+var elapsed=0.0
+var samples=0
+var slowest=0.0
+var peak=0.0
+var last={}
+var marker=""
+var recovered=""
+var screenshots=[]
+var final_export=""
+var hardware={}
+
 func start(s,dir:String):
 	folder=dir
+	start_seq=s.d.seq
 	session=s.ID.uuid()
 	path=folder+"session_"+session+".jsonl"
 	file=FileAccess.open(path,FileAccess.WRITE)
-	line("start",{"version":BUILD,"engine":Engine.get_version_info().string,"player":s.d.player,"start_seq":s.d.seq})
+	perf_file=FileAccess.open(path+".csv",FileAccess.WRITE)
+	if perf_file:
+		perf_file.store_line("uptime_ms,fps,mean_frame_ms,worst_frame_ms,engine_static_mib,video_mib,physics_objects")
+		perf_file.flush()
+	gpu=RenderingServer.get_video_adapter_name() if DisplayServer.get_name()!="headless" else "Headless"
+	hardware={"gpu":gpu,"os":OS.get_name(),"display":DisplayServer.get_name(),"engine":Engine.get_version_info().string,"build":BUILD}
+	line("start",{"version":BUILD,"hardware":hardware,"player":s.d.player,"start_seq":start_seq})
+	marker=folder+"open_"+BUILD+".txt"
+	if FileAccess.file_exists(marker):
+		var old=FileAccess.get_file_as_string(marker).strip_edges()
+		if old.is_valid_filename() and old.begins_with("session_") and old.ends_with(".jsonl") and FileAccess.file_exists(folder+old):
+			recovered=old
+			line("previous_session_unclosed",{"trace":old,"resumed_at_seq":start_seq})
+	if file:
+		var f=FileAccess.open(marker,FileAccess.WRITE)
+		if f:
+			f.store_string(path.get_file())
+			f.close()
 
 func line(action:String,details:Dictionary={}):
 	if file:
 		file.store_line(JSON.stringify({"ms":Time.get_ticks_msec(),"action":action,"data":details}))
 		file.flush()
 
-func export_zip(s) -> String:
+func frame(dt):
+	frames+=1
+	elapsed+=dt
+	slowest=maxf(slowest,dt)
+	if elapsed>=1:
+		sample()
+
+func sample():
+	if elapsed<=0 or frames<=0:
+		return
+	var mem=Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0
+	var video=Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)/1048576.0
+	var active=Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS)
+	last={"fps":frames/elapsed,"mean_ms":1000*elapsed/frames,"max_ms":1000*slowest,"memory":mem,"video":video}
+	peak=maxf(mem,peak)
+	samples+=1
+	if perf_file:
+		perf_file.store_line("%d,%.2f,%.3f,%.3f,%.2f,%.2f,%d"%[Time.get_ticks_msec(),last.fps,last.mean_ms,last.max_ms,mem,video,active])
+		perf_file.flush()
+	frames=0
+	elapsed=0
+	slowest=0
+
+func save_image(image):
+	if not image or image.is_empty():
+		return false
+	var name="Range01_v%s_%s_%03d.png"%[BUILD,session.left(8),screenshots.size()+1]
+	if image.save_png(folder+name)!=OK:
+		return false
+	screenshots.append(name)
+	line("screenshot",{"file":name})
+	return true
+
+func close_session(s):
+	if not file:
+		return
+	sample()
+	line("end",{"seq":s.d.seq})
+	final_export=export_zip(s,true)
+	if final_export!="":
+		DirAccess.remove_absolute(marker)
+		print("Saved playtest   ",final_export)
+	else:
+		print("Report write failed. Session retained   ",path)
+	file.close()
+	file=null
+	if perf_file:
+		perf_file.close()
+		perf_file=null
+
+func export_zip(s,final=false) -> String:
 	if not file:
 		return ""
-	line("export",{"seq":s.d.seq})
-	var dst=folder+"Range01_v"+BUILD+"_"+session.left(8)+"_"+str(Time.get_ticks_msec())+".zip"
+	if not final:
+		line("export",{"seq":s.d.seq})
+	var dst=folder+"Range01_v"+BUILD+"_"+session.left(8)+"_"+("exit" if final else str(Time.get_ticks_msec()))+".zip"
 	var zip=ZIPPacker.new()
-	if zip.open(dst)!=OK:
+	if zip.open(dst+".part")!=OK:
 		return ""
 	var data=s.d.duplicate(true)
 	for item in data.items.values():
 		item.erase("seed_hex")
-	var files={"session.jsonl":FileAccess.get_file_as_bytes(path),"profile.json":JSON.stringify(data,"  ",false,true).to_utf8_buffer(),"summary.txt":("Range 01 v"+BUILD+"\nGodot "+Engine.get_version_info().string+"\nAudit: "+("OK" if s.audit(s.d)=="" else s.audit(s.d))+"\n").to_utf8_buffer()}
+	var totals=Stats.compute(s.d,start_seq)
+	var a=totals.session.total
+	var summary="Range 01 v%s   /   %s\nGodot %s   /   %s   /   %s\nAudit: %s\n"%[BUILD,session,hardware.engine,hardware.os,gpu,"OK" if s.audit(s.d)=="" else s.audit(s.d)]
+	summary+="This session   %d uses   %d shots   %d connected   %s accuracy\n"%[a.uses,a.shots,a.gun_hits,Stats.pct(a.accuracy)]
+	summary+="Travel %.2f m   %d jumps   %d reloads   %d interruptions\n"%[a.meters,a.jumps,a.reloads,a.interrupts]
+	summary+="Performance samples %d   Engine static peak %.2f MiB\n"%[samples,peak]
+	summary+="Screenshots saved separately   %d\n"%screenshots.size()
+	var files={"session.jsonl":FileAccess.get_file_as_bytes(path),"profile.json":JSON.stringify(data,"  ",false,true).to_utf8_buffer(),"summary.txt":summary.to_utf8_buffer(),"stats.json":JSON.stringify(totals,"  ",false,true).to_utf8_buffer(),"system.json":JSON.stringify(hardware,"  ").to_utf8_buffer()}
+	if perf_file:
+		files["performance.csv"]=FileAccess.get_file_as_bytes(path+".csv")
+	if recovered!="":
+		files["previous_unclosed.jsonl"]=FileAccess.get_file_as_bytes(folder+recovered)
+		if FileAccess.file_exists(folder+recovered+".csv"):
+			files["previous_unclosed.csv"]=FileAccess.get_file_as_bytes(folder+recovered+".csv")
 	if folder=="user://" and FileAccess.file_exists("user://logs/godot.log"):
 		files["engine.log"]=FileAccess.get_file_as_bytes("user://logs/godot.log")
 	for k in files:
 		if zip.start_file(k)!=OK or zip.write_file(files[k])!=OK or zip.close_file()!=OK:
 			zip.close()
 			return ""
-	if zip.close()!=OK:
+	if zip.close()!=OK or DirAccess.rename_absolute(dst+".part",dst)!=OK:
 		return ""
 	return ProjectSettings.globalize_path(dst)

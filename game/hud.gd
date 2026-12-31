@@ -22,6 +22,18 @@ var marker=Vector2.ZERO
 var active_text=""
 var rounds=""
 var numbers=""
+var journal={}
+var scope_index=0
+var item_index=0
+var keys=[]
+const Stats=preload("res://core/stats.gd")
+
+func cycle(k):
+	if k in [KEY_UP,KEY_DOWN]:
+		scope_index=posmod(scope_index+(1 if k==KEY_DOWN else -1),6)
+	else:
+		item_index=posmod(item_index+(1 if k==KEY_RIGHT else -1),keys.size())
+	render_page()
 
 func setup(g):
 	game=g
@@ -68,6 +80,10 @@ func show_page(which:String,iid=""):
 	page=which
 	picked=iid
 	sheet.visible=which!=""
+	if page=="journal":
+		journal=Stats.compute(game.s.d,game.recorder.start_seq)
+		keys=journal.session.instances.keys()
+		item_index=maxi(0,keys.find(game.s.d.active))
 	if which!="":
 		render_page()
 
@@ -109,6 +125,21 @@ func render_page():
 			text+="\n\nFace a matching empty slot and press R to place your selection."
 		else:
 			text="Your pack is empty.\n\nTurn around with Q. Approach a rack or table, line up the marker and press E."
+	elif page=="journal":
+		var scope_label=["SESSION","LIFETIME","SESSION   /   MODEL","LIFETIME   /   MODEL","SESSION   /   INSTANCE","LIFETIME   /   INSTANCE"][scope_index]
+		var bucket=journal.session if scope_index%2==0 else journal.lifetime
+		var key=keys[item_index]
+		var model=d.items[key].model
+		title.text="COMBAT RECORD    /    "+scope_label
+		var line=bucket.total
+		if scope_index>=4:
+			line=bucket.instances[key]
+			text="[color=#ffba53]"+game.item_label(key)+"     "+key.left(12)+"[/color]"+"\n"
+		elif scope_index>=2:
+			line=bucket.models[model]
+			text="[color=#ffba53]"+d.catalog[model].name+"    /    All copies[/color]"+"\n"
+		text+=Stats.display(line)
+		controls.text="UP / DOWN   Change scope      LEFT / RIGHT   Weapon      Scroll   Regions      F8   Export      J   Close"
 	elif page=="anatomy":
 		title.text="IMPACT HISTORY     /     19 REGIONS"
 		text=preload("res://core/anatomy.gd").table(d)
@@ -167,7 +198,8 @@ R   Place selection in a matching slot or return it near its original position
 1–5   Select weapon type       WHEEL   Cycle weapons       ENTER   Equip selection
 LEFT CLICK   Use       RIGHT CLICK   Aim       X   Reload       V   Rifle mode       T   Resupply
 
-F4   Anatomy       H   Damage labels
+C   Toggle crouch      SPACE   Jump       J   Combat record       F4   Anatomy       H   Damage labels
+F2   Performance      P   Screenshot
 TAB   Local records       F3   Diagnostics       F8   Export a local playtest ZIP
 F9   Open save folder       ESC   Resume       F10   Save and exit
 
@@ -200,7 +232,7 @@ func _draw():
 		draw_rect(Rect2(30,size.y-85,399,57),INK)
 		label(Vector2(48,size.y-51),numbers,17)
 		draw_rect(Rect2(size.x-502,size.y-85,470,57),INK)
-		label(Vector2(size.x-484,size.y-51),"I   Pack     TAB   Stats     F3   IDs     F8   Log     ESC   Help",16)
+		label(Vector2(size.x-484,size.y-51),"I  Pack    TAB  Stats    J  Combat    F8  Log    ESC  Help",16)
 		for v in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:
 			draw_line(mid+v*4,mid+v*11,Color("141b1d99"),4)
 			draw_line(mid+v*4,mid+v*11,TEXT,1.65)
@@ -217,6 +249,11 @@ func _draw():
 		if hint!="":
 			draw_rect(Rect2(mid.x-325,size.y-164,650,49),INK)
 			label(Vector2(mid.x-320,size.y-133),hint,18,TEXT,640,HORIZONTAL_ALIGNMENT_CENTER)
+	if game.show_perf and not game.recorder.last.is_empty():
+		var m=game.recorder.last
+		draw_rect(Rect2(31,109,322,62),INK)
+		label(Vector2(45,133),"%.0f FPS    %.2f ms    %.1f MiB"%[m.fps,m.mean_ms,m.memory],16,TEAL)
+		label(Vector2(45,155),game.recorder.gpu.left(38),14,TEXT)
 	if ttl>0:
 		var pos=Vector2(mid.x-392,18 if page!="" else 109)
 		draw_rect(Rect2(pos,Vector2(784,42)),Color("121a1bfc"))

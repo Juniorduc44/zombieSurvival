@@ -191,14 +191,24 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 	var out=e.outcome
 	match op:
 		"move":
-			if typeof(arg)!=TYPE_FLOAT or not is_finite(arg) or arg<=0.0 or iid!="":
+			if iid!="":
 				return reject("No valid motion")
-			st.meters+=arg
+			if arg is Dictionary:
+				for field in ["meters","seconds","walking","sprinting","crouching","air","jumps","crouches"]:
+					if not arg.has(field) or typeof(arg[field]) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(arg[field]) or arg[field]<0:
+						return reject("Invalid movement record")
+					out[field]=arg[field]
+				if absf(out.walking+out.sprinting+out.crouching+out.air-out.meters)>.00001:
+					return reject("Distance breakdown mismatch")
+			elif typeof(arg)==TYPE_FLOAT and is_finite(arg) and arg>0.0:
+				out.meters=arg
+			else:
+				return reject("No valid motion")
+			st.meters+=out.meters
 			var steps=int(floor(st.meters/st.stride))
 			out.steps=steps-st.steps
 			st.steps=steps
 			st.fraction=st.meters/st.stride-steps
-			out.meters=arg
 		"equip","use","refill","reload","cancel_reload":
 			var msg=Training.apply(next,x,op,arg,out)
 			if msg!="":
