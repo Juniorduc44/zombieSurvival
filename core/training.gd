@@ -21,11 +21,22 @@ static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary)
 		out.added=defn.cap-x.ammo
 		x.ammo=defn.cap
 		return ""
-	if op!="use" or typeof(targets)!=TYPE_ARRAY:
+	if op!="use" or typeof(targets) not in [TYPE_DICTIONARY,TYPE_ARRAY]:
 		return "Invalid use"
 	if defn.cap>0 and x.ammo<=0:
 		return "Empty    /    T   Refill"
 	var distinct={}
+	if targets is Dictionary:
+		var regions=preload("res://core/anatomy.gd").parts()
+		out.contacts=[]
+		out.aimed=targets.aimed
+		out.reason=targets.get("reason","")
+		for c in targets.contacts:
+			if not Catalog.TARGETS.has(c.target) or (c.zone!="area" if x.kind==4 else not regions.has(c.zone)) or not is_finite(c.meters) or c.meters<0 or distinct.has(c.target):
+				return "Invalid contact"
+			distinct[c.target]=true
+			out.contacts.append({"target":c.target,"zone":c.zone,"meters":c.meters,"damage":defn.power})
+		targets=[]
 	for t in targets:
 		if not Catalog.TARGETS.has(t):
 			return "Unknown target"

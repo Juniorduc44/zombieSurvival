@@ -109,6 +109,9 @@ func render_page():
 			text+="\n\nFace a matching empty slot and press R to place your selection."
 		else:
 			text="Your pack is empty.\n\nTurn around with Q. Approach a rack or table, line up the marker and press E."
+	elif page=="anatomy":
+		title.text="IMPACT HISTORY     /     19 REGIONS"
+		text=preload("res://core/anatomy.gd").table(d)
 	elif page=="stats":
 		title.text="FIELD RECORD     /     LIFETIME"
 		text="[color=#ffba53]PICKUPS    %d        DISTINCT ITEMS    %d / 23        MODELS    %d / 13[/color]\n\n"%[st.pickups,st.distinct.size(),st.models.size()]
@@ -164,6 +167,7 @@ R   Place selection in a matching slot or return it near its original position
 1–5   Select weapon type       WHEEL   Cycle weapons       ENTER   Equip selection
 LEFT CLICK   Use       RIGHT CLICK   Aim       T   Refill training rounds
 
+F4   Anatomy       H   Damage labels
 TAB   Local records       F3   Diagnostics       F8   Export a local playtest ZIP
 F9   Open save folder       ESC   Resume       F10   Save and exit
 
@@ -188,7 +192,7 @@ func _draw():
 	else:
 		draw_rect(Rect2(31,29,290,70),INK)
 		draw_rect(Rect2(31,29,4,70),GOLD)
-		label(Vector2(51,57),"RANGE   /   01",21)
+		label(Vector2(51,57),"RANGE   /   01       v"+game.s.BUILD,20)
 		label(Vector2(51,83),scene_status,15,TEAL)
 		draw_rect(Rect2(size.x-324,29,292,70),INK)
 		label(Vector2(size.x-303,58),active_text,19)

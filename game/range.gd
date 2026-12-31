@@ -27,10 +27,10 @@ var equipped=""
 var last_export=""
 var previous_drive=Vector2.ZERO
 var was_running=false
-var flash_left=0.0
+var indicators=true
 
 func _ready():
-	if not s.open(folder+"range_v1.bin"):
+	if not s.open_revision(folder):
 		var err=Label.new()
 		err.text="  PROFILE ERROR    "+s.error+"\n  "+ProjectSettings.globalize_path(s.path)
 		add_child(err)
@@ -152,6 +152,11 @@ func _input(event):
 	elif k==KEY_F9:
 		if folder=="user://":
 			OS.shell_open(ProjectSettings.globalize_path(folder))
+	elif k==KEY_F4:
+		menu("" if hud.page=="anatomy" else "anatomy")
+	elif k==KEY_H and hud.page=="":
+		indicators=not indicators
+		hud.note("Damage labels on" if indicators else "Damage labels off")
 	elif k in [KEY_TAB,KEY_F3,KEY_I]:
 		var which={KEY_TAB:"stats",KEY_I:"inventory",KEY_F3:"diagnostics"}[k]
 		var key=hud.picked if hud.page=="inspect" else focus if focus!="" and hud.page=="" else selected
@@ -178,11 +183,7 @@ func _input(event):
 func _physics_process(dt):
 	if not ready_for_play or hud.page!="":
 		return
-	if flash_left>0:
-		flash_left-=dt
-		if flash_left<=0:
-			for dot in room.silhouettes.values():
-				dot.material_override=room.mat("ba6230")
+	room.recover(dt)
 	var dir=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	drive(dir,Input.is_key_pressed(KEY_SHIFT),dt)
 	camera()
@@ -405,6 +406,7 @@ func use_active(uid=""):
 	var start=cam.position
 	var hit=ray(start,start-cam.basis.z*55)
 	var affected=[]
+	var reason="Miss"
 	if not hit.is_empty():
 		var p=hit.position
 		var body=hit.collider
@@ -416,19 +418,26 @@ func use_active(uid=""):
 				for name_key in room.targets:
 					var center=room.targets[name_key]
 					if p.distance_to(center)<=4.3 and ray(p+hit.normal*.05,center,1).is_empty():
-						affected.append(name_key)
-		elif clear and t!="" and (x.kind!=3 or origin.distance_to(p)<=1.65):
-			affected.append(t)
-	if not commit("use",key,affected,uid):
+						affected.append({"target":name_key,"zone":"area","meters":origin.distance_to(center)})
+		elif clear and t!="":
+			if x.kind==3 and origin.distance_to(p)>1.65:
+				reason="Out of reach    /    %.1f m    ·    Move within 1.65 m"%origin.distance_to(p)
+			else:
+				affected.append({"target":t,"zone":body.get_meta("zone"),"meters":origin.distance_to(p)})
+		elif not clear and t!="":
+			reason="Blocked"
+	var payload={"contacts":affected,"aimed":aiming,"reason":reason if affected.is_empty() else ""}
+	if not commit("use",key,payload,uid):
 		return false
 	var out=s.d.events[s.last_event].outcome
 	if out.hit:
 		hud.hit_timer=.21
-		flash_left=.32
-		for t in affected:
-			room.silhouettes[t].material_override=room.mat("+ffda83")
-		hud.note("HIT    /    %d target%s    ·    %d points"%[affected.size(),"" if affected.size()==1 else "s",out.damage],.82)
+		for c in out.contacts:
+			room.flash(c.target,c.zone)
+		var c0=out.contacts[0]
+		if indicators:
+			hud.note(("%d area contacts"%out.contacts.size() if x.kind==4 else "%s    /    %s    ·    %.2f m"%[c0.target.to_upper(),c0.zone.capitalize(),c0.meters])+"    +%d"%out.damage,1.15)
 	else:
-		hud.note("MISS",.54)
+		hud.note(reason,.92)
 	refresh()
 	return true

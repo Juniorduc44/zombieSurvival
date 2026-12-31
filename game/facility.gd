@@ -81,19 +81,71 @@ func build(parent,s):
 	equipment()
 	sync()
 
+var zones={}
+var pulses={}
 func target(key:String,pos:Vector3):
 	targets[key]=pos+Vector3(0,1.38,0)
 	var p=group(root,pos)
-	solid(p,Vector3(0,.048,0),Vector3(.68,.096,.53),STEEL)
-	box(p,Vector3(0,.69,0),Vector3(.055,1.27,.046),MATTE)
-	box(p,Vector3(0,1.342,.03),Vector3(.716,1.126,.032),"ac9c7f")
-	for part in [[1.67,.211,.269],[1.35,.506,.392],[1.066,.377,.232]]:
-		var body=solid(p,Vector3(0,part[0],.061),Vector3(part[1],part[2],.029),MATTE,2)
+	solid(p,Vector3(0,.01,0),Vector3(.64,.02,.44),STEEL)
+	zones[key]={}
+	var specs=preload("res://core/anatomy.gd").parts()
+	for zone in specs:
+		var a=specs[zone]
+		var body=StaticBody3D.new()
+		body.position=Vector3(a[0],a[1],.041 if zone.ends_with("foot") else 0.0)
+		body.collision_layer=2
 		body.set_meta("target",key)
-	var dot=box(p,Vector3(0,1.38,.086),Vector3(.093,.093,.012),"ba6230",true)
+		body.set_meta("zone",zone)
+		p.add_child(body)
+		zones[key][zone]=body
+		# The rendered shell and collision use the same beveled convex hull.
+		var vertices=PackedVector3Array()
+		for row in [[-.50,.77],[-.36,1.0],[.36,a[5]],[.5,.76*a[5]]]:
+			for j in 10:
+				var angle=TAU*(j+.5)/10.0
+				vertices.append(Vector3(a[2]*.5*row[1]*sin(angle),a[3]*row[0],a[4]*.5*row[1]*cos(angle)))
+		var volume=ConvexPolygonShape3D.new()
+		volume.points=vertices
+		volume.margin=.001
+		var shape=CollisionShape3D.new()
+		shape.shape=volume
+		body.add_child(shape)
+		var shell=MeshInstance3D.new()
+		var surface=SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		surface.set_smooth_group(-1)
+		for j in 10:
+			var k=(j+1)%10
+			for row in 3:
+				for idx in [j,j+10,k,k,j+10,k+10]:
+					surface.add_vertex(vertices[row*10+idx])
+			if j>0 and j<9:
+				for idx in [0,j,k,30,k+30,j+30]:
+					surface.add_vertex(vertices[idx])
+		surface.generate_normals()
+		shell.mesh=surface.commit()
+		shell.material_override=mat(a[6])
+		body.add_child(shell)
+		body.set_meta("plate",shell)
+	box(p,Vector3(0,1.76,.102),Vector3(.163,.042,.014),MATTE)
+	box(p,Vector3(0,1.76,.112),Vector3(.07,.008,.004),"+92dbd2")
+	var dot=box(p,Vector3(0,1.38,.113),Vector3(.09,.09,.009),"ba6230",true)
 	silhouettes[key]=dot
-	box(p,Vector3(0,.646,0),Vector3(.68,.25,.055),MATTE)
-	tag(p,"CLOSE" if key=="near" else "%02d M"%roundi(-pos.z),Vector3(0,.65,.035),.124)
+	tag(p,"CLOSE" if key=="near" else "%02d M"%roundi(-pos.z),Vector3(0,2.06,0),.114)
+
+func flash(t,z):
+	var plate=zones[t]["upper_torso" if z=="area" else z].get_meta("plate")
+	if not pulses.has(plate):
+		pulses[plate]=[plate.material_override,.0]
+	pulses[plate][1]=.22
+	plate.material_override=mat("+ffd592")
+
+func recover(dt):
+	for plate in pulses.keys():
+		pulses[plate][1]-=dt
+		if pulses[plate][1]<=0:
+			plate.material_override=pulses[plate][0]
+			pulses.erase(plate)
 
 func equipment():
 	box(root,Vector3(0,1.47,6.39),Vector3(4.32,1.96,.19),DARK)

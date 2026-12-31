@@ -17,5 +17,6 @@ identity() {
 identity
 check range
 check weapons
+check anatomy
 identity
 check range

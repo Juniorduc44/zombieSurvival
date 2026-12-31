@@ -265,3 +265,25 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 		return false
 	last_event=uid
 	return true
+
+# Each checkpoint forks once. Older snapshots are only read, even on failure.
+func open_revision(dir:String) -> bool:
+	var versions=["v1","070","071","072"]
+	var i=versions.find(BUILD.replace(".",""))
+	var dest=dir+"range_"+versions[i]+".bin"
+	for n in range(i,-1,-1):
+		var candidate=dir+"range_"+versions[n]+".bin"
+		if FileAccess.file_exists(candidate) or FileAccess.file_exists(candidate+".initialized") or FileAccess.file_exists(candidate+".part"):
+			if n==i:
+				return open(dest)
+			if not open(candidate):
+				return false
+			path=dest
+			if not persist(d):
+				return false
+			var marker=FileAccess.open(dest+".initialized",FileAccess.WRITE)
+			if marker:
+				marker.store_string("Imported from "+candidate.get_file())
+				marker.close()
+			return true
+	return open(dest)
