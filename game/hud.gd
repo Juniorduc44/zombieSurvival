@@ -281,6 +281,12 @@ func _draw():
 			help=active_text+"    "+rounds+"      F6   Range"
 		draw_rect(Rect2(size.x-420,size.y-72,388,40),INK)
 		label(Vector2(size.x-412,size.y-46),help,15,TEXT,372,HORIZONTAL_ALIGNMENT_CENTER)
+		if marker!=Vector2.ZERO:
+			draw_arc(marker,17,0,TAU,28,GOLD,2.2,true)
+		if hint!="":
+			var width=minf(size.x-32,560)
+			draw_rect(Rect2(mid.x-width*.5,size.y-131,width,41),INK)
+			label(Vector2(mid.x-width*.5,size.y-104),hint,16,TEXT,width,HORIZONTAL_ALIGNMENT_CENTER)
 		draw_circle(mid,2,TEXT)
 	else:
 		draw_rect(Rect2(31,29,290,70),INK)

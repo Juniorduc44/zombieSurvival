@@ -727,9 +727,15 @@ func perform_action(op):
 	var arg=null
 	if not checkpoint():
 		return false
-	if at_home() and op in ["collect","drop","place"]:
-		if not (op=="collect" and (at_crate() or focus==s.original(0))):
-			return decline(op,"F6   Equipment is in the range")
+	if at_home() and op in ["drop","place"]:
+		return decline(op,"F6   Return to the range to store equipment")
+	if at_home() and op=="collect":
+		find_focus()
+		if not at_crate() and focus=="":
+			var eye=aim_start()
+			var hit=ray(eye,eye-aim_basis().z*2.56,1)
+			var surface=str(hit.collider.get_meta("structure","surface")) if hit else "out of reach"
+			return decline(op,surface.capitalize()+"    /    Aim at the nightstand pistol or approach the ammo box")
 	if outside() and op in ["drop","place"]:
 		return decline(op,"Return to the range with L to drop or place items")
 	if op=="collect":
@@ -854,14 +860,20 @@ func refresh():
 		hud.hint=ammo_hint()
 	if at_home():
 		hud.scene_status=house.location(player.position)
+		var waiting=house.sidearm_ready(s)
+		hud.active_text="Hands free"
+		if d.active!="":
+			var active=d.items[d.active]
+			hud.active_text="Avigora pistol" if active.kind==0 else d.catalog[active.model].name
+		hud.hint=""
 		if focus==s.original(0):
-			hud.hint="Avigora sidearm      E   Collect"
+			hud.hint="E   Pick up and equip Avigora pistol"
 		elif at_crate():
-			hud.hint="E   Restock ammunition"
-		elif s.d.active!="" and s.d.items[s.d.active].kind==0:
-			hud.hint="Sidearm ready      R   Reload"
-		else:
-			hud.hint="Nightstand sidearm      /      Ammo by the door"
+			hud.hint="E   Restock ammo" + ("      /      Pistol on right nightstand" if waiting else "      /      R   Reload")
+		elif waiting and hud.scene_status=="BEDROOM":
+			hud.hint="Aim at the pistol on the right nightstand and press E"
+		elif d.active!="" and d.items[d.active].kind<3 and d.items[d.active].ammo==0:
+			hud.hint="R   Reload" if s.Training.available(d,d.items[d.active].kind)>0 else "Ammo box by bedroom door    /    E   Restock"
 	if equipped!=d.active:
 		if is_instance_valid(view_prop):
 			view_prop.hide()
@@ -1220,7 +1232,10 @@ func crate(parent,p,angle):
 
 func at_crate():
 	if at_home():
-		return focus=="" and house!=null and player.position.distance_to(house.SUPPLY)<2.32
+		if focus!="" or house==null or house.location(player.position)!="BEDROOM" or player.position.distance_to(house.SUPPLY)>=2.32:
+			return false
+		var hit=ray(player.position+Vector3.UP*eye_height(),house.SUPPLY,1)
+		return hit.is_empty() or hit.collider==house.get_node("Supply")
 	var p=BAY if outside() else RACK
 	return focus=="" and station<0 and player.position.distance_to(p)<2.32
 

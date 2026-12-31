@@ -2,7 +2,17 @@
 
 [![Alder House, a cedar porch and a gravel drive at the edge of the fir forest](lab/alder/gate.jpg)](lab/alder/gate.jpg)
 
-**Experimental v0.8.1g** opens beside the bed. Turn right past the dresser, walk through the kitchen doorway and turn right again toward the porch. Follow the gravel drive to the mailbox and street, or circle behind the house into the fir forest. The playable site measures **100 × 100 metres**.
+**Experimental v0.8.1h · source checkpoint** opens beside the bed. Turn right past the dresser, walk through the kitchen doorway and turn right again toward the porch. Follow the gravel drive to the mailbox and street, or circle behind the house into the fir forest. The playable site measures **100 × 100 metres**.
+
+## Try the sidearm
+
+Aim at the right nightstand and press **E** to equip the Avigora. Restock with **E** beside the bedroom door, then press **R** to reload. Check the lower right for the active weapon. Walk onto the porch and look beside the driveway.
+
+| Pickup | Porch sightline |
+| --- | --- |
+| ![Pistol interaction](lab/alder/pickup.jpg) | ![Equipped Avigora and infected](lab/alder/porch.jpg) |
+
+The latest published ZIP is still v0.8.1g. [Current checks](lab/STATUS.md) · [Tool results](lab/plans/tool-results.md)
 
 ## Play with Godot 4.8 Standard
 
@@ -14,7 +24,7 @@
 | Furnished house up to the front door | `bash play.sh --phase=2` |
 | House, yard, forest and road | `bash play.sh` |
 
-Use **WASD** to walk, the **mouse** to look, **X** to change camera and **P** for a screenshot. **F6** switches between the house and the range. From the range, **L** enters the depot for combat drills. Return with **L** before using **F6**. The house is an exploration scene. Hunt stays in the depot.
+Use **WASD** to walk, the **mouse** to look, **X** to change camera and **P** for a screenshot. **F6** switches between the house and the range. From the range, **L** enters the depot for combat drills. Return with **L** before using **F6**. Up to 20 infected spawn on the land. Hunt stays in the depot.
 
 | Bedroom · first frame from the playable ZIP | Kitchen · radio on the island |
 | --- | --- |
@@ -28,6 +38,6 @@ Use **WASD** to walk, the **mouse** to look, **X** to change camera and **P** fo
 
 ## Verification
 
-Godot rendered these views on a virtual display using Mesa software rendering. The bedroom capture uses the player camera. The other views use a positioned camera in the running game. **913 checks passed** on a clean extraction. Run `bash play.sh --test` to repeat the headless suite. Desktop GPU performance and audible sound still need a hardware test.
+Godot rendered these views on a virtual display using Mesa software rendering. The bedroom capture uses the player camera. The other views use a positioned camera in the running game. The earlier clean extraction passed 913 checks before the combat changes. Run `bash play.sh --test` to repeat the headless suite. Desktop GPU performance and audible sound still need a hardware test.
 
 [Build notes and tests](lab/STATUS.md) · [Asset credits](lab/build/SOURCES.md) · [FCC Claude v0.8.1f review](lab/REVIEW.md) · [Developer start](start.md)

@@ -7,18 +7,20 @@ var navigation=preload("res://game/yard_path.gd").new()
 var player_hp=100.0
 var down=false
 var seeded=false
+var rng=RandomNumberGenerator.new()
 
 func setup(game):
 	if seeded:
 		return
 	g=game
+	rng.randomize()
 	navigation.custom=true
 	navigation.nested=true
 	navigation.root_override=g.house
 	navigation.region=Rect2i(-120,-120,240,240)
 	navigation.build(g.house)
 	for i in CAP:
-		_spawn(_spot(i),i)
+		_spawn(i,i==0)
 	seeded=true
 
 func living():
@@ -62,14 +64,17 @@ func tick(dt):
 	if down and player_hp<=0:
 		_recover_player()
 
-func _spot(i):
-	var col=i%5
-	var east=i>=10
-	var x=(22.0 if east else -42.0)+col*4.5
-	var z=-40.0+(int(i/5)%2)*7.0-col*.35
-	return Vector3(x,0,z)
+# Only the first group gets a porch contact. Replacements enter in the woods.
+func _spot(porch):
+	if porch:
+		return Vector3(rng.randf_range(7.12,7.52),0,rng.randf_range(20.4,21.2))
+	var side=1 if rng.randi_range(0,1) else -1
+	return Vector3(side*rng.randf_range(12,46),0,rng.randf_range(-46,-13))
 
-func _spawn(at,salt):
+func _spawn(salt,porch=false):
+	var spot=_clear(porch)
+	if spot==null:
+		return null
 	var member=Walker.new()
 	member.g=g
 	member.horde=self
@@ -88,7 +93,6 @@ func _spawn(at,salt):
 	shape.shape.height=1.82
 	shape.position.y=.93
 	member.npc.add_child(shape)
-	var spot=_clear(at,salt)
 	member.npc.position=spot
 	member.goal=spot
 	member.npc.rotation.y=salt*.37
@@ -104,27 +108,36 @@ func _spawn(at,salt):
 	member.mind.nav.builds=navigation.builds
 	member.mind.nav.region=navigation.region
 	member.mind.nav.custom=true
+	member.mind.nav.nested=true
+	member.mind.nav.root_override=g.house
 	members.append(member)
 	return member
 
-func _clear(at,salt):
-	var spot=at
-	for n in 8:
-		var shifted=spot+Vector3(sin(salt+n)*.8,0,n*.45)
-		if absf(shifted.x)>47 or absf(shifted.z)>47:
+func _clear(porch):
+	var q=PhysicsShapeQueryParameters3D.new()
+	var capsule=CapsuleShape3D.new()
+	capsule.radius=.34
+	capsule.height=1.82
+	q.shape=capsule
+	q.collision_mask=1
+	var door=Vector3(1,1.55,4.25)
+	for attempt in 80:
+		var spot=_spot(porch)
+		if spot.distance_to(g.player.position)<6:
 			continue
-		if absf(shifted.x-1)<6 and shifted.z>4:
+		if porch and not g.ray(door,spot+Vector3.UP*1.42,1).is_empty():
 			continue
-		var q=PhysicsShapeQueryParameters3D.new()
-		var capsule=CapsuleShape3D.new()
-		capsule.radius=.32
-		capsule.height=1.82
-		q.shape=capsule
-		q.collision_mask=1
-		q.transform=Transform3D(Basis.IDENTITY,shifted+Vector3.UP*.93)
+		var occupied=false
+		for other in members:
+			if other.npc.position.distance_to(spot)<2:
+				occupied=true
+				break
+		if occupied:
+			continue
+		q.transform=Transform3D(Basis.IDENTITY,spot+Vector3.UP*.93)
 		if g.get_world_3d().direct_space_state.intersect_shape(q,1).is_empty():
-			return shifted
-	return at
+			return spot
+	return null
 
 func _retire(member):
 	member.phase="gone"
@@ -134,7 +147,7 @@ func _retire(member):
 		member.npc.free()
 	members.erase(member)
 	if not down:
-		_spawn(_spot(randi()%CAP),randi()%17)
+		_spawn(rng.randi_range(0,16))
 
 func _recover_player():
 	down=false

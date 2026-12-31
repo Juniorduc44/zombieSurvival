@@ -46,14 +46,23 @@ func run():
 	test("Barrel faces the camera forward",crown!=null and back!=null and barrel.z< -0.05 and absf(barrel.z)>absf(barrel.x),barrel)
 	mounted.free()
 	test("Spawn restocks without a pickup",g.at_crate() and g.action("collect") and s.d.events[s.last_event].type=="resupply" and s.d.stats.pickups==0 and s.Training.available(s.d,0)==72)
+	test("Restock guidance at spawn",g.hud.hint.contains("Restock"))
 	var seq=s.d.seq
 	press(KEY_E)
 	test("Full station rejects another restock",s.d.seq==seq and g.recorder.recent[0].status=="rejected")
+	g.place_player(Vector3(-1.4,.008,1.5))
+	press(KEY_E)
+	test("Cannot restock through bedroom wall",not g.at_crate() and g.recorder.recent[0].status=="rejected" and not g.recorder.recent[0].reason.contains("F6"))
 	g.place_player(Vector3(-1.2,.008,-2.55))
+	aim(Vector3(-1.2,0,-2.7))
+	press(KEY_E)
+	test("Floor press leaves gun on stand",g.house.sidearm_ready(s) and g.recorder.recent[0].reason.contains("Floor"),g.recorder.recent[0].reason)
 	aim(g.house.DESK)
 	test("Looking at the sidearm",g.focus==pistol and g.in_reach(g.house.DESK))
+	test("Pickup prompt",g.hud.hint.contains("Pick up"))
 	var intents=g.recorder.counts.intent
-	test("Collect and equip",g.action("collect") and s.d.items[pistol].location==s.d.bag and s.d.active==pistol and not g.house.desk_gun.visible and g.recorder.counts.intent==intents+1)
+	press(KEY_E)
+	test("Collect and equip",g.hud.active_text=="Avigora pistol" and s.d.items[pistol].location==s.d.bag and s.d.active==pistol and not g.house.desk_gun.visible and g.recorder.counts.intent==intents+1)
 	test("Second press is not another collect",not g.action("collect") and g.recorder.recent[0].status=="rejected" and s.d.stats.pickups==1)
 	g.handling.advance(1)
 	for i in 12:
@@ -82,6 +91,25 @@ func run():
 	test("Driveway stays clear",blocked==0,blocked)
 	var near=g.house.horde.living()[0]
 	var far=g.house.horde.living()[1]
+	var porch=Vector3(1,.008,5.6)
+	var spawn=near.npc.position
+	var torso=spawn+Vector3.UP*1.4
+	test("Porch sightline",spawn.distance_to(porch)<18 and g.ray(porch+Vector3.UP*1.55,torso,1).is_empty(),spawn)
+	g.place_player(g.Site.SPAWN)
+	press(KEY_E)
+	test("Repeated restock replenishes spent ammo",s.Training.available(s.d,0)==72 and s.d.stats.pickups==1)
+	g.place_player(porch)
+	var witness=g.house.horde.living()[3]
+	witness.npc.position=Vector3(4,0,14)
+	witness.npc.force_update_transform()
+	near.animate(0)
+	g.handling.advance(1)
+	aim(near.enemy.zones.upper_torso.b.global_position)
+	var prior_hp=near.fight.hp
+	click()
+	test("Porch shot damages original spawn",near.fight.hp<prior_hp and s.d.damage==before,spawn)
+	test("Sidearm cue at firing position",witness.mind.source=="Pistol" and witness.mind.audio_pos.distance_to(porch)<2,witness.mind.source)
+	near=g.house.horde.living()[4]
 	near.npc.position=Vector3(12,0,24)
 	far.npc.position=Vector3(12,0,54)
 	near.npc.force_update_transform()
@@ -124,15 +152,30 @@ func run():
 	test("Aimed shot lands and stays off the scoreboard",near.fight.hp<hp and s.d.damage==before and g.recorder.recent[0].status=="completed",[near.fight.hp,g.recorder.recent[0].reason])
 	var mover=g.house.horde.living()[2]
 	g.place_player(Vector3(-30,.008,30))
+	# Use a known clear lane for the movement assertion regardless of spawn seed.
+	mover.npc.position=Vector3(1,0,24)
+	mover.npc.force_update_transform()
 	var origin=mover.npc.position
+	mover.mind.hearing_delay=0
 	mover.mind.state="alert"
 	mover.mind.active_alert=true
-	mover.mind.seen=true
+	mover.mind.seen=false
 	mover.mind.memory=origin+Vector3(0,0,4)
 	for i in 40:
 		mover.mind.tick(mover,DT)
 	var stepped=mover.npc.position-origin
 	test("Alerted infected steps toward the remembered point",stepped.z>0.2 and absf(stepped.x)<1.2,stepped)
+	# The old depot guard rejected valid negative X cells, even on land.
+	var nav=mover.mind.nav
+	mover.npc.position=Vector3(-8,0,0)
+	mover.npc.force_update_transform()
+	nav.cooldown=0
+	nav.follow(mover,Vector3(8,0,0),DT,1)
+	var detour=false
+	for point in nav.points:
+		if absf(point.z)>4.6:detour=true
+	test("West route goes around house",detour and nav.root_override==g.house)
+	test("Beyond grid has no cell",not nav.grid.is_in_boundsv(nav.cell(Vector3(-200,0,0))))
 	test("Requests reconciled",g.recorder.report_inputs().reconciled and g.recorder.pending.is_empty())
 	g.free()
 	finish()

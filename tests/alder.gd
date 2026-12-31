@@ -23,7 +23,7 @@ func run():
 	g.camera()
 	test("Alder starts alone",g.at_home() and g.house.is_inside_tree() and not g.calibration.is_inside_tree())
 	test("Clear first person spawn",g.first_person and g.player.is_on_floor() and g.clear_pose(false,false,g.yaw) and g.ray(g.cam.position,g.cam.position-g.cam.basis.z*1.4,1).is_empty())
-	test("New revision saves separately",g.s.path.ends_with("081g.bin"))
+	test("New revision saves separately",g.s.path.ends_with("081h.bin"))
 	test("Door restock",g.action("collect") and g.s.d.events[g.s.last_event].type=="resupply" and g.s.d.stats.pickups==0)
 	var door=g.player.position
 	g.place_player(Vector3(-4.4,.008,-1.7))

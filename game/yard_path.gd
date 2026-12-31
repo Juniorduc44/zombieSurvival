@@ -64,7 +64,7 @@ func _solid(n):
 func cell(pos):
 	var c=Vector2i(roundi(pos.x/STEP),roundi(-pos.z/STEP))
 	var best=INF
-	var result=Vector2i(-1,-1)
+	var result=region.position-Vector2i.ONE
 	for i in range(-2,3):
 		for j in range(-2,3):
 			var k=c+Vector2i(i,j)
@@ -90,7 +90,7 @@ func follow(d,where,dt,speed):
 			target=next
 			var start=cell(pos)
 			points.clear()
-			if start.x>0 and target.x>0:
+			if grid.is_in_boundsv(start) and grid.is_in_boundsv(target):
 				for id in grid.get_id_path(start,target):
 					points.append(world(id))
 				if points.size()>1 and retries==0:

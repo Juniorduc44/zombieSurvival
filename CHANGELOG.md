@@ -1,3 +1,7 @@
+# Experimental v0.8.1h · Unreleased
+
+Show pickup, ammo and equipped-weapon prompts in the house. Block restocks through walls. Randomize the forest group, keep one initial infected in sight of the porch and support routes west of the origin. Preserve v0.8.1g saves on migration.
+
 # Experimental · v0.8.1g
 
 Unofficial experimental release. Alder House opens in a furnished bedroom. Walk through the kitchen, lounge and bathroom, then out to a porch, gravel drive, forest and street on a 100 × 100 m site. The Avigora pistol is on the right nightstand. E collects it when you look at it, and E by the bedroom door restocks ammunition. Up to 20 infected use the existing sight and hearing rules in the side and rear forest. Try the earlier stages with `bash play.sh --phase=1` or `--phase=2`.
