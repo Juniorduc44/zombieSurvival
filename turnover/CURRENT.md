@@ -10,9 +10,15 @@ Turnover 001 remains active. Game checkout `main` at `b204f03` was clean and mat
 
 **Report identification** — Main and the last release both report v0.8.1c. Record the tested Git revision alongside the private F8 export. Check session.jsonl for the new `sight` and `sound` events after reproducing those cues. All three original desktop reports have already been reviewed. Stop after test preparation if there is no new feedback.
 
+## Experimental branch · separate from main
+
+[Visual review](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/README.md) and [test evidence](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/REVIEW.md) at `df51924`. FCC Claude’s v0.8.1f loaded all three assets, but the house overlaps the calibration range and has no collision shapes. The ZIP and fresh checkout both failed save migration. GitHub listed this experimental build as the latest release at review time.
+
+Keep experimental tests on a separate profile. Both v0.8.1e and v0.8.1f use the v0.8.1c save filename. On Linux run `XDG_DATA_HOME="$(mktemp -d)" bash play.sh` from a clean experimental extract. For experimental follow-up read its root start.md and address save isolation first. Review complete, no gameplay edits or release changes. Main's desktop retest is still pending.
+
 ## Baseline
 
-- Latest playable tag **v0.8.1c** at `675ea6b4a4756e0b8c9f6a53050f8885389bb649`. Main also contains unreleased logging, perception and grenade changes. All 18 releases are published. Compare core/version.gd and the last entry in builds.json before relying on this snapshot.
+- Latest mainline tag **v0.8.1c** at `675ea6b4a4756e0b8c9f6a53050f8885389bb649`. Main also contains unreleased logging, perception and grenade changes. The main manifest lists 18 releases. Compare core/version.gd and the last entry in builds.json before relying on this snapshot.
 - Godot 4.8 Standard, Linux x86-64. Target is Pop!_OS. Check local engine availability with `godot --version` or inspect play.sh for discovery and GODOT_BIN. All three v0.8.1 desktop reports identified Intel graphics. The container detected an RTX 4090 Laptop GPU. Game rendering on it remains unverified. Check F2 before assuming the NVIDIA GPU is active. GPU tuning is deferred.
 - [Watch](https://github.com/Juniorduc44/zombieSurvival/blob/main/docs/builds/v0.8.1a.md) isolates perception. [Pursuit](https://github.com/Juniorduc44/zombieSurvival/blob/main/docs/builds/v0.8.1b.md) adds navigation. [Hunt](https://github.com/Juniorduc44/zombieSurvival/blob/main/docs/builds/v0.8.1c.md) adds combat and repeated rounds. [Headless results](https://github.com/Juniorduc44/zombieSurvival/blob/main/docs/testing-v0.8.1.md) were 579, 586 and 611 checks respectively. Desktop feel, sound and camera clearance are still open.
 
