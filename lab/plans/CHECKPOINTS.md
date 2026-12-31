@@ -111,3 +111,14 @@ Commit = This checkpoint commit
 Decision (pass, fail, deferred) = pass
 Next step = FastNoise2
 ```
+
+```text
+Step / time = 9 FastNoise2 / 2026-12-31 18:09 UTC
+Command or action = CMake Release, sample 64 x 64 Simplex twice with seed 198 and cmp
+Expected = Sequence step 9 acceptance criteria
+Observed = Two fields matched byte for byte.
+Exit or check count = See observed result
+Commit = This checkpoint commit
+Decision (pass, fail, deferred) = pass
+Next step = The Forge
+```
