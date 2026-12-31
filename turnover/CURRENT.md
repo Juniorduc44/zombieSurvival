@@ -8,9 +8,9 @@ Source `9362299`, manifest `227658d`. The local archive is dist/Range01_Godot_v0
 
 The fresh extraction passed 1,058 checks in 46 runs and launched in the bedroom under Xvfb with llvmpipe and dummy audio. Nine simulated launcher cases passed. See [render counts and test notes](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/STATUS.md).
 
-**RTX confirmed** — The v0.8.1i desktop log measured 221.8 median FPS, 240.2 peak, 150 ms worst frame. The ten completed uses took 45.5 ms median. See [frame pacing results](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/STATUS.md).
+**Desktop follow-up** — Both v0.8.1i reports confirm the RTX 4090 Laptop GPU. Median FPS held near 221. The new report peaked at 241.4 FPS. Six pistol shots hit, one repeat met cooldown and reload completed. All ten intents reconciled. The slowest completed shot took 132 ms. See [frame pacing results](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/STATUS.md).
 
-**Next action** — Compare bash play.sh --uncapped against a normal launch in the current experimental checkout. The original ZIP lacks that switch. Prioritize reducing full-history save stalls without losing durability. The read-only probe is lab/build/save_cost.gd. Keep operator reports private.
+**Next action** — Profile the full-history save path before changing graphics again. Serialization and checksum alone measured 30.29 ms with 3,016 events in the read-only probe. Preserve durability and history. Both F8 exports lack V-Sync state and launcher arguments. Record the effective sync mode before drawing conclusions about a cap. The checkout supports `bash play.sh --uncapped`. The published ZIP predates that option. Keep operator reports private.
 
 Prioritize the Avigora. The original rifle drop in docs/assets is CC BY-NC and includes display props. Keep it local. Zombie Woman by samsikua is credited in docs/alder-assets.md. The staged sample still has stiff shoulders and the reload lacks a second hand. The bedroom and furnishings need a separate realism pass. Compare desktop numbers before more GPU changes.
 
