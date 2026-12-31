@@ -1,6 +1,6 @@
 # Range 01 · Turnover 001
 
-**Experiment checkpoint** Step 8 · gltfpack · pass. 26440596 to 26312920 bytes. Muzzle retained positive X. No replacement. Next — FastNoise2.
+**Experiment checkpoint** Step 9 · FastNoise2 · pass. Two fields matched byte for byte. Next — The Forge.
 **Status — The experiment sequence is saved and the pistol fix has not started.** No active writer. v0.8.1g stays published. Do not merge into main. Do not enable a new library inside the playable project during the tool probes.
 
 ## Resume point
