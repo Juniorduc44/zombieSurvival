@@ -1,8 +1,8 @@
-# Experimental · v0.8.1g · Unreleased
+# Experimental · v0.8.1g
 
-Alder House opens in a furnished bedroom. Walk through the kitchen, lounge and bathroom, then out to a porch, gravel drive, forest and street on a 100 × 100 m site. Try the earlier stages with `bash play.sh --phase=1` or `--phase=2`.
+Unofficial experimental release. Alder House opens in a furnished bedroom. Walk through the kitchen, lounge and bathroom, then out to a porch, gravel drive, forest and street on a 100 × 100 m site. The Avigora pistol is on the right nightstand. E collects it when you look at it, and E by the bedroom door restocks ammunition. Up to 20 infected use the existing sight and hearing rules in the side and rear forest. Try the earlier stages with `bash play.sh --phase=1` or `--phase=2`.
 
-F6 switches between the house and the range. Return from the depot with L before switching. Experimental progress uses a separate save. See [checks and limitations](lab/STATUS.md).
+F6 switches between the house and the range. Return from the depot with L before switching. Experimental progress uses a separate save. See [the playtest card](docs/builds/v0.8.1g.md) and [checks and limitations](lab/STATUS.md). A desktop session on Intel graphics connected no shots and ran near 18 fps. This is not an official release.
 
 # Unreleased · Hunt sight, hearing and grenades
 

@@ -6,7 +6,7 @@
 
 ## Play with Godot 4.8 Standard
 
-[Download the experimental source ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/refs/heads/experimental.zip), extract it and run `bash play.sh` on Linux. The first launch imports the models and textures. You can also open `project.godot` in Godot. Blender and an asset account are optional authoring tools.
+[Download Range01_Godot_v0.8.1g.zip](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.1g/Range01_Godot_v0.8.1g.zip), extract it and run `bash play.sh` on Linux. This is an unofficial experimental release, in the same sequence as v0.8.1f. The archive includes the import cache. You can also open `project.godot` in Godot 4.8. [Playtest card](docs/builds/v0.8.1g.md). The branch source remains at [experimental.zip](https://github.com/Juniorduc44/zombieSurvival/archive/refs/heads/experimental.zip). Blender and an asset account are optional authoring tools.
 
 | Explore | Command |
 | --- | --- |

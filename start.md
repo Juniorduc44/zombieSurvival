@@ -28,6 +28,21 @@ Before touching any tool or asset, verify it on the system. Check off each item:
 
 Run `bash lab/check_tools.sh` on this host. The five-minute heartbeat in `~/aidata/heartbeat.py` reads [lab/STATUS.md](lab/STATUS.md). Use `--once` for a checkpoint. Local libraries and logs stay outside Git. The full 24-item inventory remains a reference list.
 
+The ten reference tools were checked against Godot 4.8 Standard, GL Compatibility, and Linux x86-64. Installed copies live under `~/aidata/tools/experiments/` and are not part of the playable ZIP.
+
+| ID | Tool | With this playable file | On this machine |
+|---|---|---|---|
+| 01 | Jolt Physics | Already inside Godot 4.8. The project still uses the default physics engine. | No separate download. |
+| 02 | Terrain3D 1.1.0 | Loads in Godot 4.8. Linux library resolves. GL Compatibility is supported by the project. | Unpacked. Not enabled in the game. |
+| 03 | Effekseer for Godot 1.80.7 | `EffekseerEmitter3D` loads in Godot 4.8. Linux library resolves. | Unpacked. Not enabled in the game. |
+| 04 | Voxel Tools GDExtension 1.7 | `VoxelLodTerrain` loads in Godot 4.8. The module build is a custom engine and was not installed. | Extension unpacked. Not enabled in the game. |
+| 05 | Recast Navigation | Godot `NavigationAgent3D` is the compatible interface. The infected still use the half-metre grid. | No separate download. |
+| 06 | Material Maker 1.8 | Offline maps import as ordinary textures. The app itself is Godot 4.7.2. | Linux binary unpacked. |
+| 07 | ozz-animation | No Godot 4.8 build. The infected are not skeletal. | Not installed. |
+| 08 | meshoptimizer / gltfpack 1.3 | Offline glTF optimizer. Godot still imports the result. | `gltfpack` runs. |
+| 09 | FastNoise2 | No drop-in for this project. Godot `FastNoiseLite` is the compatible generator. | Not installed. |
+| 10 | The Forge | A different renderer. It does not load this Godot project. | Not installed. |
+
 **How to assess:** For each tool, confirm (a) it launches headlessly, (b) its license is acceptable for the project, (c) it works offline or with available network. Record results here before proceeding.
 
 ## 03 · BlendKit "Accessory Colors" collection
