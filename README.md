@@ -1,6 +1,6 @@
 # Range 01 · First Contact v0.8.0c
 
-## [Download the latest build · v0.8.0c ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/0501ce68545d1224e0a59875fb29d619e935f895.zip)
+## [Download the latest build · v0.8.0c ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0c/Range01_Godot_v0.8.0c.zip)
 
 [First Contact guide](docs/builds/v0.8.0c.md) · [All 13 versions](#build-history) · [Controls and testing](#playtest)
 
@@ -10,25 +10,27 @@
 
 **First encounter** — Press L, then N, then 4. Sidestep when the infected raises its arm. Press T to repeat.
 
+[GitHub Releases](https://github.com/Juniorduc44/zombieSurvival/releases) · [Publishing guide](docs/publishing.md)
+
 ## Build history
 
-Choose a version number for its guide or **Download ZIP** to get the full game project in one click. These checkpoints were reconstructed from saved builds.
+Choose a version number for its guide or **Download ZIP** to get the full game project in one click. Each ZIP extracts into a matching version folder. On GitHub Releases, choose the file beginning with **Range01_Godot_**. GitHub also lists its own source archives.
 
 | Version guide | Download | What changed |
 |---|---|---|
-| [v0.8.0c](docs/builds/v0.8.0c.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/0501ce68545d1224e0a59875fb29d619e935f895.zip)** | First infected encounter, regional damage and recovery |
-| [v0.8.0b](docs/builds/v0.8.0b.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/4b22a7fdd139ac9a3b2dc0682287374b51f0d8f7.zip)** | Moving trainers and shared body regions |
-| [v0.8.0a](docs/builds/v0.8.0a.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/2d18f9b1954d5416054ae5f736237e732bc0e3bb.zip)** | Ambulance depot and room transitions |
-| [v0.7.7a](docs/builds/v0.7.7a.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/4c5f3c49fc9ed8265be52ac2c16cf056f3cde349.zip)** | Separate A, B and All statistics |
-| [v0.7.7](docs/builds/v0.7.7.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/03c0c32e56f2eca60b9ef1258b9a02d4cc007e56.zip)** | Competitive Diversity in orbit mode |
-| [v0.7.6](docs/builds/v0.7.6.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/80f2f95ee9bf224188b537ae9560388431ceb805.zip)** | Camera perspective, knife alignment and low ammo |
-| [v0.7.5](docs/builds/v0.7.5.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/e433dd2f39e44a282ae85c05cee6fc978e511019.zip)** | Backward agility baseline and ammunition boxes |
-| [v0.7.4](docs/builds/v0.7.4.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/34504ceba3d0730769b76a2f7562bd7601e4041f.zip)** | Directional movement and stance tracking |
-| [v0.7.3](docs/builds/v0.7.3.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/2cd0600c7664a2c111fd6ab6d19cb0c8c44ff915.zip)** | Controls and scoring preview |
-| [v0.7.2](docs/builds/v0.7.2.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/c127af22b8c17cfb1fe52e370fed356a0384de64.zip)** | Combat records and diagnostics |
-| [v0.7.1](docs/builds/v0.7.1.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/13ff9226a5369b2bd1654c3031d13bf129ef6518.zip)** | Weapon handling and sound feedback |
-| [v0.7.0](docs/builds/v0.7.0.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/9811f163e4d0fb5b8714e66526ca2b3cbeca5c8f.zip)** | Anatomical tracking on six stationary targets |
-| [v0.6](docs/builds/v0.6.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/archive/d87ccdcb535c348138e9f436fe64919bae0a88fd.zip)** | Inventory, item identity, firing range and persistent saves |
+| [v0.8.0c](docs/builds/v0.8.0c.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0c/Range01_Godot_v0.8.0c.zip)** | First infected encounter, regional damage and recovery |
+| [v0.8.0b](docs/builds/v0.8.0b.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0b/Range01_Godot_v0.8.0b.zip)** | Moving trainers and shared body regions |
+| [v0.8.0a](docs/builds/v0.8.0a.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0a/Range01_Godot_v0.8.0a.zip)** | Ambulance depot and room transitions |
+| [v0.7.7a](docs/builds/v0.7.7a.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.7.7a/Range01_Godot_v0.7.7a.zip)** | Separate A, B and All statistics |
+| [v0.7.7](docs/builds/v0.7.7.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.7.7/Range01_Godot_v0.7.7.zip)** | Competitive Diversity in orbit mode |
+| [v0.7.6](docs/builds/v0.7.6.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.7.6/Range01_Godot_v0.7.6.zip)** | Camera perspective, knife alignment and low ammo |
+| [v0.7.5](docs/builds/v0.7.5.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.7.5/Range01_Godot_v0.7.5.zip)** | Backward agility baseline and ammunition boxes |
+| [v0.7.4](docs/builds/v0.7.4.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.7.4/Range01_Godot_v0.7.4.zip)** | Directional movement and stance tracking |
+| [v0.7.3](docs/builds/v0.7.3.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.7.3/Range01_Godot_v0.7.3.zip)** | Controls and scoring preview |
+| [v0.7.2](docs/builds/v0.7.2.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.7.2/Range01_Godot_v0.7.2.zip)** | Combat records and diagnostics |
+| [v0.7.1](docs/builds/v0.7.1.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.7.1/Range01_Godot_v0.7.1.zip)** | Weapon handling and sound feedback |
+| [v0.7.0](docs/builds/v0.7.0.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.7.0/Range01_Godot_v0.7.0.zip)** | Anatomical tracking on six stationary targets |
+| [v0.6](docs/builds/v0.6.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.6/Range01_Godot_v0.6.zip)** | Inventory, item identity, firing range and persistent saves |
 
 ## Development gallery
 

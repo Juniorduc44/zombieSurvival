@@ -4,3 +4,5 @@
 range_*.bin*
 session_*.jsonl*
 .env
+
+/dist/
