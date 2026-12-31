@@ -38,7 +38,7 @@ if [[ -z "$engine" || "$("$engine" --version)" != 4.8* ]]; then
     exit 1
 fi
 export GODOT_BIN="$engine"
-if [[ ! -d .godot/imported || -z "$(ls -A .godot/imported 2>/dev/null)" ]]; then
+if [[ ! -d .godot/imported ]] || ! compgen -G ".godot/imported/bedroom.glb-*.scn" >/dev/null; then
     echo "Importing assets (one-time)…"
     "$engine" --headless --path "$PWD" --import >/dev/null 2>&1 || \
         echo 'Asset import failed; expect the calibration range instead.' >&2

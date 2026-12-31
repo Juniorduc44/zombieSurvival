@@ -38,6 +38,7 @@ for hz in 30 60 120; do
     echo "Fixed frame loop at $hz Hz, Godot physics at 60 Hz"
     check live
     check live_hunt
+    check alder
     check perception
 done
 check resupply

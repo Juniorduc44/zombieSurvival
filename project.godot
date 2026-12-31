@@ -2,11 +2,11 @@
 config_version=5
 
 [application]
-config/name="Range 01 v0.8.1f"
+config/name="Range 01 v0.8.1g"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="range01"
 config/features=PackedStringArray("4.8", "GL Compatibility")
-run/main_scene="res://game/range.tscn"
+run/main_scene="res://game/alder/home.tscn"
 
 [display]
 window/size/viewport_width=1440

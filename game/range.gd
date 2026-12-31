@@ -29,7 +29,57 @@ var orbit_yaw=0.0
 var orbit_pitch=0.0
 var view_prop
 var held_prop
+@export var start_home=false
+@export var legacy_overlay=false
 var environment = null
+var house
+const Site=preload("res://game/alder/site.gd")
+
+func at_home():
+	return s.scene_id=="house"
+
+func change_site():
+	var rid=recorder.begin(self,"change_site")
+	var reason=""
+	if outside() or hud.page!="":
+		reason="return_to_range" if outside() else "menu_open"
+	elif not handling.interrupt("transfer") or not checkpoint():
+		reason="checkpoint_failed"
+	if reason!="":
+		recorder.decision(rid,"rejected",reason)
+		recorder.finish_request(rid,"rejected",reason)
+		hud.note("L   Return to range first" if outside() else "Close the menu or check storage")
+		return false
+	recorder.decision(rid,"executed","range" if at_home() else "house")
+	handling.held=false
+	handling.fx.preview([])
+	orbiting=false
+	s.orbit_mode=false
+	if at_home():
+		remove_child(house)
+		add_child(calibration)
+		s.scene_id="range"
+		first_person=false
+		place_player(Vector3.ZERO)
+	else:
+		enter_home()
+	recorder.line("site",{"scene":s.scene_id,"spawn":player.position})
+	recorder.finish_request(rid,"completed",s.scene_id)
+	return true
+
+func enter_home():
+	remove_child(calibration)
+	if house==null:
+		house=Site.new()
+		house.build()
+	add_child(house)
+	s.scene_id="house"
+	first_person=true
+	place_player(Site.SPAWN)
+	yaw=.565
+	pitch=-.178
+	camera()
+	refresh()
 
 func visible_weapon():
 	return view_prop if first_person and not orbiting and is_instance_valid(view_prop) else held_prop
@@ -154,15 +204,15 @@ func _ready():
 	s.session_id=recorder.session
 	add_child(calibration)
 	var floor=room.build(calibration,s)
-	# Keep calibration collision; hide its floor slab so the phase
-	# environment ground reads at floor level.
-	for child in floor.get_children():
-		if child is MeshInstance3D:
-			child.visible=false
-			break
+	# Retain the previous experiment for side-by-side inspection only.
+	if legacy_overlay:
+		environment=_setup_environment()
+		if environment!=null:
+			for child in floor.get_children():
+				if child is MeshInstance3D:
+					child.visible=false
 	depot.portal(calibration)
 	crate(calibration,RACK,PI/2)
-	environment=_setup_environment()
 	add_child(player)
 	player.collision_layer=4
 	player.collision_mask=11
@@ -188,12 +238,16 @@ func _ready():
 	selected=s.d.active if s.d.active!="" else s.held().front() if not s.held().is_empty() else ""
 	ready_for_play=true
 	drill.setup(self)
+	if start_home and not outside():
+		enter_home()
 	camera()
 	refresh()
 	if folder=="user://":
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 		get_tree().auto_accept_quit=false
-		if outside():
+		if at_home():
+			recorder.line("site",{"scene":"house","spawn":player.position})
+		elif outside():
 			hud.note("Recovered interrupted drill    /    N   Choose a route",6)
 		elif recorder.recovered!="":
 			hud.note("Recovered session trace   /   F8 includes the previous log",6)
@@ -242,6 +296,8 @@ func _exit_tree():
 		checkpoint()
 		drill.close()
 		recorder.close_session(s)
+	if is_instance_valid(house) and house.get_parent()==null:
+		house.free()
 	if is_instance_valid(calibration) and calibration.get_parent()==null:
 		calibration.free()
 	if is_instance_valid(yard) and yard.get_parent()==null:
@@ -325,6 +381,9 @@ func _input(event):
 	if event is not InputEventKey or not event.pressed or event.echo or event.alt_pressed:
 		return
 	var k=event.keycode
+	if k==KEY_F6:
+		change_site()
+		return
 	if k==KEY_CTRL:
 		if hud.page=="" and event.location!=KEY_LOCATION_RIGHT:
 			stance(not prone,false)
@@ -361,7 +420,7 @@ func _input(event):
 	elif k==KEY_O and hud.page=="":
 		drill.debug=not drill.debug
 		hud.note("Region overlay   /   "+("ON" if drill.debug else "OFF"))
-	elif k==KEY_L and hud.page=="":
+	elif k==KEY_L and hud.page=="" and not at_home():
 		transfer()
 	elif k==KEY_X and hud.page=="":
 		if orbiting:
@@ -601,7 +660,7 @@ func find_focus():
 	station=-1
 	focus=""
 	hud.marker=Vector2.ZERO
-	if outside():
+	if at_home() or outside():
 		return
 	var points=room.stations.duplicate()
 	var floor_ids=[]
@@ -645,6 +704,8 @@ func perform_action(op):
 	var arg=null
 	if not checkpoint():
 		return false
+	if at_home() and op in ["collect","drop","place"]:
+		return decline(op,"F6   Equipment is in the range")
 	if outside() and op in ["drop","place"]:
 		return decline(op,"Return to the range with L to drop or place items")
 	if op=="collect":
@@ -765,6 +826,9 @@ func refresh():
 		hud.hint="E   Restock all ammunition      /      R   Reload"
 	elif d.active!="" and d.items[d.active].kind<3 and d.items[d.active].ammo==0 and s.Training.available(d,d.items[d.active].kind)==0 and focus=="":
 		hud.hint=ammo_hint()
+	if at_home():
+		hud.scene_status=house.location(player.position)
+		hud.hint=""
 	if equipped!=d.active:
 		if is_instance_valid(view_prop):
 			view_prop.hide()
@@ -917,7 +981,7 @@ func perform_use(uid=""):
 		var t=body.get_meta("target","") if body.has_meta("target") else ""
 		# A visible point from the camera must also have a clear path from the character.
 		var clear=ray(origin,p,1).is_empty()
-		if x.kind==4 and (not outside() or drill.fight==null):
+		if x.kind==4 and not at_home() and (not outside() or drill.fight==null):
 			var centers=drill.centers() if outside() else room.targets
 			for name_key in centers:
 				var center=centers[name_key]
@@ -944,6 +1008,9 @@ func perform_use(uid=""):
 			uid=payload.attack.id
 		else:
 			payload.attack.id=uid
+	if at_home():
+		payload.contacts=[]
+		payload.reason="Free practice"
 	if not commit("use",key,payload,uid):
 		return false
 	var out=s.d.events[s.last_event].outcome
@@ -1018,6 +1085,8 @@ func place_player(where):
 	refresh()
 
 func transfer():
+	if at_home():
+		return false
 	if not handling.interrupt("transfer") or not checkpoint():
 		return false
 	handling.held=false
@@ -1067,6 +1136,8 @@ func crate(parent,p,angle):
 	room.box(box,Vector3(0,1.04,-.05),Vector3(1.65,.32,.08),"29302a")
 
 func at_crate():
+	if at_home():
+		return false
 	var p=BAY if outside() else RACK
 	return focus=="" and station<0 and player.position.distance_to(p)<2.32
 

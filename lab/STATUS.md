@@ -1,3 +1,3 @@
-Stage 0 · Toolchain verified, design approved for experimental development.
-Baseline v0.8.1f fails save isolation and house traversal.
-Next check · Isolate saves, build the bedroom and test spawn and movement.
+Stage 1 · Bedroom passed headless and rendered checks.
+Spawn, camera, solid furniture, window and range round trip verified.
+Next check · House interior, thresholds and fixture placement.

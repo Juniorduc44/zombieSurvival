@@ -239,7 +239,7 @@ U   Path markers      O   Hit regions      T   Repeat      BACKSPACE   Abort to 
 	elif page=="pause":
 		title.text="RANGE   /   01       •       CONTROLS"
 		text="""[color=#ffba53]GET STARTED[/color]
-Turn around with Q and walk up to the equipment wall. Aim at an item and press E.
+F6   House / range     Q   Turn around     E   Collect at the range equipment wall
 E   Restock at ammo crates     R   Reload     Backspace   Return to ready bay\nL   Switch rooms     •     N   Depot drills     T   Repeat     O   Regions     BACKSPACE   Abort
 
 X   Perspective     B   Toggle orbit    RMB + mouse   Steer
@@ -272,6 +272,16 @@ func _draw():
 	var mid=size*.5
 	if page!="":
 		draw_rect(Rect2(Vector2.ZERO,size),Color("060b0e99"))
+	elif game.at_home():
+		draw_rect(Rect2(32,30,248,46),INK)
+		draw_rect(Rect2(32,30,3,46),GOLD)
+		label(Vector2(48,59),"ALDER    /    "+scene_status,16,TEXT)
+		var help="F6   Range      X   View      Esc   Help"
+		if game.s.d.active!="":
+			help=active_text+"    "+rounds+"      F6   Range"
+		draw_rect(Rect2(size.x-420,size.y-72,388,40),INK)
+		label(Vector2(size.x-412,size.y-46),help,15,TEXT,372,HORIZONTAL_ALIGNMENT_CENTER)
+		draw_circle(mid,2,TEXT)
 	else:
 		draw_rect(Rect2(31,29,290,70),INK)
 		draw_rect(Rect2(31,29,4,70),GOLD)

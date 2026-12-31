@@ -1,11 +1,11 @@
-.godot/*
-!.godot/imported/
+.godot/
+*.gd.uid
 *.log
 *.zip
 range_*.bin*
 session_*.jsonl*
 .env
-
+__pycache__/
 /dist/
-
 /logs/
+/docs/images/*.jpg.import
