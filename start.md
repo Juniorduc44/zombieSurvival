@@ -121,6 +121,9 @@ If you are a human or AI looking at the `experimental` branch:
 - [x] Build and verify the bedroom, house and 100 × 100 m yard in sequence. See [checkpoint results](lab/STATUS.md).
 - [x] Test a fresh ZIP, capture both player and inspection views and preserve the [old findings](lab/REVIEW.md).
 - [x] Place the Avigora sidearm on the bedroom nightstand, restock ammunition at the door, and keep up to 20 land infected on the existing sensing rules. See [checkpoint results](lab/STATUS.md).
+- [x] Save the tool-and-pistol sequence in [lab/plans](lab/plans/README.md). Step 0 sidearm check passed, 22 / 0, on `df7b98b`.
+- [ ] Run tool steps 1–10 in [the sequence](lab/plans/00-sequence.md) and record each one in [CHECKPOINTS.md](lab/plans/CHECKPOINTS.md).
+- [ ] Fix the pistol as v0.8.1h only after those notes exist. Keep v0.8.1g published.
 - [ ] On the target desktop, check F2, frame times under the trees, movement through both doorways, footsteps, and the sidearm shot. Record sanitized findings. Keep this build experimental.
 
 [Turnover entry](turnover/START.md) · [Lab operating procedure](lab/SOP.md)

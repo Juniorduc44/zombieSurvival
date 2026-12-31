@@ -1,0 +1,25 @@
+# Checkpoint audit
+
+One block per step from [00-sequence.md](00-sequence.md). Do not leave a hole behind a later pass.
+
+```text
+Step / time = Plan saved / 2026-12-31
+Command or action = Copy the approved sequence into lab/plans and push experimental plus turnover. No gameplay edit.
+Expected = README, 00-sequence.md, and this file exist on experimental. Turnover names this folder.
+Observed = Files added in this commit. Baseline before the commit is df7b98b. Turnover before the commit is 58f7f79.
+Exit or check count = Not a test step.
+Commit = This commit.
+Decision (pass, fail, deferred) = pass
+Next step = Step 0 baseline is recorded below. Tool step 1 has not started.
+```
+
+```text
+Step / time = 0 Baseline / 2026-12-31
+Command or action = godot --headless --fixed-fps 60 --path . --script res://tests/sidearm.gd
+Expected = CHECKS line with 0 failed on experimental at df7b98b or a descendant that still contains v0.8.1g.
+Observed = CHECKS 22 passed / 0 failed. HEAD was df7b98b. v0.8.1g remains the published ZIP.
+Exit or check count = 22 passed / 0 failed
+Commit = df7b98b
+Decision (pass, fail, deferred) = pass
+Next step = Step 1 Jolt probe in a disposable copy. The game project stays on default physics.
+```
