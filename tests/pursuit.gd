@@ -12,6 +12,7 @@ func run():
 		var m=d.mind
 		var p=Vector3(24,0,-26) if trial==0 else Vector3(38,0,-40) if trial==1 else Vector3(19,0,-32)
 		g.player.position=p
+		g.body.sync(0)
 		g.player.force_update_transform()
 		await physics_frame
 		m.sound(d,"Rifle",p)
@@ -26,6 +27,7 @@ func run():
 		test("Route %d reaches player without crossing a wall"%trial,passed and d.npc.position.distance_to(p)<.86,[d.npc.position,m.state,m.nav.retries])
 		if trial==2:
 			g.player.position=Vector3(19,0,-22)
+			g.body.sync(0)
 			g.player.force_update_transform()
 			await physics_frame
 			await physics_frame
@@ -36,11 +38,13 @@ func run():
 	press(KEY_T)
 	for i in 180:d.tick(dt)
 	g.player.position=Vector3(19,0,-30)
+	g.body.sync(0)
 	g.player.force_update_transform()
 	await physics_frame
 	for i in 35:d.tick(dt)
 	var last=d.mind.memory
-	g.player.position=Vector3(6,0,-36)
+	g.player.position=Vector3(2,0,-30)
+	g.body.sync(0)
 	g.player.force_update_transform()
 	await physics_frame
 	await physics_frame

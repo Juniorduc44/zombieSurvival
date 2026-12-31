@@ -10,6 +10,7 @@ const LINE="d4cda8"
 var root
 var beacon
 var glow
+var sun:DirectionalLight3D
 
 func portal(parent):
 	for n in 14:
@@ -46,13 +47,13 @@ func build(parent):
 	env.ambient_light_energy=.54
 	world.environment=env
 	root.add_child(world)
-	var key=DirectionalLight3D.new()
-	key.rotation_degrees=Vector3(-42,-31,0)
-	key.light_color=Color("ffe8c5")
-	key.light_energy=1.1
-	key.shadow_enabled=true
-	key.directional_shadow_max_distance=72
-	root.add_child(key)
+	sun=DirectionalLight3D.new()
+	sun.rotation_degrees=Vector3(-42,-31,0)
+	sun.light_color=Color("ffe8c5")
+	sun.light_energy=1.1
+	sun.shadow_enabled=true
+	sun.directional_shadow_max_distance=72
+	root.add_child(sun)
 	solid(root,Vector3(24,-.12,-30),Vector3(49,.24,61),"63696a")
 	for x in [-.15,48.15]:
 		block(x,30,.3,60,3,"838c89")

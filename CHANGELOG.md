@@ -1,3 +1,11 @@
+# Unreleased · Hunt sight
+
+Once spotted, you must be both fully behind cover and beyond your current stance range to break contact. Close cover hides movement and blocks new strikes. The infected remembers your last known position and can still hear you. After contact breaks, approach within its forward view and normal range to be seen again.
+
+Standing reaches 18 m and crouching 13 m. Crawling in daylight or lying in direct sun reaches 10.4 m. Lying still in shade or going prone with the sun off reaches 8 m. Sight samples the centres and corners of 19 animated body regions. Narrow gaps between samples can still hide a sliver of the player.
+
+Godot 4.8 passed 626 headless checks. Desktop testing of cover edges and perceived detection timing remains open.
+
 # Range 01 · v0.8.1c — Hunt
 
 One infected can spot you, investigate a sound, follow you around cover and attack from a new angle. A dodge buys time. A kill or death triggers a fresh round after five seconds.

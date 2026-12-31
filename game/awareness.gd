@@ -58,16 +58,60 @@ func foot(d,meters,category):
 		noise_m=fmod(noise_m,.75)
 		sound(d,category,d.g.player.position)
 
+const STANDING=18.0
+const CROUCHED=13.0
+const PRONE_DAY=CROUCHED*.8
+const PRONE_DARK=8.0
+var exposed=""
+var reach=0.0
+var distance_m=0.0
+
+func sight_range(g):
+	if not g.prone:
+		return CROUCHED if g.crouched else STANDING
+	var sun=g.depot.sun
+	if not sun.is_visible_in_tree() or sun.light_energy<=0:
+		return PRONE_DARK
+	var motion=g.player.get_position_delta()
+	if Vector2(motion.x,motion.z).length()>.00001:
+		return PRONE_DAY
+	# Stationary in daylight gets concealment only in full shade.
+	for zone in g.body.zones.values():
+		var point=zone.b.global_position
+		if g.ray(point,point+sun.global_basis.z*80,1).is_empty():
+			return PRONE_DAY
+	return PRONE_DARK
+
+func visible_region(g,eye):
+	# Check all animated hit regions. Try centres first, then extremities
+	# for a partially exposed head, hand, foot or other body part.
+	for name in g.body.zones:
+		var region=g.body.zones[name]
+		if g.ray(eye,region.b.global_position,1).is_empty():
+			return name
+	for name in g.body.zones:
+		var region=g.body.zones[name]
+		var frame=region.b.global_transform
+		var half=region.cs.shape.size*.5
+		for i in 8:
+			var corner=Vector3(1 if i&1 else -1,1 if i&2 else -1,1 if i&4 else -1)
+			if g.ray(eye,frame*(half*corner),1).is_empty():
+				return name
+	return ""
+
 func sight(d):
 	var actor=d.npc
-	var eye=actor.position+Vector3.UP*1.58
-	var p=d.g.player.position+Vector3.UP*d.g.eye_height()
-	var offset=p-eye
-	var flat=Vector3(offset.x,0,offset.z)
-	var reach=8.0 if d.g.prone else 13.0 if d.g.crouched else 18.0
-	if offset.length()>reach or (flat.length()>1.25 and (-actor.basis.z).dot(flat.normalized())<.5):
-		return false
-	return d.g.ray(eye,p,1).is_empty()
+	var flat=d.g.player.position-actor.position
+	flat.y=0
+	distance_m=flat.length()
+	reach=sight_range(d.g)
+	exposed=""
+	if not seen:
+		if distance_m>reach or (distance_m>1.25 and (-actor.basis.z).dot(flat.normalized())<.5):
+			return false
+	exposed=visible_region(d.g,actor.position+Vector3.UP*1.58)
+	# Nearby cover retains contact, never live coordinates or strike permission.
+	return exposed!="" or (seen and distance_m<=reach)
 
 func face(d,pos,dt):
 	var v=pos-d.npc.position
@@ -75,15 +119,20 @@ func face(d,pos,dt):
 		d.npc.rotation.y=rotate_toward(d.npc.rotation.y,atan2(-v.x,-v.z),dt*3.8)
 
 func sense(d,dt):
+	var prior=seen
+	var was_visible=exposed!=""
 	seen=sight(d)
+	var visible=exposed!=""
+	if prior!=seen or was_visible!=visible:
+		d.g.recorder.line("sight",{"prior":prior,"contact":seen,"region":exposed,"distance_m":distance_m,"range_m":reach})
 	var heard=hearing_delay>0
 	hearing_delay=maxf(0.0,hearing_delay-dt)
-	if seen or heard:
+	if visible or heard:
 		blind=0
-		memory=d.g.player.position if seen else audio_pos
+		memory=d.g.player.position if visible else audio_pos
 		memory.y=0
 		var loud=heard and HEARING[source]>=30
-		if seen:
+		if visible:
 			alert=minf(1,alert+dt*(.75 if d.g.prone else 1.2 if d.g.crouched else 2.3))
 		if loud or active_alert:
 			alert=1
@@ -91,6 +140,8 @@ func sense(d,dt):
 			transition(d,"alert",source if heard else "sight")
 		else:
 			transition(d,"suspicious",source if heard else "sight")
+	elif seen:
+		blind=0
 	else:
 		blind+=dt
 		alert=maxf(0,alert-dt*.4)
@@ -130,7 +181,7 @@ func tick(d,dt):
 	delta.y=0
 	if state!="search":
 		searching=0
-	if seen and active_alert and delta.length()<=.85:
+	if exposed!="" and active_alert and delta.length()<=.85:
 		d.face_player()
 		d.fight.strike(d)
 		return
