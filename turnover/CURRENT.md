@@ -1,6 +1,6 @@
 # Range 01 · Turnover 001
 
-**Experiment checkpoint** Step 9 · FastNoise2 · pass. Two fields matched byte for byte. Next — The Forge.
+**Experiment checkpoint** Step 10 · The Forge · deferred. Reference cloned. No CodeLite or X11 development headers. Linux sample deferred. Runtime unchanged. Next — v0.8.1h gameplay.
 **Status — The experiment sequence is saved and the pistol fix has not started.** No active writer. v0.8.1g stays published. Do not merge into main. Do not enable a new library inside the playable project during the tool probes.
 
 ## Resume point
