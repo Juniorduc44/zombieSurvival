@@ -67,3 +67,14 @@ Commit = This checkpoint commit
 Decision (pass, fail, deferred) = pass
 Next step = navigation comparison
 ```
+
+```text
+Step / time = 5 NavigationAgent3D / 2026-12-31 18:05 UTC
+Command or action = Bake around 6 m box, walk agent and query yard grid
+Expected = Sequence step 5 acceptance criteria
+Observed = Both routed around box. 33 grid cells, agent detour 3.75 m and end error under 0.2 m.
+Exit or check count = See observed result
+Commit = This checkpoint commit
+Decision (pass, fail, deferred) = pass
+Next step = Material Maker
+```
