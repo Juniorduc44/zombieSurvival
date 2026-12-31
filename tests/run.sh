@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Range 01 v0.1, isolated profiles only
+set -euo pipefail
+cd "$(dirname "$0")/.."
+engine="${GODOT_BIN:-godot}"
+check() {
+    local output
+    output="$(timeout 90 "$engine" --headless --path . --script "res://tests/$1.gd" -- "${@:2}" 2>&1)" || { printf '%s\n' "$output"; exit 1; }
+    printf '%s\n' "$output"
+    if grep -Eq 'ERROR:|^FAIL ' <<<"$output" || ! grep -q 'CHECKS .* passed / 0 failed' <<<"$output"; then exit 1; fi
+}
+identity() {
+    check identity
+    local id="restart_${RANDOM}_$$_${RANDOM}"
+    for phase in before after verify; do check restart "$id" "$phase"; done
+}
+identity
+check range
+check weapons
+identity
+check range

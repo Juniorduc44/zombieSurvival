@@ -1,0 +1,434 @@
+extends Node3D
+# v0.2 | game controller
+const Store=preload("res://core/store.gd")
+var s=Store.new()
+var recorder=preload("res://core/recorder.gd").new()
+var room=preload("res://game/facility.gd").new()
+var hud=preload("res://game/hud.gd").new()
+var player=CharacterBody3D.new()
+var cam=Camera3D.new()
+var actor
+var rig
+var folder="user://"
+var ready_for_play=false
+var selected=""
+var focus=""
+var station=-1
+var yaw=0.0
+var pitch=-.038
+var aiming=false
+var gait=0.0
+var unflushed=0.0
+var interval=0.0
+var pose_interval=0.0
+var last_pose=[]
+var held_prop
+var equipped=""
+var last_export=""
+var previous_drive=Vector2.ZERO
+var was_running=false
+var flash_left=0.0
+
+func _ready():
+	if not s.open(folder+"range_v1.bin"):
+		var err=Label.new()
+		err.text="  PROFILE ERROR    "+s.error+"\n  "+ProjectSettings.globalize_path(s.path)
+		add_child(err)
+		push_error(err.text)
+		return
+	recorder.start(s,folder)
+	room.build(self,s)
+	add_child(player)
+	player.collision_layer=4
+	player.collision_mask=3
+	var shape=CollisionShape3D.new()
+	shape.shape=CapsuleShape3D.new()
+	shape.shape.radius=.33
+	shape.shape.height=1.86
+	shape.position.y=.935
+	player.add_child(shape)
+	actor=room.group(player)
+	rig=room.operator_body(actor)
+	add_child(cam)
+	cam.current=true
+	cam.near=.045
+	cam.far=65
+	var layer=CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(hud)
+	hud.setup(self)
+	selected=s.d.active if s.d.active!="" else s.held().front() if not s.held().is_empty() else ""
+	ready_for_play=true
+	camera()
+	refresh()
+	if folder=="user://":
+		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+		get_tree().auto_accept_quit=false
+		hud.note("Q   Turn to equipment      /      WASD   Move      /      E   Collect",6)
+		print("Range 01 v",Store.BUILD,"  •  Local records ",ProjectSettings.globalize_path(folder))
+
+func _notification(what):
+	if not ready_for_play:
+		return
+	if what==NOTIFICATION_WM_CLOSE_REQUEST:
+		exit_range()
+	elif what==NOTIFICATION_APPLICATION_FOCUS_OUT and folder=="user://" and hud.page=="":
+		menu("pause")
+
+func exit_range():
+	if checkpoint():
+		recorder.line("quit",{"seq":s.d.seq})
+		get_tree().quit()
+	else:
+		hud.note("Cannot save distance. Check available disk space.")
+
+func _exit_tree():
+	if ready_for_play:
+		checkpoint()
+		recorder.line("end",{"seq":s.d.seq})
+		recorder.file=null
+
+func commit(op:String,key="",arg=null,uid=""):
+	var ok=s.act(op,key,arg,uid)
+	recorder.line(op,{"committed":ok,"id":s.last_event if ok else uid,"item":key,"seq":s.d.seq,"reason":s.error,"position":player.position,"yaw":yaw,"pitch":pitch})
+	if not ok:
+		hud.note(s.error)
+	return ok
+
+func checkpoint():
+	if unflushed>0:
+		if not commit("move","",unflushed):
+			return false
+		unflushed=0.0
+	interval=0.0
+	return true
+
+func item_label(key):
+	if not s.d.items.has(key):
+		return "Empty"
+	var x=s.d.items[key]
+	return s.d.catalog[x.model].name+"  /  "+s.slot_name(x.origin)
+
+func menu(which,key=""):
+	checkpoint()
+	aiming=false
+	hud.show_page(which,key)
+	recorder.line("panel",{"page":which,"item":key})
+	if folder=="user://":
+		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if which=="" else Input.MOUSE_MODE_VISIBLE
+	refresh()
+
+func choose(iid):
+	if s.held().has(iid):
+		selected=iid
+		recorder.line("select",{"item":iid})
+		if hud.page=="inventory":
+			hud.render_page()
+		refresh()
+
+func _input(event):
+	if not ready_for_play:
+		return
+	if event is InputEventMouseMotion and hud.page=="":
+		var sensitivity=.00165 if aiming else .0031
+		yaw-=event.relative.x*sensitivity
+		pitch=clampf(pitch-event.relative.y*sensitivity,-1.15,.89)
+		return
+	if event is InputEventMouseButton and hud.page=="":
+		mouse_action(event)
+		return
+	if event is not InputEventKey or not event.pressed or event.echo or event.ctrl_pressed or event.alt_pressed:
+		return
+	var k=event.keycode
+	if k==KEY_ESCAPE:
+		menu("pause" if hud.page=="" else "")
+	elif k==KEY_F10:
+		exit_range()
+	elif k==KEY_F8:
+		checkpoint()
+		last_export=recorder.export_zip(s)
+		hud.note("Export failed" if last_export=="" else last_export.get_file()+"    /    F9  Open folder",6)
+		print("Playtest: ",last_export)
+	elif k==KEY_F9:
+		if folder=="user://":
+			OS.shell_open(ProjectSettings.globalize_path(folder))
+	elif k in [KEY_TAB,KEY_F3,KEY_I]:
+		var which={KEY_TAB:"stats",KEY_I:"inventory",KEY_F3:"diagnostics"}[k]
+		var key=hud.picked if hud.page=="inspect" else focus if focus!="" and hud.page=="" else selected
+		menu("" if hud.page==which else which,key)
+	elif hud.page=="" or hud.page=="inventory":
+		match k:
+			KEY_Q:
+				if hud.page=="":
+					yaw+=PI
+					pitch=-.06
+					recorder.line("turn")
+			KEY_E:
+				if hud.page=="":
+					action("collect")
+			KEY_F: action("inspect")
+			KEY_G: action("drop")
+			KEY_R: action("place")
+			KEY_ENTER: action("equip")
+			_: weapons_key(k)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+func _physics_process(dt):
+	if not ready_for_play or hud.page!="":
+		return
+	if flash_left>0:
+		flash_left-=dt
+		if flash_left<=0:
+			for dot in room.silhouettes.values():
+				dot.material_override=room.mat("ba6230")
+	var dir=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
+	drive(dir,Input.is_key_pressed(KEY_SHIFT),dt)
+	camera()
+	find_focus()
+	refresh()
+	pose_interval+=dt
+	if pose_interval>=.25:
+		var pose=[player.position,yaw,pitch,aiming]
+		if last_pose!=pose:
+			recorder.line("pose",{"values":pose})
+			last_pose=pose
+		pose_interval=0
+
+func drive(dir:Vector2,sprint:bool,dt:float):
+	if dir!=previous_drive or sprint!=was_running:
+		recorder.line("movement_input",{"direction":dir,"shift":sprint})
+		previous_drive=dir
+		was_running=sprint
+	var motion=Vector3(dir.x,0,dir.y).normalized().rotated(Vector3.UP,yaw)
+	player.velocity=motion*(1.78 if aiming else 5.35 if sprint else 2.72)
+	player.velocity.y=-1.7
+	var start=player.position
+	player.move_and_slide()
+	var meters=Vector2(player.position.x-start.x,player.position.z-start.z).length()
+	if dir!=Vector2.ZERO and meters>0.000001 and meters<=5.4*dt+.002:
+		unflushed+=meters
+		gait+=meters*PI/.75
+	interval+=dt
+	if interval>=2.0:
+		checkpoint()
+	var stride=sin(gait)*.44 if meters>.00001 and dir!=Vector2.ZERO else 0.0
+	for j in 2:
+		var step=stride if j==0 else -stride
+		rig.legs[j].rotation.x=step
+		rig.arms[j].rotation.x=-step*.7 if s.d.active=="" else 1.045+(pitch*.72)
+		rig.arms[j].rotation.y=0 if s.d.active=="" else (-.64 if j==0 else .033)
+	if is_instance_valid(held_prop) and equipped!="":
+		var grip=rig.arms[1]
+		held_prop.basis=grip.basis.inverse()*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.UP,PI*.5)
+		var k=s.d.items[equipped].kind
+		var offset=Vector3(.0,.07,-.068) if k<=2 else Vector3(0,0,-.079) if k==3 else Vector3.ZERO
+		held_prop.position=Vector3(0,-.513,-.158)+grip.basis.inverse()*Basis(Vector3.RIGHT,pitch)*offset
+	rig.torso.position.y=1.02+abs(stride)*.051
+	actor.rotation.y=yaw
+
+func ray(start:Vector3,end:Vector3,layers=3):
+	var q=PhysicsRayQueryParameters3D.create(start,end,layers)
+	return get_world_3d().direct_space_state.intersect_ray(q)
+
+func camera():
+	cam.rotation=Vector3(pitch,yaw,0)
+	var pivot=player.position+Vector3.UP*1.635
+	var shoulder=pivot+cam.basis.x*(.41 if aiming else .60)
+	var obstruction=ray(pivot,shoulder)
+	if not obstruction.is_empty():
+		shoulder=obstruction.position-cam.basis.x*.085
+	var ideal=shoulder+cam.basis.z*(1.25 if aiming else 2.38)
+	var hit=ray(shoulder,ideal)
+	cam.position=ideal if hit.is_empty() else hit.position-cam.basis.z*.13
+	cam.fov=46 if aiming else 68
+	actor.visible=cam.position.distance_to(pivot)>.68
+
+func in_reach(pos:Vector3) -> bool:
+	return (player.position+Vector3.UP*1.12).distance_to(pos)<=2.56
+
+func find_focus():
+	var best=.955
+	station=-1
+	focus=""
+	hud.marker=Vector2.ZERO
+	var points=room.stations.duplicate()
+	var floor_ids=[]
+	for x in s.d.items.values():
+		if x.world!=null:
+			floor_ids.append(x.id)
+			points.append(x.world+Vector3.UP*.07)
+	for n in points.size():
+		var p=points[n]
+		if not in_reach(p):
+			continue
+		var score=-cam.basis.z.dot(cam.position.direction_to(p))
+		if score<best or not ray(cam.position,p,1).is_empty():
+			continue
+		best=score
+		station=n if n<23 else -1
+		focus=s.at(s.d.slots[n].id) if n<23 else floor_ids[n-23]
+		hud.marker=cam.unproject_position(p)
+
+func decline(op,why):
+	recorder.line(op,{"committed":false,"reason":why})
+	hud.note(why)
+	return false
+
+func action(op):
+	var key=selected
+	var arg=null
+	checkpoint()
+	if op=="collect":
+		key=focus
+		if key=="":
+			return decline(op,"Face a nearby item")
+		arg=s.d.items[key].location
+	elif op=="inspect" and hud.page!="inventory" and focus!="":
+		key=focus
+	elif op=="drop":
+		arg=player.position
+		arg.y=0
+		var base=arg
+		for angle in [0,.62,-.62,1.17,-1.17,2.17,-2.17,PI]:
+			var spot=base+Vector3.FORWARD.rotated(Vector3.UP,yaw+angle)*1.12
+			if not s.legal_floor(spot) or not ray(base+Vector3.UP*.6,spot+Vector3.UP*.1).is_empty():
+				continue
+			var clear=true
+			for x in s.d.items.values():
+				if x.world!=null and x.world.distance_to(spot)<.6:
+					clear=false
+			for p in room.targets.values():
+				if Vector2(p.x-spot.x,p.z-spot.z).length()<.85:
+					clear=false
+			if clear:
+				arg=spot
+				break
+		if arg==base:
+			return decline(op,"Step onto open floor")
+	elif op=="place" and key!="":
+		var n=station if station>=0 else s.slot(s.d.items[key].origin)
+		if not in_reach(room.stations[n]):
+			return decline(op,"Move closer to the storage slot")
+		arg=s.d.slots[n].id
+	if not commit(op,key,arg):
+		return false
+	if op=="inspect":
+		menu("inspect",key)
+		return true
+	if op=="collect":
+		selected=key
+		if s.d.items[key].kind<=4:
+			commit("equip",key)
+		hud.note("Collected    /    "+item_label(key))
+	elif op in ["drop","place"]:
+		selected=s.d.active if s.d.active!="" else s.held().front() if not s.held().is_empty() else ""
+		hud.note(s.d.events[s.last_event].type.capitalize()+"    /    "+item_label(key))
+		if op=="drop":
+			var delta=arg-player.position
+			yaw=atan2(-delta.x,-delta.z)-.44
+			pitch=-.96
+	elif op=="equip":
+		hud.note("Equipped    /    "+item_label(key))
+	room.sync()
+	camera()
+	find_focus()
+	refresh()
+	if hud.page=="inventory":
+		hud.render_page()
+	return true
+
+func refresh():
+	var d=s.d
+	hud.scene_status="ISSUE AREA" if player.position.z>2 else "FIRING LINE" if player.position.z> -1 else "DOWNRANGE"
+	hud.numbers="PACK   %02d / 23       %.1f m       ~%d steps"%[s.held().size(),d.stats.meters+unflushed,int((d.stats.meters+unflushed)/d.stats.stride)]
+	hud.active_text=item_label(d.active) if d.active!="" else "Hands free"
+	hud.rounds="Q   Turn around"
+	if d.active!="":
+		var x=d.items[d.active]
+		hud.rounds="%02d  /  %02d       T   Refill"%[x.ammo,d.catalog[x.model].cap] if x.kind<3 else "Reusable trainer"
+	if focus!="":
+		hud.hint=item_label(focus)+"      E   Collect      F   Inspect"
+	elif station>=0:
+		hud.hint=s.d.slots[station].name+"   Empty     /     R   Place   "+item_label(selected)
+	elif selected!="":
+		hud.hint="Selected    "+item_label(selected)+"      G   Drop      I   Pack" if not aiming else ""
+	else:
+		hud.hint="Find the equipment behind booth 02    /    Q   Turn around"
+	if equipped!=d.active:
+		equipped=d.active
+		if is_instance_valid(held_prop):
+			held_prop.hide()
+			held_prop.queue_free()
+		if equipped!="":
+			held_prop=room.prop(rig.arms[1],d.items[equipped].kind)
+			held_prop.position=Vector3(0,-.513,-.158)
+			held_prop.basis=rig.arms[1].basis.inverse()*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.UP,PI*.5)
+
+func mouse_action(e):
+	if e.button_index==MOUSE_BUTTON_RIGHT:
+		aiming=e.pressed
+		recorder.line("aim",{"on":aiming})
+		camera()
+	elif e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+		use_active()
+	elif e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		switch(-1,1 if e.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1)
+
+func weapons_key(k):
+	if k>=KEY_1 and k<=KEY_5:
+		switch(k-KEY_1,1)
+	elif k==KEY_T:
+		if commit("refill",s.d.active):
+			hud.note("Training rounds restored")
+			refresh()
+
+func switch(kind,step):
+	var choices=[]
+	for id in s.held():
+		var k=s.d.items[id].kind
+		if k<=4 and (kind==k or kind==-1):
+			choices.append(id)
+	if choices.is_empty():
+		return decline("equip","Collect this weapon first")
+	var n=choices.find(s.d.active)
+	selected=choices[posmod(n+step,choices.size())] if n!=-1 else choices[0]
+	return action("equip")
+
+func use_active(uid=""):
+	var key=s.d.active
+	if key=="":
+		return decline("use","Collect a weapon at the rear wall")
+	var x=s.d.items[key]
+	var origin=player.position+Vector3.UP*1.45
+	var start=cam.position
+	var hit=ray(start,start-cam.basis.z*55)
+	var affected=[]
+	if not hit.is_empty():
+		var p=hit.position
+		var body=hit.collider
+		var t=body.get_meta("target","") if body.has_meta("target") else ""
+		# A visible point from the camera must also have a clear path from the character.
+		var clear=ray(origin,p,1).is_empty()
+		if x.kind==4:
+			if clear or origin.distance_to(p)<2.0 or ray(origin,p+hit.normal*.08,1).is_empty():
+				for name_key in room.targets:
+					var center=room.targets[name_key]
+					if p.distance_to(center)<=4.3 and ray(p+hit.normal*.05,center,1).is_empty():
+						affected.append(name_key)
+		elif clear and t!="" and (x.kind!=3 or origin.distance_to(p)<=1.65):
+			affected.append(t)
+	if not commit("use",key,affected,uid):
+		return false
+	var out=s.d.events[s.last_event].outcome
+	if out.hit:
+		hud.hit_timer=.21
+		flash_left=.32
+		for t in affected:
+			room.silhouettes[t].material_override=room.mat("+ffda83")
+		hud.note("HIT    /    %d target%s    ·    %d points"%[affected.size(),"" if affected.size()==1 else "s",out.damage],.82)
+	else:
+		hud.note("MISS",.54)
+	refresh()
+	return true
