@@ -1,4 +1,4 @@
-# Range 01 · Turnover 002
+# Range 01 · Turnover 001
 
 **Status — Awaiting the first desktop playtest of v0.8.1.** Branch main. No active writer. Next route is [SETUP](SETUP.md) on a new PC, otherwise [PLAYTEST](PLAYTEST.md). The next session should prepare the test, then review the player's feedback when available. Ask for approval before starting the next milestone.
 
@@ -22,6 +22,6 @@ Functionality first. Competitive Diversity includes everyday actions. Count actu
 
 ## Resume point
 
-Turnover workflow v2.0 replaces the previous two-file process. Gameplay is unchanged. No local desktop results for v0.8.1 have been supplied. Success means the local baseline is identified and the player has a runnable Hunt test with instructions for exporting evidence. Once a report arrives use [DIAGNOSE](DIAGNOSE.md). No changes to published builds or online services are pending.
+One package covers all 18 builds through v0.8.1c. The turnover branch holds the live package. Game work stays on main or a task branch. Gameplay is unchanged. No local desktop results for v0.8.1 have been supplied. Success means the local baseline is identified and the player has a runnable Hunt test with instructions for exporting evidence. Once a report arrives use [DIAGNOSE](DIAGNOSE.md). No changes to published builds or online services are pending.
 
 [Return to START](START.md)
