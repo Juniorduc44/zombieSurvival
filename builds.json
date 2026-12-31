@@ -146,5 +146,15 @@
       "pursuit"
     ],
     "commit": "fac0000f6840fd5b32e21a5d8c07147eaef012ec"
+  },
+  {
+    "version": "v0.8.1c",
+    "title": "Hunt",
+    "notes": "One infected can spot you, investigate a sound, follow you around cover and attack from a new angle. A dodge buys time. A kill or death triggers a fresh round after five seconds.",
+    "try_first": "Equip the knife with 4. Press L, N, then 5. Walk forward after the countdown. Sidestep the raised arm, turn and counter. Backspace ends the loop.",
+    "images": [
+      "contact81"
+    ],
+    "commit": "675ea6b4a4756e0b8c9f6a53050f8885389bb649"
   }
 ]
