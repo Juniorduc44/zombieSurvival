@@ -1,12 +1,14 @@
-# Range 01 · First Contact v0.8.0c
+# Range 01 · Resupply and close combat v0.8.0d
 
-## [Download the latest build · v0.8.0c ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0c/Range01_Godot_v0.8.0c.zip)
+## [Download the latest build · v0.8.0d ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0d/Range01_Godot_v0.8.0d.zip)
 
-[First Contact guide](docs/builds/v0.8.0c.md) · [All 13 versions](#build-history) · [Controls and testing](#playtest)
+[Resupply and close combat guide](docs/builds/v0.8.0d.md) · [All 14 versions](#build-history) · [Controls and testing](#playtest)
 
 1. Extract the ZIP and open the folder containing `project.godot`.
 2. In **Godot 4.8 Standard**, click **Import**, select `project.godot` and open the project.
 3. Press **F5** to play. On Linux you can also run `bash play.sh` from that folder.
+
+**Restock** — From the range press L, then E at the depot crate. R reloads. F7 shows recent interaction results.
 
 **First encounter** — Press L, then N, then 4. Sidestep when the infected raises its arm. Press T to repeat.
 
@@ -18,6 +20,7 @@ Choose a version number for its guide or **Download ZIP** to get the full game p
 
 | Version guide | Download | What changed |
 |---|---|---|
+| [v0.8.0d](docs/builds/v0.8.0d.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0d/Range01_Godot_v0.8.0d.zip)** | Training crates, repeat knife strikes and F7 history |
 | [v0.8.0c](docs/builds/v0.8.0c.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0c/Range01_Godot_v0.8.0c.zip)** | First infected encounter, regional damage and recovery |
 | [v0.8.0b](docs/builds/v0.8.0b.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0b/Range01_Godot_v0.8.0b.zip)** | Moving trainers and shared body regions |
 | [v0.8.0a](docs/builds/v0.8.0a.md) | **[Download ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.0a/Range01_Godot_v0.8.0a.zip)** | Ambulance depot and room transitions |
@@ -58,7 +61,9 @@ Blender previews of the playable scenes. Lighting and HUD visibility differ in G
 
 ## Playtest
 
-**Start here** — [First Contact playtest card](docs/contact_v0.8.0c.md). Press **L**, then **N**, then **4** for the first infected. **M** inside the drill menu chooses the harmless mannequin. **T** repeats. **Backspace** aborts to safety.
+**Start here** — [Resupply and knife tests](docs/builds/v0.8.0d.md).
+
+[First Contact playtest card](docs/contact_v0.8.0c.md). Press **L**, then **N**, then **4** for the first infected. **M** inside the drill menu chooses the harmless mannequin. **T** repeats. **Backspace** aborts to safety.
 
 This project includes the [depot walkthrough](docs/depot_v0.8.0a.md) and [moving trainer](docs/moving_v0.8.0b.md). The newest playtest card takes precedence over earlier instructions.
 
@@ -70,7 +75,7 @@ I opens your pack. Click a row to select it and Enter to equip. F inspects. G dr
 
 F8 saves a local test ZIP. F9 opens its directory. Check the contents before sharing. A trace includes sampled poses, gameplay commands, local IDs, the profile record and the engine log if available. No upload. The gameplay save is under ~/.local/share/range01 by default.
 
-Run `bash play.sh --test` for the automated test suite in separate local profiles. See docs/tests_v0.8.0c.txt. See CHANGELOG.md for the test total. Automated checks are headless. Test the display and physical controls on your PC.
+Run `bash play.sh --test` for the automated test suite in separate local profiles. See CHANGELOG.md for the test total. Automated checks are headless. Test the display and physical controls on your PC.
 
 ## First drill
 
