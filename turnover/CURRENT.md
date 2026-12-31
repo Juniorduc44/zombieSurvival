@@ -1,6 +1,6 @@
 # Range 01 · Turnover 001
 
-**Experiment checkpoint** Step 3 · Effekseer · deferred. Emitter loaded. Zero bundled effects. Confirmed-hit playback and rejection test deferred. Next — Voxel Tools.
+**Experiment checkpoint** Step 4 · Voxel Tools · pass. Two of two collision rays hit after reload. Next — navigation comparison.
 **Status — The experiment sequence is saved and the pistol fix has not started.** No active writer. v0.8.1g stays published. Do not merge into main. Do not enable a new library inside the playable project during the tool probes.
 
 ## Resume point
