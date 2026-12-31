@@ -14,6 +14,8 @@ Reviewed build **v0.8.1f** at `c6d0e31`. See the [visual review](README.md) and 
 
 ## 02 · Compatibility assessment (do this first)
 
+See [the staged rebuild plan](lab/PLAN.md) for the active tool audit, design and acceptance checks. The verified Blendkit add-on is installed locally. Black Plastic from the collection downloaded via the asset API.
+
 Before touching any tool or asset, verify it on the system. Check off each item:
 
 | Tool | Path | Free? | Open source? | Status |
@@ -22,7 +24,7 @@ Before touching any tool or asset, verify it on the system. Check off each item:
 | Godot 4.8 Standard | `/home/coder/aidata/tools/godot/Godot_v4.8-stable_linux.x86_64` | Yes | Yes | Verified offline with `4.8.stable.official.6b1d9928d`. Main passed 701 checks. Experimental failed save migration. |
 | BlendKit (accessory colors) | https://www.blendkit.com/ | Free plan available | No (proprietary platform) | Assets are free + royalty-free; CLI download requires add-on/browser |
 
-**Environment review** — Godot 4.8 ran headlessly and rendered on a local Xvfb display using Mesa llvmpipe. Blender 5.3.1 launched in background mode. The local colors directory was empty. The 24 entries below are a reference list. Material download, provenance and use still need verification.
+**Environment review** — Godot 4.8 ran headlessly and rendered on a local Xvfb display using Mesa llvmpipe. Blender 5.3.1 launched in background mode. The local colors directory was empty during the review of v0.8.1f. The 24 entries below are a reference list. Verify each imported material individually.
 
 **How to assess:** For each tool, confirm (a) it launches headlessly, (b) its license is acceptable for the project, (c) it works offline or with available network. Record results here before proceeding.
 
