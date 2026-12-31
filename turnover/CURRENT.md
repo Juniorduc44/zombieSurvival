@@ -22,6 +22,9 @@ Functionality first. Competitive Diversity includes everyday actions. Count actu
 
 ## Resume point
 
+Main at `80319d6` passed all 611 headless checks with Godot 4.8 via GODOT_BIN. Blender 5.3.1 also started in background mode. No desktop display was configured. Run `bash play.sh` on a graphical host for the sequence above. No jobs running.
+On main, create logs/.gdignore inside the ignored logs directory to enable local playtest reports. Verified exit ZIP creation and fallback to the profile when the directory is unwritable.
+
 One package covers all 18 builds through v0.8.1c. The turnover branch holds the live package. Game work stays on main or a task branch. Gameplay is unchanged. No local desktop results for v0.8.1 have been supplied. Success means the local baseline is identified and the player has a runnable Hunt test with instructions for exporting evidence. Once a report arrives use [DIAGNOSE](DIAGNOSE.md). No changes to published builds or online services are pending.
 
 [Return to START](START.md)
