@@ -1,6 +1,6 @@
 # Alder House · experimental v0.8.1g
 Source `fe9a5d6` passed 913 checks on a fresh extraction. The graphical stage 3 run passed 45 checks.
-**Experiment checkpoint** Step 6 · Material Maker · pass. Godot export crashed. Blender target produced 2K maps. Resampled albedo and normals and used material roughness 0.85. Three textures imported. Next — ozz-animation.
+**Experiment checkpoint** Step 7 · ozz-animation · pass. Upstream 744eb9d sample loaded skeleton and exited 0. Next — gltfpack.
 Next check · Follow [lab/plans/00-sequence.md](plans/00-sequence.md). Step 0 passed: 22 sidearm checks, 0 failed, at 60 Hz on `df7b98b`. Tool probes and the v0.8.1h pistol fix have not started.
 The previous published build remains v0.8.1f. No release or main merge was made.
 

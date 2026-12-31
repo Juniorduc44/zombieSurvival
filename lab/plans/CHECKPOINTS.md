@@ -89,3 +89,14 @@ Commit = This checkpoint commit
 Decision (pass, fail, deferred) = pass
 Next step = ozz-animation
 ```
+
+```text
+Step / time = 7 ozz-animation / 2026-12-31 18:08 UTC
+Command or action = CMake build load_from_file and run on pab/skeleton.ozz
+Expected = Sequence step 7 acceptance criteria
+Observed = Upstream 744eb9d sample loaded skeleton and exited 0.
+Exit or check count = See observed result
+Commit = This checkpoint commit
+Decision (pass, fail, deferred) = pass
+Next step = gltfpack
+```
