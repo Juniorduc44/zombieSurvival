@@ -1,6 +1,6 @@
 # Range 01 · Turnover 001
 
-**Experiment checkpoint** Step 1 · Jolt · pass. 22 sidearm and 46 Alder checks passed with floor support. Next — Terrain3D.
+**Experiment checkpoint** Step 2 · Terrain3D · pass. After correcting region coordinates, capsule traveled 0.8 m supported in both headless and GL Compatibility runs. Next — Effekseer.
 **Status — The experiment sequence is saved and the pistol fix has not started.** No active writer. v0.8.1g stays published. Do not merge into main. Do not enable a new library inside the playable project during the tool probes.
 
 ## Resume point
