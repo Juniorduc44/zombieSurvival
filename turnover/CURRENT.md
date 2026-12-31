@@ -1,18 +1,16 @@
 # Range 01 · Turnover 001
 
-**Status — Turnover 001 is ready to resume on experimental.** No active writer or running test jobs. Main remains separate at `b204f03`. No release or merge made.
+**Status — Alder House v0.8.1h published as an experimental prerelease.** No active writer. Main remains at `b204f03`. No merge. Preserve the v0.8.1g download.
 
 ## Resume point
 
-The verified experimental branch tip is [c20116e](https://github.com/Juniorduc44/zombieSurvival/commit/c20116e). It records the [step 11 checkpoint](https://github.com/Juniorduc44/zombieSurvival/blob/c20116e/lab/plans/CHECKPOINTS.md). The latest published experimental build is v0.8.1g at `674bca4`. Treat v0.8.1h as source only.
+Use the [v0.8.1h ZIP](https://github.com/Juniorduc44/zombieSurvival/releases/download/v0.8.1h/Range01_Godot_v0.8.1h.zip) from `7475cad`. The manifest commit is `a2c6d78`. Download verification matched the local archive. See [checkpoint records](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/plans/CHECKPOINTS.md) and [tool samples](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/plans/tool-results.md).
 
-Experimental v0.8.1h playable source `90a5312` has the Avigora prompts, wall-safe restock, random forest, porch contact and west-side routing fix. All [tool results](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/plans/tool-results.md) recorded. Effekseer sample and Forge build deferred. No new runtime enabled.
+The fresh extraction passed 1,018 checks in 46 runs and launched in the bedroom on Xvfb using software rendering. The Avigora now has a first-person gloved grip. The release includes pickup prompts, blocked wall restocks, randomized forest spawns, one porch contact and west-side routing.
 
-**Next action** — Run `bash play.sh --test` on experimental. Resolve any failures first. Then follow [step 11](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/plans/00-sequence.md) packaging and clean-extract checks before release. Source v0.8.1h versus published manifest v0.8.1g is expected until then. Preserve the published ZIP. Leave the two legacy test probes, TURNOVER-REPORT.md and private logs untracked.
+**Next action** — Follow the [desktop playtest guide](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/docs/builds/v0.8.1h.md) on the target PC. Check the active weapon, repeated ammo supply, shot sound, porch combat and west-side pursuit. Record F2 renderer and frame times. Compare against the earlier Intel run. Keep F8 reports private. If a new report is available, use [DIAGNOSE](DIAGNOSE.md). Start a later experiment only when the [sequence](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/plans/00-sequence.md) condition is measured.
 
-Full suite 1009/0 before final route fix. After it, sidearm 32/0 each at 30/60/120 and Alder 46/0 at 60. Inspect README captures. Missing first-person hands, actual desktop performance and audible playback remain open. Xvfb closed. See [status](https://github.com/Juniorduc44/zombieSurvival/blob/experimental/lab/STATUS.md).
-
-**Desktop retest** — Check that E equips the Avigora at the right nightstand, the ammo station refills repeatedly from the bedroom side, and the HUD identifies the equipped weapon. Shoot the infected beside the driveway from the porch and verify damage without range score. Check the pistol sound, first-person hand placement and F2 renderer. Compare frame times against the older Intel run.
+Preserve the two local probe scripts and TURNOVER-REPORT.md untracked. No active display or test jobs.
 
 ## Previous reports
 
