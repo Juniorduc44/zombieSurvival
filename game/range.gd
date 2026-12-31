@@ -149,7 +149,10 @@ func _ready():
 	travel.begin(s.d.stats)
 	crawl_gait=travel.crawl_carry*PI/travel.stride
 	recorder.start(s,folder)
-	room.build(self,s)
+	s.session_id=recorder.session
+	add_child(calibration)
+	room.build(calibration,s)
+	depot.portal(calibration)
 	add_child(player)
 	player.collision_layer=4
 	player.collision_mask=3
@@ -165,7 +168,7 @@ func _ready():
 	add_child(cam)
 	cam.current=true
 	cam.near=.045
-	cam.far=65
+	cam.far=135
 	var layer=CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(hud)
@@ -206,6 +209,10 @@ func _exit_tree():
 		handling.interrupt("exit")
 		checkpoint()
 		recorder.close_session(s)
+	if is_instance_valid(calibration) and calibration.get_parent()==null:
+		calibration.free()
+	if is_instance_valid(yard) and yard.get_parent()==null:
+		yard.free()
 
 func commit(op:String,key="",arg=null,uid=""):
 	var ok=s.act(op,key,arg,uid)
@@ -292,7 +299,9 @@ func _input(event):
 		return
 	if k in [KEY_J,KEY_K] and hud.page=="":
 		hud.mode_index=1 if orbiting else 0
-	if k==KEY_X and hud.page=="":
+	if k==KEY_L and hud.page=="":
+		transfer()
+	elif k==KEY_X and hud.page=="":
 		if orbiting:
 			orbit(false)
 		first_person=not first_person
@@ -503,6 +512,8 @@ func find_focus():
 	station=-1
 	focus=""
 	hud.marker=Vector2.ZERO
+	if outside():
+		return
 	var points=room.stations.duplicate()
 	var floor_ids=[]
 	for x in s.d.items.values():
@@ -531,7 +542,11 @@ func action(op):
 	var arg=null
 	if not checkpoint():
 		return false
+	if outside() and op in ["drop","place"]:
+		return decline(op,"Return to the range with L to drop or place items")
 	if op=="collect":
+		if in_reach(depot.RETURN if outside() else depot.ENTRY) and focus=="":
+			return transfer()
 		key=focus
 		if key=="":
 			return decline(op,"Face a nearby item")
@@ -625,6 +640,11 @@ func refresh():
 		hud.hint="Selected    "+item_label(selected)+"      G   Drop      I   Pack" if not aiming else ""
 	else:
 		hud.hint="Find the equipment behind booth 02    /    Q   Turn around"
+	if outside():
+		hud.scene_status=("READY BAY" if player.position.z> -8 else "BAY 03" if player.position.z< -45 else "APRON")+"    /    DEPOT"
+		hud.hint="E   Return to range" if in_reach(depot.RETURN) else "Explore Bay 03      /      L   Return to range"
+	elif focus=="" and station<0 and in_reach(depot.ENTRY):
+		hud.hint="E   Enter ambulance depot"
 	if equipped!=d.active:
 		if is_instance_valid(view_prop):
 			view_prop.hide()
@@ -736,8 +756,9 @@ func use_active(uid=""):
 		# A visible point from the camera must also have a clear path from the character.
 		var clear=ray(origin,p,1).is_empty()
 		if x.kind==4:
-			for name_key in room.targets:
-				var center=room.targets[name_key]
+			var centers={} if outside() else room.targets
+			for name_key in centers:
+				var center=centers[name_key]
 				if p.distance_to(center)<=cfg.radius and ray(p+hit.normal*.05,center,1).is_empty():
 					affected.append({"target":name_key,"zone":"area","meters":origin.distance_to(center)})
 		elif clear and t!="":
@@ -775,4 +796,55 @@ func use_active(uid=""):
 	else:
 		hud.note(reason,.92)
 	refresh()
+	return true
+
+var calibration=Node3D.new()
+var depot=preload("res://game/depot.gd").new()
+var yard
+
+func outside():
+	return s.scene_id=="depot"
+
+func place_player(where):
+	travel.stop()
+	prone=false
+	crouched=false
+	rising=false
+	aiming=false
+	capsule.basis=Basis.IDENTITY
+	capsule.position.y=.935
+	capsule.shape.height=1.86
+	player.velocity=Vector3.ZERO
+	player.position=where
+	yaw=0
+	pitch=-.055
+	orbit_yaw=PI
+	orbit_pitch=-.12
+	actor.rotation.y=0
+	camera()
+	find_focus()
+	refresh()
+
+func transfer():
+	if not handling.interrupt("transfer") or not checkpoint():
+		return false
+	handling.held=false
+	handling.fx.preview([])
+	if outside():
+		remove_child(yard)
+		add_child(calibration)
+		s.scene_id="range"
+		place_player(Vector3(4.8,.006,3.2))
+	else:
+		remove_child(calibration)
+		if yard==null:
+			yard=Node3D.new()
+			add_child(yard)
+			depot.build(yard)
+		else:
+			add_child(yard)
+		s.scene_id="depot"
+		place_player(Vector3(24,.006,-5))
+	recorder.line("transfer",{"scene":s.scene_id,"placement":player.position})
+	hud.note("Municipal EMS   /   Bay 03     •     L returns to range" if outside() else "Calibration range     •     L returns to depot",3)
 	return true

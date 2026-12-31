@@ -203,7 +203,7 @@ func render_page():
 		title.text="RANGE   /   01       •       CONTROLS"
 		text="""[color=#ffba53]GET STARTED[/color]
 Turn around with Q and walk up to the equipment wall. Aim at an item and press E.
-Return to the yellow line. Face the targets and hold the right mouse button to aim.
+L   Switch rooms     •     E   Use east shutter or south return panel
 
 X   Perspective     B   Toggle orbit    RMB + mouse   Steer
 WASD   Move       SHIFT   Sprint       MOUSE   Look       Q   Turn around
@@ -246,7 +246,7 @@ func _draw():
 		draw_rect(Rect2(30,size.y-85,399,57),INK)
 		label(Vector2(48,size.y-51),numbers,17)
 		draw_rect(Rect2(size.x-502,size.y-85,470,57),INK)
-		label(Vector2(size.x-484,size.y-51),"I  Pack   TAB  Stats   J  Combat   K  Moves   ESC  Help",16)
+		label(Vector2(size.x-484,size.y-51),"I  Pack   L  Travel   J  Combat   K  Moves   ESC  Help",16)
 		if game.orbiting:
 			label(Vector2(48,206),"B   ORBIT     /     RMB   Steer" if game.projected!=null else "B   ORBIT     /     Aim outside view",17,GOLD)
 			mid=game.projected if game.projected!=null else Vector2(-100,-100)

@@ -1,3 +1,7 @@
+## v0.8.0a — Depot walkthrough
+
+380 headless checks passed, including five round trips, migration, cover, orbit, and movement accounting. See docs/depot_v0.8.0a.md.
+
 # Range 01 · Phase 01 · 1.03
 
 ## 0.7.0 · Anatomical tracking

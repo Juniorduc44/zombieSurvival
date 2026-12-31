@@ -26,3 +26,4 @@ check ammo
 check views
 identity
 check range
+check depot
