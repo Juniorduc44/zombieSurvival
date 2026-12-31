@@ -7,7 +7,7 @@ static func blank():
 	var result={"tracked_jumps":0,"air_seconds":0.0,"crawl_strokes":0,"directions":Directions.bins(),"unclassified_steps":0,"unclassified_travel":0.0,"regions":{},"preview_base":0.0,"preview_distance":0.0,"preview_total":0.0,"scored_hits":0}
 	for z in Anatomy.parts():
 		result.regions[z]=0
-	for k in ["uses","equips","switches","hits","damage","targets","shots","gun_hits","wasted","aimed","aimed_hits","hip","hip_hits","unknown_aim","unknown_contacts","contacts","areas","heads","hands","legs","feet","reloads","reloaded","refills","interrupts","pickups","recoveries","drops","steps","jumps","crouches","prone_entries"]:
+	for k in ["resupplies","pistol_added","rifle_added","shells_added","uses","equips","switches","hits","damage","targets","shots","gun_hits","wasted","aimed","aimed_hits","hip","hip_hits","unknown_aim","unknown_contacts","contacts","areas","heads","hands","legs","feet","reloads","reloaded","refills","interrupts","pickups","recoveries","drops","steps","jumps","crouches","prone_entries"]:
 		result[k]=0
 	for k in ["seconds","meters","walking","sprinting","crouching","crawling","air","unclassified_m","distance_sum","longest"]:
 		result[k]=0.0
@@ -24,6 +24,11 @@ static func scope(d):
 static func add(m,e):
 	var o=e.outcome
 	match e.type:
+		"resupply":
+			m.resupplies+=1
+			m.pistol_added+=o.added[0]
+			m.rifle_added+=o.added[1]
+			m.shells_added+=o.added[2]
 		"collect":
 			m.pickups+=1
 			m.recoveries+=int(o.recovered)
@@ -124,6 +129,7 @@ static func display(m):
 		coverage+=int(m.regions[k]>0)
 	var text="[color=#ffba53]FIREARM ACCURACY     %s     ·     %d / %d[/color]\n"%[pct(m.accuracy),m.gun_hits,m.shots]
 	text+="Hip    %s   (%d / %d)          Aimed    %s   (%d / %d)          Mode unknown    %d\n"%[pct(m.hip_accuracy),m.hip_hits,m.hip,pct(m.aim_accuracy),m.aimed_hits,m.aimed,m.unknown_aim]
+	text+="Training resupplies %d     Pistol +%d     Rifle +%d     Shells +%d\n"%[m.resupplies,m.pistol_added,m.rifle_added,m.shells_added]
 	text+="Rounds missed   %d       Loaded   %d       Legacy refills   %d       Damage   %.2f\n\n"%[m.wasted,m.reloaded,m.refills,m.damage]
 	text+="[color=#ffba53]XP PREVIEW    %.2f[/color]    ·    %d hits    /    %.2f base    +    %.2f distance\n\n"%[m.preview_total,m.scored_hits,m.preview_base,m.preview_distance]
 	text+="[color=#8dd6bc]DIRECT CONTACTS    %d      ·      %d / 19 REGIONS[/color]\n"%[m.contacts,coverage]

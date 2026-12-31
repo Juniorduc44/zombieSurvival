@@ -23,6 +23,8 @@ func settings():
 	return cfg.models[g.s.d.items[g.s.d.active].kind]
 
 func reset_draw():
+	if reload_id!="":
+		interrupt("equipment_change")
 	queued=false
 	held=false
 	swing=0
@@ -33,7 +35,11 @@ func reset_draw():
 	if draw>0:
 		fx.sound("draw")
 
+var reload_id=""
 func interrupt(why):
+	if reload_id!="":
+		g.recorder.finish_request(reload_id,"cancelled",why)
+		reload_id=""
 	queued=false
 	held=false
 	fx.preview([])
@@ -46,6 +52,22 @@ func interrupt(why):
 	return true
 
 func reload_mag():
+	var rid=g.recorder.begin(g,"reload")
+	g.blocked_reason=""
+	var ok=false
+	if queued or loading>0:
+		g.blocked_reason="already_reloading"
+	else:
+		ok=start_load()
+	if not ok:
+		g.recorder.decision(rid,"rejected",g.blocked_reason)
+		g.recorder.finish_request(rid,"rejected",g.blocked_reason)
+		return false
+	reload_id=rid
+	g.recorder.decision(rid,"queued" if queued else "executed")
+	return true
+
+func start_load():
 	var key=g.s.d.active
 	if key=="" or g.s.d.items[key].kind>2:
 		return g.decline("reload","Equip a firearm first")
@@ -75,7 +97,11 @@ func advance(dt):
 		return
 	if queued and draw<=0:
 		queued=false
-		reload_mag()
+		if start_load():
+			g.recorder.decision(reload_id,"executed")
+		else:
+			g.recorder.finish_request(reload_id,"failed",g.blocked_reason)
+			reload_id=""
 		return
 	var cfg_now=settings()
 	kick=maxf(0,kick-dt*cfg_now.get("recovery",6))
@@ -83,8 +109,12 @@ func advance(dt):
 		loading=maxf(0,loading-dt)
 		if loading==0:
 			if g.commit("reload",load_key):
+				g.recorder.finish_request(reload_id,"completed","loaded",g.s.last_event)
 				fx.sound("lock")
 				g.hud.note("Reload complete",.6)
+			else:
+				g.recorder.finish_request(reload_id,"failed",g.s.error)
+			reload_id=""
 			load_key=""
 
 func trigger():
@@ -95,7 +125,7 @@ func trigger():
 	if k==4 and draw<=0:
 		fx.preview(arc().points)
 	if held and k==1 and auto_mode and cooldown<=0 and loading<=0 and draw<=0:
-		if not g.use_active():
+		if not g.use_active("","auto"):
 			held=false
 
 func direction():

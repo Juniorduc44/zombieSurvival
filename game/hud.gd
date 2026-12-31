@@ -132,7 +132,7 @@ func render_page():
 				if x.kind in [7,8,9]:
 					text+="Rounds in box    %d"%s.Training.units(x)
 					if s.Training.units(x)==0:
-						text+="\nReturn empty box with Z, then collect a replacement with E."
+						text+="\nPress E at an ammo crate to refill all boxes."
 				else:
 					text+="Inventory and inspection only"
 			text+="\n\nFace a matching empty slot and press Z to place your selection."
@@ -161,6 +161,14 @@ func render_page():
 				text+=game.drill.Contact.describe(game.drill.Contact.totals(d,game.recorder.start_seq if scope_index==0 else 0,FILTERS[mode_index],GROUPS[group_index]))
 			text+=Stats.display(line)
 			controls.text="B   A / B / All     Y   Activity    ↑↓ Scope     ←→ Weapon     Scroll   Regions     K   Movement     J   Close"
+	elif page=="interactions":
+		title.text="INTERACTIONS    /    THIS SESSION"
+		var rec=game.recorder
+		var tally=rec.counts
+		text="Attempts %d    Executed %d    Rejected %d    Cancelled %d    Pending %d\n\n"%[tally.intent,tally.executed,tally.rejected,tally.cancelled,rec.pending.size()]
+		for row in rec.recent:
+			text+=row.action.capitalize()+"    "+row.status+"    "+str(row.reason)+"\n"
+		controls.text="Recent 32    /    F8   Export     F7   Close"
 	elif page=="anatomy":
 		title.text="IMPACT HISTORY     /     19 REGIONS"
 		text=preload("res://core/anatomy.gd").table(d)
@@ -230,7 +238,7 @@ U   Path markers      O   Hit regions      T   Repeat      BACKSPACE   Abort to 
 		title.text="RANGE   /   01       •       CONTROLS"
 		text="""[color=#ffba53]GET STARTED[/color]
 Turn around with Q and walk up to the equipment wall. Aim at an item and press E.
-L   Switch rooms     •     N   Depot drills     T   Repeat     O   Regions     BACKSPACE   Abort
+E   Restock at ammo crates     R   Reload     Backspace   Return to ready bay\nL   Switch rooms     •     N   Depot drills     T   Repeat     O   Regions     BACKSPACE   Abort
 
 X   Perspective     B   Toggle orbit    RMB + mouse   Steer
 WASD   Move       SHIFT   Sprint       MOUSE   Look       Q   Turn around
@@ -241,7 +249,7 @@ LEFT CLICK   Use       RIGHT CLICK   Aim       R   Reload       V   Rifle mode
 
 C   Crouch      LEFT CTRL   Prone      SPACE   Jump      H   Damage labels\nJ   Combat record + XP preview       F4   Anatomy
 K   Movement by direction       F2   Performance      P   Screenshot
-TAB   Local records       F3   Diagnostics       F8   Export a local playtest ZIP
+TAB   Local records       F3   Diagnostics       F7   Interactions      F8   Export ZIP
 F9   Open save folder       ESC   Resume       F10   Save and exit
 
 [color=#8dd6bc]All records stay on this device. You decide whether to share a playtest.[/color]"""

@@ -20,6 +20,7 @@ var debug=false
 var goal
 var distance=0.0
 var returning=false
+var intercepted=false
 var result=""
 var last=""
 var marker
@@ -124,6 +125,7 @@ func start(n):
 	last=""
 	distance=0
 	returning=false
+	intercepted=false
 	speed_scale=1
 	timer=3
 	elapsed=0
@@ -247,7 +249,7 @@ func tick(dt):
 		g.recorder.line("anatomy_probe",g.recorder.audit_bodies)
 		return
 	elapsed+=dt
-	if fight!=null and index==3:
+	if fight!=null and (index==3 or intercepted):
 		if fight.stage!="walk":
 			fight.process_attack(self,dt)
 			return
@@ -261,6 +263,14 @@ func tick(dt):
 	distance+=npc.position.distance_to(from)
 	animate(dt)
 	if collision:
+		var player_contact=collision.get_collider()==g.player
+		g.recorder.line("route_contact",{"player":player_contact,"point":collision.get_position(),"route":index,"drill":g.s.context.id})
+		if player_contact and fight!=null:
+			intercepted=true
+			face_player()
+			fight.strike(self)
+			g.hud.note("Intercepted    /    Sidestep or counter",.6)
+			return
 		end("obstruction")
 		return
 	if npc.position.distance_to(goal)<.0001:
@@ -346,3 +356,10 @@ func show_health(h):
 		h.label(Vector2(h.size.x*.5-120,195),"SIDESTEP",20,Color.WHITE,240,HORIZONTAL_ALIGNMENT_CENTER)
 	if fight.flash>.38:
 		h.draw_rect(Rect2(Vector2.ZERO,h.size),red,false,10)
+
+func face_player():
+	var p=g.player.position
+	p.y=npc.position.y
+	if p.distance_to(npc.position)>.01:
+		npc.look_at(p)
+		animate(0)

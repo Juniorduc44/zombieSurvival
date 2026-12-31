@@ -180,7 +180,7 @@ func act(op:String,iid:String="",arg=null,request:String="") -> bool:
 func _apply(op:String,iid:String,arg,uid:String) -> bool:
 	if d.events.has(uid):
 		return reject("Duplicate request")
-	if op not in ["move","encounter"] and not d.items.has(iid):
+	if op not in ["move","encounter","resupply"] and not d.items.has(iid):
 		return reject("No item selected")
 	# Clone mutable records. Prior event records are immutable.
 	var next=d.duplicate()
@@ -196,6 +196,28 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 		e.drill=context.duplicate(true)
 	var out=e.outcome
 	match op:
+		"resupply":
+			if iid!="" or arg!=scene_id or not context.is_empty():
+				return reject("Return to the ready bay first")
+			out.added=[0,0,0]
+			out.issued=[]
+			for box in next.items.values():
+				if box.kind not in [7,8,9]:
+					continue
+				var k=box.kind-7
+				var cap=Training.BOX[k]
+				if box.location!=d.bag:
+					if slot(box.location)<0:
+						continue
+					box.location=d.bag
+					box.owner=d.player
+					box.history.append(d.player)
+					out.issued.append(box.id)
+					out.added[k]+=Training.units(box)
+				out.added[k]+=cap-Training.units(box)
+				box.rounds=cap
+			if out.added==[0,0,0]:
+				return reject("Ammo full or boxes on range floor")
 		"encounter":
 			if iid!="" or context.is_empty() or not arg is Dictionary or not arg.has("result"):
 				return reject("Inactive drill")
@@ -305,7 +327,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 
 # Each checkpoint forks once. Older snapshots are only read, even on failure.
 func open_revision(dir:String) -> bool:
-	var versions=["v1","070","071","072","073","074","075","076","077","077a","080a","080b","080c"]
+	var versions=["v1","070","071","072","073","074","075","076","077","077a","080a","080b","080c","080d"]
 	var i=versions.find(BUILD.replace(".",""))
 	var dest=dir+"range_"+versions[i]+".bin"
 	for n in range(i,-1,-1):

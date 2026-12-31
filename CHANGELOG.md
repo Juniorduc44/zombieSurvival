@@ -1,3 +1,9 @@
+# Range 01 · v0.8.0d — Resupply and close combat
+
+Press E at either training crate between drills. R reloads from reserves. Contact with a moving infected now starts a fight and allows repeated strikes. Press F7 for recent outcomes and F8 to export the trace. Backspace ends a run.
+
+Godot 4.8 headless tests passed 556 checks including the five-click knife regression, two valid hits, resupply, profile migration and request reconciliation. Input tracing covers weapon use, reload and item interactions. Movement, UI navigation and camera inputs lack full request tracking. The new interaction tests use 60 Hz. Multi-rate contact tests cover 30, 60 and 120 Hz. Full interruption and storage-failure coverage remains open.
+
 # Range 01 · Milestone 1.04 · First Contact
 
 ## v0.8.0c — Infected contact

@@ -118,9 +118,15 @@ func process_attack(d,dt):
 			stage="recover"
 			time=0
 	elif stage=="recover" and time>=R.recovery-.000001:
-		if d.npc.position.distance_to(d.g.player.position)>1.35 or (counter>=1 and shield):
+		if d.intercepted and d.npc.position.distance_to(d.g.player.position)>1.35:
+			d.intercepted=false
+			stage="walk"
+			d.npc.look_at(d.goal)
+		elif d.npc.position.distance_to(d.g.player.position)>1.35 or (counter>=1 and shield):
 			d.end("complete")
 		else:
+			if d.intercepted:
+				d.face_player()
 			strike(d)
 
 func sweep(d,a,b):

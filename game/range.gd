@@ -154,6 +154,7 @@ func _ready():
 	add_child(calibration)
 	room.build(calibration,s)
 	depot.portal(calibration)
+	crate(calibration,RACK,PI/2)
 	add_child(player)
 	player.collision_layer=4
 	player.collision_mask=11
@@ -364,6 +365,8 @@ func _input(event):
 		menu("" if hud.page=="travel" else "travel")
 	elif hud.page in ["journal","travel"] and k in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
 		hud.cycle(k)
+	elif k==KEY_F7:
+		menu("" if hud.page=="interactions" else "interactions")
 	elif k==KEY_F4:
 		menu("" if hud.page=="anatomy" else "anatomy")
 	elif k==KEY_H and hud.page=="":
@@ -401,6 +404,8 @@ func _input(event):
 func _physics_process(dt):
 	if not ready_for_play or hud.page!="":
 		return
+	if recorder.trace_error:
+		hud.note("Diagnostic log unavailable. Check storage.")
 	if outside() and drill.phase=="collapse":
 		drill.tick(dt)
 		refresh()
@@ -579,11 +584,25 @@ func find_focus():
 		hud.marker=cam.unproject_position(p) if not cam.is_position_behind(p) else Vector2.ZERO
 
 func decline(op,why):
+	blocked_reason=why
 	recorder.line(op,{"committed":false,"reason":why})
 	hud.note(why)
 	return false
 
+var blocked_reason=""
+var held_request=""
 func action(op):
+	var name=op if op!="collect" else "resupply" if at_crate() else "interact"
+	var request=recorder.begin(self,name)
+	var before=s.d.seq
+	blocked_reason=""
+	var ok=perform_action(op)
+	var reason="" if ok else blocked_reason if blocked_reason!="" else s.error
+	recorder.decision(request,"executed" if ok else "rejected",reason)
+	recorder.finish_request(request,"completed" if ok else "rejected",reason,s.last_event if ok and s.d.seq>before else "")
+	return ok
+
+func perform_action(op):
 	var key=selected
 	var arg=null
 	if not checkpoint():
@@ -591,6 +610,14 @@ func action(op):
 	if outside() and op in ["drop","place"]:
 		return decline(op,"Return to the range with L to drop or place items")
 	if op=="collect":
+		if at_crate():
+			if not handling.interrupt("resupply") or not commit("resupply","",s.scene_id):
+				return false
+			var added=s.d.events[s.last_event].outcome.added
+			room.sync()
+			hud.note("Pistol +%d    Rifle +%d    Shells +%d    /    R   Reload"%added,3)
+			refresh()
+			return true
 		if outside() and in_reach(depot.PANEL):
 			menu("drills")
 			return true
@@ -696,6 +723,10 @@ func refresh():
 			hud.hint=drill.hint()
 	elif focus=="" and station<0 and in_reach(depot.ENTRY):
 		hud.hint="E   Enter ambulance depot"
+	if at_crate():
+		hud.hint="E   Restock all ammunition      /      R   Reload"
+	elif d.active!="" and d.items[d.active].kind<3 and d.items[d.active].ammo==0 and s.Training.available(d,d.items[d.active].kind)==0 and focus=="":
+		hud.hint=ammo_hint()
 	if equipped!=d.active:
 		if is_instance_valid(view_prop):
 			view_prop.hide()
@@ -723,12 +754,11 @@ func mouse_action(e):
 		camera()
 	elif e.button_index==MOUSE_BUTTON_LEFT:
 		handling.held=false
+		if not e.pressed:
+			recorder.line("release",{"request":held_request})
+			held_request=""
 		if e.pressed:
-			if handling.loading>0:
-				handling.interrupt("trigger")
-				hud.note("Reload cancelled",.7)
-				return
-			if use_active():
+			if use_active("","press"):
 				handling.held=not outside() or drill.phase in ["running","idle"]
 	elif e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		switch(-1,1 if e.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1)
@@ -773,9 +803,45 @@ func orbit_reticle():
 		if get_viewport().get_visible_rect().has_point(pixel):
 			projected=pixel
 
-func use_active(uid=""):
+func use_active(uid="",source="player"):
+	var knife=knife_active()
+	var request=recorder.begin(self,"slash" if knife else "use",source,held_request if source=="auto" else "")
+	if source=="press":
+		held_request=request
+	var reason=""
+	var before=s.d.seq
+	blocked_reason=""
+	var ok=false
+	if source=="press" and handling.loading>0:
+		handling.interrupt("trigger")
+		reason="reload_cancelled"
+		hud.note("Reload cancelled",.7)
+	else:
+		ok=perform_use(uid)
+		if not ok:
+			reason=blocked_reason if blocked_reason!="" else s.error
+			if reason=="Weapon settling":
+				reason="cooldown" if handling.cooldown>0 else "draw" if handling.draw>0 else "reload"
+			elif reason.begins_with("Drill ended"):
+				reason="inactive_drill"
+			elif reason.begins_with("Empty"):
+				reason="empty"
+	var effect=""
+	if ok:
+		var events=s.d.events.values()
+		for i in range(before,s.d.seq):
+			var e=events[i]
+			if e.type=="use":
+				effect=e.id
+				reason="hit" if e.outcome.hit else e.outcome.reason
+				break
+	recorder.decision(request,"executed" if ok else "rejected",reason)
+	recorder.finish_request(request,"completed" if ok else "rejected",reason,effect)
+	return ok
+
+func perform_use(uid=""):
 	if outside() and drill.phase not in ["idle","running"]:
-		return false
+		return decline("use","Countdown" if drill.phase=="countdown" else "Drill ended    /    T   Repeat")
 	var key=s.d.active
 	if key=="":
 		return decline("use","Collect a weapon at the rear wall")
@@ -923,6 +989,7 @@ func transfer():
 			yard=Node3D.new()
 			add_child(yard)
 			depot.build(yard)
+			crate(yard,BAY,0)
 		else:
 			add_child(yard)
 		s.scene_id="depot"
@@ -932,3 +999,30 @@ func transfer():
 	recorder.line("transfer",{"scene":s.scene_id,"placement":player.position})
 	hud.note("Municipal EMS   /   Bay 03     •     N   Select a drill" if outside() else "Calibration range     •     L returns to depot",3)
 	return true
+
+# v0.8.0d · training stock is separate from scavenged items.
+const RACK=Vector3(-6.32,.47,2.35)
+const BAY=Vector3(25.94,.47,-5)
+func crate(parent,p,angle):
+	var box=room.solid(parent,p,Vector3(1.22,.94,1.1),"394834")
+	box.rotation.y=angle
+	for side in [-1,1]:
+		room.box(box,Vector3(side*.45,0,0),Vector3(.089,1.0,1.14),"202f29")
+	room.box(box,Vector3(0,.33,0),Vector3(1.25,.09,1.14),"+d19c38")
+	room.tag(box,"AMMO",Vector3(0,.04,.56),.152)
+	room.tag(box,"E   /   RESUPPLY",Vector3(0,1.04,0),.142)
+	room.box(box,Vector3(0,.73,0),Vector3(.06,.54,.06),"29302a")
+	room.box(box,Vector3(0,1.04,-.05),Vector3(1.65,.32,.08),"29302a")
+
+func at_crate():
+	var p=BAY if outside() else RACK
+	return focus=="" and station<0 and player.position.distance_to(p)<2.32
+
+func ammo_hint():
+	if outside() and drill.phase!="idle":
+		return "Out of ammo    /    Backspace to bay, then E to restock"
+	var diff=(BAY if outside() else RACK)-player.position
+	diff.y=0
+	var local=diff.rotated(Vector3.UP,-yaw)
+	var sector=posmod(roundi(atan2(local.x,-local.z)*4/PI),8)
+	return "Ammo crate    %.1f m    /    "%diff.length()+["ahead","ahead right","right","behind right","behind","behind left","left","ahead left"][sector]
