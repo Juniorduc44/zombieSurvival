@@ -144,3 +144,14 @@ Commit = 90a5312
 Decision (pass, fail, deferred) = gameplay pass, packaging and publication deferred
 Next step = Repeat bash play.sh --test, package from pinned clean imports, verify extracted ZIP and complete release checklist
 ```
+
+```text
+Step / time = 11 clean extraction / 2026-12-31
+Command or action = bash play.sh --test, python3 tools/releases.py --only v0.8.1h on pinned checkout with candidate manifest, unzip, bash play.sh --test
+Expected = no failures, clean archive, normal bedroom spawn
+Observed = Post-route baseline passed 1015 checks. Added camera-only glove and regression. All 342 ZIP entries unique and clean in path and report scan. Fresh launch through Xvfb and llvmpipe recorded bedroom spawn. No hardware audio test.
+Exit or check count = 1018 passed / 0 failed in 46 runs from ZIP
+Commit = 7475cad
+Decision (pass, fail, deferred) = pass
+Next step = Verify experimental prerelease asset by download and compare.
+```

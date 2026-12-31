@@ -180,5 +180,15 @@
     "try_first": "Extract the zip and run bash play.sh. Look at the pistol on the right nightstand and press E. Press E by the bedroom door to restock. The infected are in the forest beside and behind the house.",
     "images": [],
     "commit": "674bca46c1264cac886995969531bcb223c543bd"
+  },
+  {
+    "version": "v0.8.1h",
+    "title": "Alder House · Avigora and porch encounter (experimental)",
+    "notes": "Experimental Godot 4.8 build. Adds visible pickup prompts, equipped weapon feedback, a gloved Avigora view, wall-safe resupply, randomized infected and west-side routing. Desktop audio and GPU timing remain open.",
+    "try_first": "Aim at the right nightstand and press E. Restock at the bedroom door and try a shot from the porch. Check F2 for the active renderer.",
+    "images": [
+      "alder81h"
+    ],
+    "commit": "7475cad529a1c71e4748659081c95509c4e61c12"
   }
 ]
