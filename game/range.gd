@@ -406,7 +406,7 @@ func _physics_process(dt):
 		return
 	if recorder.trace_error:
 		hud.note("Diagnostic log unavailable. Check storage.")
-	if outside() and drill.phase=="collapse":
+	if outside() and drill.phase=="collapse" and drill.result=="death":
 		drill.tick(dt)
 		refresh()
 		return
@@ -759,7 +759,7 @@ func mouse_action(e):
 			held_request=""
 		if e.pressed:
 			if use_active("","press"):
-				handling.held=not outside() or drill.phase in ["running","idle"]
+				handling.held=true
 	elif e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		switch(-1,1 if e.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1)
 
@@ -840,8 +840,8 @@ func use_active(uid="",source="player"):
 	return ok
 
 func perform_use(uid=""):
-	if outside() and drill.phase not in ["idle","running"]:
-		return decline("use","Countdown" if drill.phase=="countdown" else "Drill ended    /    T   Repeat")
+	if outside() and drill.phase=="collapse" and drill.result=="death":
+		return decline("use","Respawning")
 	var key=s.d.active
 	if key=="":
 		return decline("use","Collect a weapon at the rear wall")
@@ -889,7 +889,10 @@ func perform_use(uid=""):
 			reason="Blocked"
 	var mode="auto" if x.kind==1 and handling.auto_mode else "semi" if x.kind<3 else "strike" if x.kind==3 else "throw"
 	var payload={"mode":mode,"contacts":affected,"aimed":aiming,"reason":reason if affected.is_empty() else ""}
-	if outside() and drill.phase=="running":
+	if outside() and drill.phase!="running":
+		payload.contacts=[]
+		payload.reason="Free practice"
+	elif outside():
 		if hit and affected.is_empty() and hit.collider.collision_layer==1:
 			payload.reason="Blocked"
 		payload.attack=drill.shot(payload,hit,origin,key)

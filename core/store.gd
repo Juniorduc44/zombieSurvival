@@ -192,7 +192,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 	var carrying=x.get("location","")==d.bag
 	var e={"scene":scene_id,"session":session_id,"orbit":orbit_mode,"id":uid,"type":op,"schema":1,"actor":d.player,"seq":d.seq+1,"utc":Time.get_datetime_string_from_system(true)+"Z","item":iid,
 		"model":x.get("model",""),"from":x.get("location",""),"previous_owner":x.get("owner",""),"outcome":{}}
-	if not context.is_empty():
+	if not context.is_empty() and not (op=="use" and live==""):
 		e.drill=context.duplicate(true)
 	var out=e.outcome
 	match op:
@@ -327,7 +327,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 
 # Each checkpoint forks once. Older snapshots are only read, even on failure.
 func open_revision(dir:String) -> bool:
-	var versions=["v1","070","071","072","073","074","075","076","077","077a","080a","080b","080c","080d"]
+	var versions=["v1","070","071","072","073","074","075","076","077","077a","080a","080b","080c","080d","080e"]
 	var i=versions.find(BUILD.replace(".",""))
 	var dest=dir+"range_"+versions[i]+".bin"
 	for n in range(i,-1,-1):

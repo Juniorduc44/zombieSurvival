@@ -1,3 +1,7 @@
+# Range 01 · v0.8.0e — Free practice
+
+Fire or swing before, during and after drills. Practice spends ammo and counts in overall usage and accuracy without enemy damage or XP. The brief player respawn still locks weapons. Normal handling delays apply. No calorie system yet. F7 reports Free practice. Godot 4.8 passed 559 headless checks including migration, countdown swings, post-defeat ammo and repeated swings. Visual timing needs live testing. Movement and menu diagnostics remain partial.
+
 # Range 01 · v0.8.0d — Resupply and close combat
 
 Press E at either training crate between drills. R reloads from reserves. Contact with a moving infected now starts a fight and allows repeated strikes. Press F7 for recent outcomes and F8 to export the trace. Backspace ends a run.

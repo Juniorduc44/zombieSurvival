@@ -75,9 +75,12 @@ func run():
 	shoot(d.enemy.zones.head.b.global_position)
 	test("Effective damage clamps to HP",d.fight.hp==0 and d.result=="defeat" and d.phase=="collapse" and g.s.d.events[d.fight.final_id].outcome.damage==51.25)
 	var previous=g.s.d.items[id].ammo
-	test("No overkill or ammo spent after defeat",not g.use_active() and g.s.d.items[id].ammo==previous)
+	test("Cooldown immediately after lethal shot",not g.use_active() and g.s.d.items[id].ammo==previous)
 	for i in 50:
 		d.tick(hz)
+	g.handling.advance(1)
+	test("Post-drill fire spends ammo without overkill",g.use_active() and g.s.d.items[id].ammo==previous-1 and d.fight.hp==0 and not g.s.d.events[g.s.last_event].outcome.has("attack"))
+	previous-=1
 	test("Fallen once",d.phase=="finished" and abs(d.npc.rotation.x)>1)
 	await begin(2)
 	test("Reset keeps magazine",g.s.d.items[id].ammo==previous)

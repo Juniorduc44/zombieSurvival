@@ -6,7 +6,7 @@ func begin(n):
 	d.start(n)
 	for i in 179:
 		d.tick(hz)
-	test("Countdown locks scoring",d.phase=="countdown" and not g.use_active())
+	test("Countdown keeps targets inactive",d.phase=="countdown" and g.s.live=="")
 	d.tick(hz)
 	test("Live "+d.ROUTES[n][0],d.phase=="running" and g.s.live==d.kind)
 

@@ -1,4 +1,4 @@
-# Interaction diagnostics · v1.0
+# Interaction diagnostics · v1.1
 
 Adopted for development after v0.8.0c. This is a release requirement for new and changed interactions. Existing builds have incomplete coverage. Start with the knife and drill termination, then audit every action family below.
 
@@ -30,7 +30,7 @@ Trace mapped game actions only. Exclude typed text, chat, unrelated keystrokes, 
 
 ## Release checks
 
-- Reproduce the v0.8.0c knife case using synthetic input. Land a hit at about 1 m, press again 136 ms later during recovery, then issue three distinct presses after deliberately ending the drill. Expect five intents, one execution, one damage event and four explicit rejections under the original cooldown rules. Check cooldown and inactive-drill reasons separately. No duplicate credit.
+- From v0.8.0e, land a knife hit, press again 136 ms later, end the drill and swing three times 510 ms apart. Require five intents, one cooldown rejection, one hit and three completed free swings. No extra damage or XP. The historical v0.8.0d test expected three inactive-drill rejections.
 - Separately test physical interception with the drill active. Log the collider and resulting state. Once player contact is playable, verify the next valid strike executes after recovery. Do not conflate an intentional drill end with collision.
 - For each changed action test success, rejection, rapid repeat, interruption and retry. Include held input, menu focus, empty inventory, blocked paths and pose changes where applicable. Verify A, B and combined totals.
 - Reconcile unique intents against terminal requests plus pending requests. Flag missing, duplicate, orphaned, out-of-order and overdue records. Repeat under 30, 60 and 120 Hz frame schedules with fixed physics.

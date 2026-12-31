@@ -46,6 +46,11 @@ func run():
 	g.action("equip")
 	g.handling.advance(1)
 	d.start(0)
+	g.handling.advance(1)
+	click()
+	var practice=s.d.events[s.last_event]
+	test("Countdown swing without drill credit",practice.type=="use" and not practice.has("drill") and practice.outcome.reason=="Free practice" and d.fight.hp==100)
+	g.handling.advance(1)
 	g.player.position=Vector3(9,0,-18)
 	g.player.force_update_transform()
 	await physics_frame
@@ -61,10 +66,11 @@ func run():
 	test("One real strike and one cooldown",d.fight.hp<100 and r.recent[0].reason=="cooldown",r.recent.slice(0,2))
 	d.end("complete")
 	for i in 3:
+		g.handling.advance(.51)
 		click()
-	test("Five attempts, one execution, four rejections",r.counts.intent-prev.intent==5 and r.counts.executed-prev.executed==1 and r.counts.rejected-prev.rejected==4 and r.recent[0].reason=="inactive_drill")
+	test("Five attempts, one hit, one cooldown, three practice swings",r.counts.intent-prev.intent==5 and r.counts.executed-prev.executed==4 and r.counts.rejected-prev.rejected==1 and r.recent[0].reason=="Free practice" and g.handling.swing>0)
 	press(KEY_F7)
-	test("Recent reasons visible",g.hud.info.text.contains("inactive_drill"))
+	test("Recent reasons visible",g.hud.info.text.contains("Free practice"))
 	press(KEY_F7)
 	d.start(0)
 	g.player.position=Vector3(9,0,-18)
