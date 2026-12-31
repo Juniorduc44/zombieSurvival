@@ -97,13 +97,13 @@ func respond(k,hit,path,contact):
 		sound("plate")
 	if k==3:
 		return
-	var tip=g.held_prop.to_global(Vector3(.156 if k==0 else .53,.047,0))
+	var tip=g.visible_weapon().to_global(Vector3(.156 if k==0 else .53,.047,0))
 	var flash=g.room.box(g,tip,Vector3(.091,.094,.193),"+ffcb63",true)
 	flash.basis=g.cam.basis.scaled_local(Vector3(.091,.094,.193))
 	add_fx(flash,.058,"flash")
 	light.position=tip
 	light.light_energy=3.25
-	var shell=g.room.box(g,g.held_prop.global_position,Vector3(.021,.018,.044),"d2a158",true)
+	var shell=g.room.box(g,g.visible_weapon().global_position,Vector3(.021,.018,.044),"d2a158",true)
 	add_fx(shell,1.42,"shell",g.cam.basis.x*rng.randf_range(1.1,2.4)+Vector3.UP*1.96)
 	if hit.is_empty():
 		return

@@ -112,7 +112,7 @@ func render_page():
 			if key==game.selected:
 				list.select(list.item_count-1)
 				list.ensure_current_is_visible()
-		controls.text="Click to select     /     ENTER   Equip     /     F   Inspect     /     G   Drop     /     X   Place     /     ESC   Close"
+		controls.text="Click to select     /     ENTER   Equip     /     F   Inspect     /     G   Drop     /     Z   Place     /     ESC   Close"
 		if game.selected!="":
 			var x=d.items[game.selected]
 			text="[color=#ffba53]"+game.item_label(x.id)+"[/color]\n\n"+d.catalog[x.model].category+"    /    Origin "+s.slot_name(x.origin)+"\n\nPickups %d    Drops %d\n\n"%[x.pickups,x.drops]
@@ -125,10 +125,10 @@ func render_page():
 				if x.kind in [7,8,9]:
 					text+="Rounds in box    %d"%s.Training.units(x)
 					if s.Training.units(x)==0:
-						text+="\nReturn empty box with X, then collect a replacement with E."
+						text+="\nReturn empty box with Z, then collect a replacement with E."
 				else:
 					text+="Inventory and inspection only"
-			text+="\n\nFace a matching empty slot and press X to place your selection."
+			text+="\n\nFace a matching empty slot and press Z to place your selection."
 		else:
 			text="Your pack is empty.\n\nTurn around with Q. Approach a rack or table, line up the marker and press E."
 	elif page in ["journal","travel"]:
@@ -202,9 +202,10 @@ func render_page():
 Turn around with Q and walk up to the equipment wall. Aim at an item and press E.
 Return to the yellow line. Face the targets and hold the right mouse button to aim.
 
+X   Perspective     Hold B + mouse   Orbit
 WASD   Move       SHIFT   Sprint       MOUSE   Look       Q   Turn around
 E   Collect       F   Inspect       I   Pack       G   Drop selection on open floor
-X   Place selection in a matching slot or return it near its original position
+Z   Place selection in a matching slot or return it near its original position
 1–5   Select weapon type       WHEEL   Cycle weapons       ENTER   Equip selection
 LEFT CLICK   Use       RIGHT CLICK   Aim       R   Reload       V   Rifle mode
 
@@ -243,6 +244,9 @@ func _draw():
 		label(Vector2(48,size.y-51),numbers,17)
 		draw_rect(Rect2(size.x-502,size.y-85,470,57),INK)
 		label(Vector2(size.x-484,size.y-51),"I  Pack   TAB  Stats   J  Combat   K  Moves   ESC  Help",16)
+		if game.orbiting:
+			label(mid+Vector2(-64,-62),"FREE LOOK",19,GOLD)
+			return
 		for v in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:
 			draw_line(mid+v*4,mid+v*11,Color("141b1d99"),4)
 			draw_line(mid+v*4,mid+v*11,TEXT,1.65)

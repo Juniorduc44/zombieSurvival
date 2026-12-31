@@ -16,7 +16,7 @@ func run():
 		g.camera()
 		assert(g.use_active())
 		var last=fx.pool[posmod(fx.pointer-1,fx.pool.size())]
-		test("Warning timing at "+str(12-n)+" before shot",(last.stream==fx.clips.warning)==(n>=7))
+		test("Warning timing at "+str(12-n)+" before shot",(last.stream==fx.clips.warning)==(n>=9))
 	var played=fx.sounds_played
 	g.handling.advance(1)
 	test("No click on dry trigger",not g.use_active() and fx.sounds_played==played)

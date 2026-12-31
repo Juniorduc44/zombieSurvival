@@ -23,7 +23,37 @@ var unflushed=0.0
 var interval=0.0
 var pose_interval=0.0
 var last_pose=[]
+var first_person=false
+var orbiting=false
+var orbit_yaw=0.0
+var orbit_pitch=0.0
+var view_prop
 var held_prop
+
+func visible_weapon():
+	return view_prop if first_person and not orbiting and is_instance_valid(view_prop) else held_prop
+
+func knife_active():
+	return s.d.active!="" and s.d.items[s.d.active].kind==3
+
+func orbit(on):
+	orbiting=on
+	handling.held=false
+	aiming=false
+	handling.fx.preview([])
+	if on:
+		orbit_yaw=yaw+PI
+		orbit_pitch=-.12
+	recorder.line("orbit",{"enabled":on})
+	camera()
+	find_focus()
+	refresh()
+
+static func warning_limit(kind,mode):
+	if mode=="auto":
+		return 5
+	return 3 if kind in [0,1] else 0
+
 var equipped=""
 var last_export=""
 var previous_drive=Vector2.ZERO
@@ -197,6 +227,8 @@ func item_label(key):
 	return s.d.catalog[x.model].name+"  /  "+s.slot_name(x.origin)
 
 func menu(which,key=""):
+	if orbiting:
+		orbit(false)
 	if not handling.interrupt("menu"):
 		return
 	checkpoint()
@@ -219,6 +251,16 @@ func choose(iid):
 func _input(event):
 	if not ready_for_play:
 		return
+	if event is InputEventKey and event.keycode==KEY_B and not event.echo and hud.page=="":
+		orbit(event.pressed)
+		return
+	if orbiting:
+		if event is InputEventMouseMotion:
+			orbit_yaw-=event.relative.x*.004
+			orbit_pitch=clampf(orbit_pitch-event.relative.y*.004,-1.25,1.1)
+			camera()
+		if not (event is InputEventKey and event.keycode in [KEY_ESCAPE,KEY_F10,KEY_P,KEY_SPACE,KEY_C,KEY_CTRL,KEY_F8]):
+			return
 	if event is InputEventMouseMotion and hud.page=="":
 		var sensitivity=.00165 if aiming else .0031
 		orient(yaw-event.relative.x*sensitivity)
@@ -237,7 +279,13 @@ func _input(event):
 		return
 	if event.ctrl_pressed:
 		return
-	if k==KEY_ESCAPE:
+	if k==KEY_X and hud.page=="":
+		first_person=not first_person
+		recorder.line("perspective",{"first_person":first_person})
+		camera()
+		find_focus()
+		refresh()
+	elif k==KEY_ESCAPE:
 		menu("pause" if hud.page=="" else "")
 	elif k==KEY_F10:
 		exit_range()
@@ -286,7 +334,7 @@ func _input(event):
 					action("collect")
 			KEY_F: action("inspect")
 			KEY_G: action("drop")
-			KEY_X: action("place")
+			KEY_Z: action("place")
 			KEY_ENTER: action("equip")
 			_: weapons_key(k)
 	else:
@@ -301,7 +349,8 @@ func _physics_process(dt):
 	var dir=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	drive(dir,Input.is_key_pressed(KEY_SHIFT),dt)
 	camera()
-	handling.trigger()
+	if not orbiting:
+		handling.trigger()
 	find_focus()
 	refresh()
 	pose_interval+=dt
@@ -370,6 +419,9 @@ func drive(dir:Vector2,sprint:bool,dt:float):
 		var pose=handling.pose()
 		grip.rotation.x+=pose.x
 		grip.rotation.y+=pose.y
+		if knife_active() and not prone:
+			grip.rotation.y=.35+.08*sin(PI*handling.swing/handling.settings().interval)
+			grip.rotation.x=1.30+pitch*.65+.38*sin(PI*handling.swing/handling.settings().interval)
 		rig.arms[0].rotation.x+=pose.x*.8
 		if handling.loading>0:
 			rig.arms[0].rotation.x-=.62*sin(2*PI*handling.loading/handling.settings().reload)
@@ -387,6 +439,37 @@ func ray(start:Vector3,end:Vector3,layers=3):
 func camera():
 	cam.rotation=Vector3(pitch+deg_to_rad(handling.kick),yaw,0)
 	var pivot=player.position+Vector3.UP*(eye_height()+.185)
+	if is_instance_valid(view_prop):
+		view_prop.visible=first_person and not orbiting
+	if orbiting:
+		var center=player.position+Vector3.UP*(.42 if prone else .93 if crouched else 1.17)
+		cam.rotation=Vector3(orbit_pitch,orbit_yaw,0)
+		var dest=center+cam.basis.z*3.35
+		var wall=ray(center,dest)
+		cam.position=dest if wall.is_empty() else wall.position-cam.basis.z*.12
+		cam.fov=68
+		actor.visible=cam.position.distance_to(center)>.52
+		return
+	if first_person:
+		cam.position=pivot
+		actor.hide()
+		cam.fov=55 if aiming else 78
+		if is_instance_valid(view_prop) and equipped==s.d.active and equipped!="":
+			var pose=handling.pose()
+			var reach=sin(PI*handling.swing/handling.settings().interval) if knife_active() else 0.0
+			view_prop.position=Vector3(.102 if aiming else .19,-.145 if aiming else -.18,-.39)+Vector3(-.145*reach,reach*.098-absf(pose.z)*.15,-.29*reach)
+			view_prop.basis=Basis.from_euler(Vector3(pose.x*.45,pose.y*.33,pose.z))*Basis(Vector3.UP,PI*.5)
+		return
+	if knife_active():
+		var forward_hit=ray(pivot,pivot-cam.basis.z*55)
+		var aim=forward_hit.get("position",pivot-cam.basis.z*4.0)
+		var dest=pivot+cam.basis.y*.41+cam.basis.z*(1.28 if aiming else 2.32)
+		var wall=ray(pivot,dest)
+		cam.position=dest if wall.is_empty() else wall.position-pivot.direction_to(dest)*.12
+		cam.look_at(aim)
+		cam.fov=55 if aiming else 68
+		actor.visible=cam.position.distance_to(pivot)>1.0
+		return
 	var shoulder=pivot+cam.basis.x*(.41 if aiming else .60)
 	var obstruction=ray(pivot,shoulder)
 	if not obstruction.is_empty():
@@ -522,21 +605,30 @@ func refresh():
 	if focus!="":
 		hud.hint=item_label(focus)+"      E   Collect      F   Inspect"
 	elif station>=0:
-		hud.hint=s.d.slots[station].name+"   Empty     /     X   Place   "+item_label(selected)
+		hud.hint=s.d.slots[station].name+"   Empty     /     Z   Place   "+item_label(selected)
 	elif selected!="":
 		hud.hint="Selected    "+item_label(selected)+"      G   Drop      I   Pack" if not aiming else ""
 	else:
 		hud.hint="Find the equipment behind booth 02    /    Q   Turn around"
 	if equipped!=d.active:
+		if is_instance_valid(view_prop):
+			view_prop.hide()
+			view_prop.queue_free()
+			view_prop=null
 		equipped=d.active
 		handling.reset_draw()
 		if is_instance_valid(held_prop):
 			held_prop.hide()
 			held_prop.queue_free()
 		if equipped!="":
+			view_prop=room.prop(cam,d.items[equipped].kind)
+			room.box(view_prop,Vector3(-.065,-.055,0),Vector3(.12,.13,.112),"242b29",true)
+			room.box(view_prop,Vector3(-.225,-.105,.022),Vector3(.32,.145,.137),"414b42",true)
 			held_prop=room.prop(rig.arms[1],d.items[equipped].kind)
 			held_prop.position=Vector3(0,-.513,-.158)
 			held_prop.basis=rig.arms[1].basis.inverse()*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.UP,PI*.5)
+
+		camera()
 
 func mouse_action(e):
 	if e.button_index==MOUSE_BUTTON_RIGHT:
@@ -579,6 +671,8 @@ func switch(kind,step):
 	return action("equip")
 
 func use_active(uid=""):
+	if orbiting:
+		return false
 	var key=s.d.active
 	if key=="":
 		return decline("use","Collect a weapon at the rear wall")
@@ -630,7 +724,7 @@ func use_active(uid=""):
 	var out=s.d.events[s.last_event].outcome
 	handling.cooldown=cfg.interval
 	handling.fx.respond(x.kind,hit,path,out.hit)
-	if x.kind<3 and out.remaining<5:
+	if x.kind<3 and out.remaining<warning_limit(x.kind,mode):
 		handling.fx.sound("warning")
 		recorder.line("low_ammo",{"remaining":out.remaining,"item":key})
 	if x.kind<3:

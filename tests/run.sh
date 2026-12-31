@@ -23,5 +23,6 @@ check journal
 check controls
 check movement
 check ammo
+check views
 identity
 check range

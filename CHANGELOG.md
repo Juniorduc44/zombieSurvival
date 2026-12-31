@@ -34,3 +34,6 @@ Godot 4.8 passed 298 headless checks including repeated regression cases. See do
 ## 0.7.5 · Agility baseline and ammunition
 
 Backward sprint starts at half speed. Inventory boxes feed R directly, with partial transfers, shared compatible ammo and source IDs in reload events. Removed T resupply. Added a synthesized warning on the final five shots. See README for migration and range exchange rules. Godot 4.8 passed 322 headless checks including regressions. Audio timing was checked by trigger and stream selection only.
+
+## 0.7.6 · Perspective, knife alignment and low ammo
+Added first-person weapon presentation, independent orbit, centered knife camera and forward grip. Changed storage to Z. The low-ammo sound follows firing mode with a semi shotgun exception. Godot 4.8 passed 333 headless checks including regressions. Visual clipping and audio require desktop review.
