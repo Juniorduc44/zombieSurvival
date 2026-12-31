@@ -36,6 +36,21 @@ func run():
 	test("Chest solid",structure(Vector3(-1.5,.6,-3),Vector3(-.1,.6,-3))=="chest")
 	if g.house.stage==1:
 		test("Room prototype sealed",structure(Vector3(-1,1,-.59),Vector3(1,1,-.59))=="door")
+	else:
+		# One uninterrupted walk from beside the bed to the bathroom and exit.
+		g.place_player(Vector3(-2,.008,-.59))
+		test("Bedroom to kitchen",walk(Vector2.RIGHT,3)>2.95 and g.house.location(g.player.position)=="KITCHEN")
+		test("Kitchen to foyer",walk(Vector2.DOWN,2.64)>2.6 and g.player.is_on_floor())
+		test("Foyer to bathroom",walk(Vector2.LEFT,4.45)>4.4 and g.house.location(g.player.position)=="BATHROOM")
+		test("Return through bathroom doorway",walk(Vector2.RIGHT,4.45)>4.4)
+		test("Doorway approach",walk(Vector2.DOWN,1.97)>1.93 and g.player.is_on_floor())
+		for spec in [["island",3.2,-1.53],["fridge",5,-4],["tub",-4.83,2.5],["vanity",-3.21,4.23],["sofa",4.7,2.51]]:
+			var p=Vector3(spec[1],.36,spec[2])
+			var hit=g.ray(p+Vector3.UP*2.3,p,1)
+			var tag=hit.collider.get_meta("structure","") if hit else ""
+			test("Interior fixture "+spec[0],tag==spec[0] or (spec[0]=="island" and tag=="counter"),tag)
+		if g.house.stage==2:
+			test("House prototype sealed",walk(Vector2.DOWN,1.4)<.38)
 	press(KEY_ESCAPE)
 	press(KEY_F6)
 	test("Pause rejects site change",g.at_home() and g.recorder.recent[0].status=="rejected")

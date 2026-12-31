@@ -38,10 +38,18 @@ if [[ -z "$engine" || "$("$engine" --version)" != 4.8* ]]; then
     exit 1
 fi
 export GODOT_BIN="$engine"
-if [[ ! -d .godot/imported ]] || ! compgen -G ".godot/imported/bedroom.glb-*.scn" >/dev/null; then
+# A previous version may already have a populated import directory.
+needs_import=false
+for asset in game/alder/*.glb game/alder/maps/*.{webp,svg}; do
+    if ! compgen -G ".godot/imported/${asset##*/}-*" >/dev/null || [[ "$asset" -nt .godot/imported ]]; then
+        needs_import=true
+        break
+    fi
+done
+if $needs_import; then
     echo "Importing assets (one-time)…"
     "$engine" --headless --path "$PWD" --import >/dev/null 2>&1 || \
-        echo 'Asset import failed; expect the calibration range instead.' >&2
+        { echo "Asset import failed. Check Godot 4.8 and available storage." >&2; exit 1; }
 fi
 echo "Range 01 • Godot $("$engine" --version)"
 if [[ "${1:-}" == "--test" ]]; then
@@ -51,4 +59,7 @@ profile="${XDG_DATA_HOME:-$HOME/.local/share}/range01"
 mkdir -p "$profile"
 exec 9>"$profile/game.lock"
 flock -n 9 || { echo 'Range 01 already running. Close the other game first.' >&2; exit 1; }
+if [[ "${1:-}" =~ ^--phase=[1-3]$ ]]; then
+    exec "$engine" --path "$PWD" -- "$1"
+fi
 exec "$engine" --path "$PWD"

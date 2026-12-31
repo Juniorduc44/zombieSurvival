@@ -2,12 +2,15 @@ extends Node3D
 
 const MAPS="res://game/alder/maps/"
 const SPAWN=Vector3(-1.18,.015,.025)
-const STAGE=1
+const STAGE=2
 var materials={}
 var stage=STAGE
 
 func build():
 	name="Alder"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--phase="):
+			stage=clampi(int(arg.trim_prefix("--phase=")),1,STAGE)
 	var world=WorldEnvironment.new()
 	var env=Environment.new()
 	env.background_mode=Environment.BG_SKY
@@ -37,6 +40,14 @@ func build():
 	load_section("bedroom")
 	if stage==1:
 		seal(Vector3(0,1.2,-.59),Vector3(.14,2.4,1.42))
+		return
+	load_section("house")
+	var radio=load("res://game/alder/receiver.glb").instantiate()
+	add_child(radio)
+	radio.position=Vector3(2.84,1.055,-1.285)
+	radio.rotation.y=-.41
+	if stage==2:
+		seal(Vector3(1,1.22,4.61),Vector3(1.56,2.44,.09))
 
 func material(style):
 	if materials.has(style):
@@ -110,5 +121,9 @@ func seal(p,dims):
 	panel.material_override=material("walnut")
 	door.add_child(panel)
 
-func location(_p):
-	return "BEDROOM"
+func location(p):
+	if p.z<.8:
+		return "BEDROOM" if p.x<0 else "KITCHEN"
+	if p.x< -2.04:
+		return "BATHROOM"
+	return "LOUNGE" if p.x>2 else "ENTRY"
