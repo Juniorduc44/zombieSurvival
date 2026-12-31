@@ -103,7 +103,7 @@ If you are a human or AI looking at the `experimental` branch:
 |-------|------|--------|
 | 1 | Single high-detail room, quality BlendKit colors, items placed | Complete |
 | 2 | House — bedroom (Phase 1 room) + kitchen + bathroom | Complete |
-| 3 | House on 100×100 grassy grid, forest backyard, driveway to off-map street | In progress |
+| 3 | House on 100×100 grassy grid, forest backyard, driveway to off-map street | Complete |
 
 ### Immediate next actions
 
@@ -115,8 +115,8 @@ If you are a human or AI looking at the `experimental` branch:
 - [x] **Phase 1:** Test the room scene in Godot 4.8 (5 checks pass / 0 failed)
 - [x] **Phase 2:** Build the house (bedroom = Phase 1 room, kitchen, bathroom)
 - [x] **Phase 2:** Test the house scene in Godot 4.8 (15 checks pass / 0 failed)
-- [ ] **Phase 3:** Build the 100×100 environment (grass, forest backyard, driveway to off-map street)
-- [ ] **Phase 3:** Test the environment scene in Godot 4.8
+- [x] **Phase 3:** Build the 100×100 environment (grass, forest backyard, driveway to off-map street)
+- [x] **Phase 3:** Test the environment scene in Godot 4.8 (12 checks pass / 0 failed)
 
 ---
 
