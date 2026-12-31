@@ -18,3 +18,9 @@ Godot 4.8 headless suite passed 212 checks including repeated regression cases. 
 Added six combat views, crouch, jump, measured travel categories, equipped time, usage share, performance overlay and CSV history, GPU identification, separate PNG capture, automatic exit reports and unclosed-session trace recovery. Added tests for legacy classifications, two copies of one model, movement, journal controls, PNG encoding, report content and session isolation.
 
 Godot 4.8 headless suite passed 236 checks including repeated regression cases. See docs/tests_v0.7.2.txt.
+
+## 0.7.3 · Controls and scoring preview
+
+R reloads and can queue during draw. X places equipment. Left Ctrl toggles prone with a horizontal collider, crawling, a lowered camera and clearance checks. C still crouches. Statistics include prone travel and entries. Firearm hits show damage and distance-based training XP separately. J and exports include the preview. The new save forks from 0.7.2 or the newest earlier profile once. No previous profile is overwritten.
+
+Godot 4.8 passed 270 headless checks including repeated regression cases. See docs/tests_v0.7.3.txt. The migration test uses a synthetic 0.7.2 save with an empty rifle and 48 rounds in reserve. Kill, assist and stacking checks use standalone simulations. Physical keyboard input, animation appearance, audio output and GPU rendering require a graphical playtest.

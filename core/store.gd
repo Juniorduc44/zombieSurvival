@@ -194,11 +194,11 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 			if iid!="":
 				return reject("No valid motion")
 			if arg is Dictionary:
-				for field in ["meters","seconds","walking","sprinting","crouching","air","jumps","crouches"]:
+				for field in ["meters","seconds","walking","sprinting","crouching","crawling","prone_entries","air","jumps","crouches"]:
 					if not arg.has(field) or typeof(arg[field]) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(arg[field]) or arg[field]<0:
 						return reject("Invalid movement record")
 					out[field]=arg[field]
-				if absf(out.walking+out.sprinting+out.crouching+out.air-out.meters)>.00001:
+				if absf(out.walking+out.sprinting+out.crouching+out.crawling+out.air-out.meters)>.00001:
 					return reject("Distance breakdown mismatch")
 			elif typeof(arg)==TYPE_FLOAT and is_finite(arg) and arg>0.0:
 				out.meters=arg
@@ -278,7 +278,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 
 # Each checkpoint forks once. Older snapshots are only read, even on failure.
 func open_revision(dir:String) -> bool:
-	var versions=["v1","070","071","072"]
+	var versions=["v1","070","071","072","073"]
 	var i=versions.find(BUILD.replace(".",""))
 	var dest=dir+"range_"+versions[i]+".bin"
 	for n in range(i,-1,-1):

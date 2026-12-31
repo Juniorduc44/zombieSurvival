@@ -81,10 +81,10 @@ func run():
 	test("TAB, F3, inventory read committed records only",stats and diagnostic and bag==23 and var_to_bytes(s.d)==data,[stats,diagnostic,bag])
 	g.choose(a)
 	visit(5)
-	press(KEY_R)
+	press(KEY_X)
 	g.choose(b)
 	visit(0)
-	press(KEY_R)
+	press(KEY_X)
 	var slot_a=s.d.slots[0].id
 	var slot_b=s.d.slots[5].id
 	test("Exchanged pistols retain origins, zero returns",s.at(slot_a)==b and s.at(slot_b)==a and s.d.items[a].model==s.d.items[b].model and s.original(0)==a and s.original(5)==b and s.d.stats.returns==0 and s.d.stats.placements==2 and verify_registry())
@@ -96,7 +96,7 @@ func run():
 	press(KEY_E)
 	visit(0)
 	g.choose(a)
-	press(KEY_R)
+	press(KEY_X)
 	test("Original return once",s.at(slot_a)==a and s.d.stats.returns==1)
 	visit(0)
 	press(KEY_E)

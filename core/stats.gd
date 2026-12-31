@@ -1,14 +1,14 @@
 extends RefCounted
-# v0.7.2 | Derived on demand from immutable events, never from attempted input.
+# v0.7.3 | Derived on demand from immutable events, never from attempted input.
 const Anatomy=preload("res://core/anatomy.gd")
 
 static func blank():
-	var result={"regions":{}}
+	var result={"regions":{},"preview_base":0.0,"preview_distance":0.0,"preview_total":0.0,"scored_hits":0}
 	for z in Anatomy.parts():
 		result.regions[z]=0
-	for k in ["uses","equips","switches","hits","damage","targets","shots","gun_hits","wasted","aimed","aimed_hits","hip","hip_hits","unknown_aim","unknown_contacts","contacts","areas","heads","hands","legs","feet","reloads","reloaded","refills","interrupts","pickups","recoveries","drops","steps","jumps","crouches"]:
+	for k in ["uses","equips","switches","hits","damage","targets","shots","gun_hits","wasted","aimed","aimed_hits","hip","hip_hits","unknown_aim","unknown_contacts","contacts","areas","heads","hands","legs","feet","reloads","reloaded","refills","interrupts","pickups","recoveries","drops","steps","jumps","crouches","prone_entries"]:
 		result[k]=0
-	for k in ["seconds","meters","walking","sprinting","crouching","air","unclassified_m","distance_sum","longest"]:
+	for k in ["seconds","meters","walking","sprinting","crouching","crawling","air","unclassified_m","distance_sum","longest"]:
 		result[k]=0.0
 	return result
 
@@ -33,7 +33,7 @@ static func add(m,e):
 			m.meters+=o.meters
 			if not o.has("walking"):
 				m.unclassified_m+=o.meters
-			for k in ["seconds","walking","sprinting","crouching","air","jumps","crouches"]:
+			for k in ["seconds","walking","sprinting","crouching","crawling","air","jumps","crouches","prone_entries"]:
 				m[k]+=o.get(k,0)
 		"equip":
 			m.equips+=1
@@ -47,6 +47,11 @@ static func add(m,e):
 			m.interrupts+=1
 		"use":
 			m.uses+=1
+			if o.has("xp_preview"):
+				m.scored_hits+=1
+				m.preview_base+=o.xp_preview.base
+				m.preview_distance+=o.xp_preview.bonus
+				m.preview_total+=o.xp_preview.total
 			m.hits+=int(o.hit)
 			m.damage+=o.damage
 			m.targets+=o.targets.size()
@@ -108,13 +113,14 @@ static func display(m):
 	var text="[color=#ffba53]FIREARM ACCURACY     %s     ·     %d / %d[/color]\n"%[pct(m.accuracy),m.gun_hits,m.shots]
 	text+="Hip    %s   (%d / %d)          Aimed    %s   (%d / %d)          Mode unknown    %d\n"%[pct(m.hip_accuracy),m.hip_hits,m.hip,pct(m.aim_accuracy),m.aimed_hits,m.aimed,m.unknown_aim]
 	text+="Rounds missed   %d       Loaded   %d       Resupplies   %d       Damage   %d\n\n"%[m.wasted,m.reloaded,m.refills,m.damage]
+	text+="[color=#ffba53]XP PREVIEW    %.2f[/color]    ·    %d hits    /    %.2f base    +    %.2f distance\n\n"%[m.preview_total,m.scored_hits,m.preview_base,m.preview_distance]
 	text+="[color=#8dd6bc]DIRECT CONTACTS    %d      ·      %d / 19 REGIONS[/color]\n"%[m.contacts,coverage]
 	text+="Head  %d      Hands  %d      Legs  %d      Feet  %d      Area  %d      Legacy unclassified  %d\n"%[m.heads,m.hands,m.legs,m.feet,m.areas,m.unknown_contacts]
 	text+="Longest   %.2f m      Mean   %s\n\n"%[m.longest,"—" if m.mean_m==null else "%.2f m"%m.mean_m]
 	text+="[color=#8dd6bc]HANDLING[/color]\nUses   %d      Share   %s      Equipped   %.1f s      Equips   %d      Switches   %d\n"%[m.uses,pct(m.use_share),m.seconds,m.equips,m.switches]
 	text+="Reloads   %d      Interrupted   %d      Pickups   %d      Recovered   %d      Drops   %d\n\n"%[m.reloads,m.interrupts,m.pickups,m.recoveries,m.drops]
-	text+="[color=#8dd6bc]MOVEMENT    %.1f m      ·      %d STEPS[/color]\nWalk   %.1f m     Sprint   %.1f m     Crouch   %.1f m     Air   %.1f m     Legacy   %.1f m\n"%[m.meters,m.steps,m.walking,m.sprinting,m.crouching,m.air,m.unclassified_m]
-	text+="Jumps   %d      Crouch entries   %d\n\n"%[m.jumps,m.crouches]
+	text+="[color=#8dd6bc]MOVEMENT    %.1f m      ·      %d STEPS[/color]\nWalk   %.1f m     Sprint   %.1f m     Crouch   %.1f m     Prone   %.1f m     Air   %.1f m     Legacy   %.1f m\n"%[m.meters,m.steps,m.walking,m.sprinting,m.crouching,m.crawling,m.air,m.unclassified_m]
+	text+="Jumps   %d      Crouch entries   %d      Prone entries   %d\n\n"%[m.jumps,m.crouches,m.prone_entries]
 	for z in m.regions:
 		text+="%s    %d\n"%[z.capitalize(),m.regions[z]]
 	return text

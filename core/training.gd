@@ -1,5 +1,6 @@
 extends RefCounted
-# v0.5 | virtual training outcomes only. All changes are in the staged snapshot.
+# v0.7.3 | virtual training outcomes only. All changes are in the staged snapshot.
+const Scoring=preload("res://core/scoring.gd")
 const Catalog=preload("res://core/catalog.gd")
 static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary)->String:
 	if x.location!=next.bag or x.kind>4:
@@ -40,7 +41,7 @@ static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary)
 	if op!="use" or typeof(targets) not in [TYPE_DICTIONARY,TYPE_ARRAY]:
 		return "Invalid use"
 	if defn.cap>0 and x.ammo<=0:
-		return "Empty    /    X   Reload      T   Resupply"
+		return "Empty    /    R   Reload      T   Resupply"
 	var distinct={}
 	if targets is Dictionary:
 		var regions=preload("res://core/anatomy.gd").parts()
@@ -63,6 +64,9 @@ static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary)
 		m.shots+=1
 		m.spent+=1
 	m.uses+=1
+	if x.kind<3 and out.get("contacts",[]).size()==1:
+		var contact=out.contacts[0]
+		out.xp_preview=Scoring.preview(contact.zone,contact.meters)
 	out.targets=distinct.keys()
 	out.hit=distinct.size()>0
 	out.damage=defn.power*distinct.size()

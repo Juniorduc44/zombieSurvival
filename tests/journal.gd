@@ -29,7 +29,7 @@ func run():
 	test("Events bridge aim, hip, misses, two copies",shot(s,a,"head",8,true) and shot(s,a) and s.act("reload",a) and s.act("collect",b) and s.act("equip",b) and shot(s,b,"left_hand",5) and shot(s,b,"right_thigh",11,true))
 	g.refresh()
 	g.handling.advance(1.0)
-	press(KEY_X)
+	press(KEY_R)
 	press(KEY_TAB)
 	press(KEY_ESCAPE)
 	var stats=Stats.compute(s.d,rec.start_seq)

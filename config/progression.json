@@ -1,0 +1,11 @@
+{
+  "revision": "0.7.3",
+  "base_hit": 10.0,
+  "distance_percent_per_m": 0.1,
+  "head_distance_multiplier": 10.0,
+  "simulation_only": {
+    "kill": 50,
+    "assist": 20,
+    "max_spread_reduction_percent": 75
+  }
+}

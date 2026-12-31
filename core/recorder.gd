@@ -116,6 +116,8 @@ func export_zip(s,final=false) -> String:
 	var a=totals.session.total
 	var summary="Range 01 v%s   /   %s\nGodot %s   /   %s   /   %s\nAudit: %s\n"%[BUILD,session,hardware.engine,hardware.os,gpu,"OK" if s.audit(s.d)=="" else s.audit(s.d)]
 	summary+="This session   %d uses   %d shots   %d connected   %s accuracy\n"%[a.uses,a.shots,a.gun_hits,Stats.pct(a.accuracy)]
+	summary+="Damage %d   Hit XP preview %.2f   Distance portion %.2f   Scored hits %d\n"%[a.damage,a.preview_total,a.preview_distance,a.scored_hits]
+	summary+="Crawled %.2f m   Prone entries %d\n"%[a.crawling,a.prone_entries]
 	summary+="Travel %.2f m   %d jumps   %d reloads   %d interruptions\n"%[a.meters,a.jumps,a.reloads,a.interrupts]
 	summary+="Performance samples %d   Engine static peak %.2f MiB\n"%[samples,peak]
 	summary+="Screenshots saved separately   %d\n"%screenshots.size()

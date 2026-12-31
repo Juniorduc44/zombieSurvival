@@ -7,6 +7,7 @@ var held=false
 var cooldown=0.0
 var draw=0.0
 var loading=0.0
+var queued=false
 var load_key=""
 var kick=0.0
 var swing=0.0
@@ -23,6 +24,7 @@ func settings():
 	return cfg.models[g.s.d.items[g.s.d.active].kind]
 
 func reset_draw():
+	queued=false
 	held=false
 	swing=0
 	kick=0
@@ -33,6 +35,7 @@ func reset_draw():
 		fx.sound("draw")
 
 func interrupt(why):
+	queued=false
 	held=false
 	fx.preview([])
 	if loading<=0:
@@ -47,13 +50,17 @@ func reload_mag():
 	var key=g.s.d.active
 	if key=="" or g.s.d.items[key].kind>2:
 		return g.decline("reload","Equip a firearm first")
-	if loading>0 or draw>0:
+	if loading>0:
 		return false
 	var x=g.s.d.items[key]
 	var cap=g.s.d.catalog[x.model].cap
 	if x.ammo==cap or x.get("reserve",cap*3)==0:
 		return g.decline("reload","Magazine full" if x.ammo==cap else "Reserve empty    /    T   Resupply")
 	held=false
+	if draw>0:
+		queued=true
+		g.recorder.line("reload_queued",{"item":key})
+		return true
 	loading=settings().reload
 	load_key=key
 	fx.sound("mag")
@@ -66,6 +73,10 @@ func advance(dt):
 	draw=maxf(0,draw-dt)
 	swing=maxf(0,swing-dt)
 	if g.s.d.active=="":
+		return
+	if queued and draw<=0:
+		queued=false
+		reload_mag()
 		return
 	var cfg_now=settings()
 	kick=maxf(0,kick-dt*cfg_now.get("recovery",6))

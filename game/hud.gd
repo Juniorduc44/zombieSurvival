@@ -1,5 +1,5 @@
 extends Control
-# v0.2
+# v0.7.3
 const INK=Color("101719ef")
 const TEXT=Color("f2f0e5")
 const GOLD=Color("ffba53")
@@ -112,7 +112,7 @@ func render_page():
 			if key==game.selected:
 				list.select(list.item_count-1)
 				list.ensure_current_is_visible()
-		controls.text="Click to select     /     ENTER   Equip     /     F   Inspect     /     G   Drop     /     R   Place     /     ESC   Close"
+		controls.text="Click to select     /     ENTER   Equip     /     F   Inspect     /     G   Drop     /     X   Place     /     ESC   Close"
 		if game.selected!="":
 			var x=d.items[game.selected]
 			text="[color=#ffba53]"+game.item_label(x.id)+"[/color]\n\n"+d.catalog[x.model].category+"    /    Origin "+s.slot_name(x.origin)+"\n\nPickups %d    Drops %d\n\n"%[x.pickups,x.drops]
@@ -122,7 +122,7 @@ func render_page():
 					text+="\n\nTraining rounds    %d / %d"%[x.ammo,d.catalog[x.model].cap]
 			else:
 				text+="Inventory and inspection only"
-			text+="\n\nFace a matching empty slot and press R to place your selection."
+			text+="\n\nFace a matching empty slot and press X to place your selection."
 		else:
 			text="Your pack is empty.\n\nTurn around with Q. Approach a rack or table, line up the marker and press E."
 	elif page=="journal":
@@ -194,11 +194,11 @@ Return to the yellow line. Face the targets and hold the right mouse button to a
 
 WASD   Move       SHIFT   Sprint       MOUSE   Look       Q   Turn around
 E   Collect       F   Inspect       I   Pack       G   Drop selection on open floor
-R   Place selection in a matching slot or return it near its original position
+X   Place selection in a matching slot or return it near its original position
 1–5   Select weapon type       WHEEL   Cycle weapons       ENTER   Equip selection
-LEFT CLICK   Use       RIGHT CLICK   Aim       X   Reload       V   Rifle mode       T   Resupply
+LEFT CLICK   Use       RIGHT CLICK   Aim       R   Reload       V   Rifle mode       T   Resupply
 
-C   Toggle crouch      SPACE   Jump       J   Combat record       F4   Anatomy       H   Damage labels
+C   Crouch      LEFT CTRL   Prone      SPACE   Jump      H   Damage labels\nJ   Combat record + XP preview       F4   Anatomy
 F2   Performance      P   Screenshot
 TAB   Local records       F3   Diagnostics       F8   Export a local playtest ZIP
 F9   Open save folder       ESC   Resume       F10   Save and exit
