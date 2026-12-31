@@ -78,3 +78,14 @@ Commit = This checkpoint commit
 Decision (pass, fail, deferred) = pass
 Next step = Material Maker
 ```
+
+```text
+Step / time = 6 Material Maker / 2026-12-31 18:07 UTC
+Command or action = Export improved_brick.ptex to Blender maps then import 1K set
+Expected = Sequence step 6 acceptance criteria
+Observed = Godot export crashed. Blender target produced 2K maps. Resampled albedo and normals and used material roughness 0.85. Three textures imported.
+Exit or check count = See observed result
+Commit = This checkpoint commit
+Decision (pass, fail, deferred) = pass
+Next step = ozz-animation
+```
