@@ -50,14 +50,14 @@ def package(row):
             item.external_attr=int(mode,8)<<16
             z.writestr(item,data,compress_type=zipfile.ZIP_DEFLATED)
             names.add(path)
-    if imported_dir.is_dir():
-        for path in sorted(p.as_posix() for p in imported_dir.rglob("*") if p.is_file()):
-            data = Path(path).read_bytes()
-            item = zipfile.ZipInfo(stem + "/" + path)
-            item.create_system = 3
-            item.external_attr = 0o100644 << 16
-            z.writestr(item, data, compress_type=zipfile.ZIP_DEFLATED)
-            names.add(path)
+        if imported_dir.is_dir():
+            for path in sorted(p.as_posix() for p in imported_dir.rglob("*") if p.is_file()):
+                data = Path(path).read_bytes()
+                item = zipfile.ZipInfo(stem + "/" + path)
+                item.create_system = 3
+                item.external_attr = 0o100644 << 16
+                z.writestr(item, data, compress_type=zipfile.ZIP_DEFLATED)
+                names.add(path)
     assert {"project.godot","play.sh","game/range.tscn"} <= names
     with zipfile.ZipFile(archive) as z:
         assert z.testzip() is None
