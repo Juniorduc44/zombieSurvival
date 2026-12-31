@@ -152,7 +152,7 @@ func audit(data:Dictionary) -> String:
 		elif x.world!=null or x.dropped_by!="":
 			return "Carried item on floor"
 		var m=x.metrics
-		if x.ammo<0 or x.ammo>data.catalog[x.model].cap or m.hits+m.misses!=m.uses or m.shots!=m.spent:
+		if x.get("reserve",0)<0 or x.get("reserve",0)>data.catalog[x.model].cap*3 or x.ammo<0 or x.ammo>data.catalog[x.model].cap or m.hits+m.misses!=m.uses or m.shots!=m.spent:
 			return "Invalid usage"
 	if data.active!="" and (not data.items.has(data.active) or data.items[data.active].location!=data.bag or data.items[data.active].kind>4):
 		return "Invalid equipment"
@@ -199,7 +199,7 @@ func _apply(op:String,iid:String,arg,uid:String) -> bool:
 			st.steps=steps
 			st.fraction=st.meters/st.stride-steps
 			out.meters=arg
-		"equip","use","refill":
+		"equip","use","refill","reload","cancel_reload":
 			var msg=Training.apply(next,x,op,arg,out)
 			if msg!="":
 				return reject(msg)

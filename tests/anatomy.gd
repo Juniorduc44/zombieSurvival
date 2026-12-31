@@ -19,6 +19,7 @@ func run():
 		test(key+" / all 19 collision volumes match",good==19,good)
 	g.player.position=Vector3(-4.98,0,2.8)
 	for z in g.room.zones.near:
+		g.handling.advance(3)
 		look_at_point(g.room.zones.near[z].global_position)
 		var ok=g.use_active()
 		var e=s.d.events[s.last_event]

@@ -165,7 +165,7 @@ WASD   Move       SHIFT   Sprint       MOUSE   Look       Q   Turn around
 E   Collect       F   Inspect       I   Pack       G   Drop selection on open floor
 R   Place selection in a matching slot or return it near its original position
 1–5   Select weapon type       WHEEL   Cycle weapons       ENTER   Equip selection
-LEFT CLICK   Use       RIGHT CLICK   Aim       T   Refill training rounds
+LEFT CLICK   Use       RIGHT CLICK   Aim       X   Reload       V   Rifle mode       T   Resupply
 
 F4   Anatomy       H   Damage labels
 TAB   Local records       F3   Diagnostics       F8   Export a local playtest ZIP
@@ -208,6 +208,10 @@ func _draw():
 				var t=v.rotated(PI/4)
 				draw_line(mid+t*9,mid+t*18,GOLD,3)
 		draw_circle(mid,1.5,GOLD)
+		var h=game.handling
+		if h.loading>0 or h.draw>0:
+			var progress=1-h.loading/h.settings().reload if h.loading>0 else 1-h.draw/h.settings().draw
+			draw_arc(mid,27,-PI/2,-PI/2+progress*TAU,42,TEAL,3,true)
 		if marker!=Vector2.ZERO:
 			draw_arc(marker,17,0,TAU,28,GOLD,2.2,true)
 		if hint!="":

@@ -1,4 +1,4 @@
-# Range 01 · playable checkpoint v0.7.0
+# Range 01 · playable checkpoint v0.7.1
 
 Run `bash play.sh` with Godot 4.8 on Linux. [Controls and testing](#playtest)
 
@@ -24,7 +24,7 @@ I opens your pack. Click a row to select it and Enter to equip. F inspects. G dr
 
 F8 saves a local test ZIP. F9 opens its directory. Check the contents before sharing. A trace includes sampled poses, gameplay commands, local IDs, the profile record and the engine log if available. No upload. The gameplay save is under ~/.local/share/range01 by default.
 
-Run `bash play.sh --test` for the automated test suite in separate local profiles. See docs/tests_v0.7.0.txt. See CHANGELOG.md for the test total. Automated checks are headless. Test the display and physical controls on your PC.
+Run `bash play.sh --test` for the automated test suite in separate local profiles. See docs/tests_v0.7.1.txt. See CHANGELOG.md for the test total. Automated checks are headless. Test the display and physical controls on your PC.
 
 ## First drill
 
@@ -33,3 +33,11 @@ Use the pistol or rifle and step into the left lane. Shoot the close trainer’s
 Each build keeps its own profile under the same range01 directory. The first launch takes a copy of the latest earlier version available. The order is range_v1.bin (0.6), range_070.bin, range_071.bin and range_072.bin. Continue playing in the newest build once upgraded. Old branches never merge. Close one copy before launching another. The tests/fixtures file is a synthetic v0.6 character.
 
 The F8 profile.json stores one use event per accepted trigger. Its actor, model, item, id, utc and outcome.aimed apply to every entry in outcome.contacts. Each contact has target, zone, meters and damage. Distance is measured from the character to the point of impact or to the center of an area target. Older saves keep their original hit totals without inventing limb data.
+
+## Handling drill
+
+Equip the rifle with 2. Wait for the draw arc, hold left click, release, then press V for semi-auto. Right click and hold to aim. X starts a timed magazine top-up. Switching, clicking fire during the reload or opening a menu cancels the pending transfer. R still places items. T restores the active training weapon's magazine and reserve immediately. Each firearm starts with a reserve of three magazine capacities. Reserve belongs to the individual weapon and stays with it when dropped. Rack magazines and ammo props are still inventory samples.
+
+Press 4 near the left trainer for a knife test. Press 5 for the reusable grenade. The mint dots and amber endpoint use the same obstruction checks as the throw. Scoring commits on release of the simulated projectile at trigger press. The moving ball and burst replay that path visually. The shotgun uses a single scored ray. The training sounds are locally synthesized effects.
+
+Edit config/handling.json before launching to tune timing in seconds, spread and kick in degrees, kick recovery in degrees per second and spatial values in metres. Keep the five model entries in order and use positive durations. Rank arrays reserve tuning space for later skills. All characters currently use baseline speeds. H toggles numeric feedback and F4 shows the last five direct contacts.

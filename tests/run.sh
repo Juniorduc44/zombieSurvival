@@ -18,5 +18,6 @@ identity
 check range
 check weapons
 check anatomy
+check handling
 identity
 check range

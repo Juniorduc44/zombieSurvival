@@ -28,6 +28,10 @@ var last_export=""
 var previous_drive=Vector2.ZERO
 var was_running=false
 var indicators=true
+var handling=preload("res://game/handling.gd").new()
+
+func eye_height():
+	return 1.45
 
 func _ready():
 	if not s.open_revision(folder):
@@ -57,6 +61,7 @@ func _ready():
 	add_child(layer)
 	layer.add_child(hud)
 	hud.setup(self)
+	handling.setup(self)
 	selected=s.d.active if s.d.active!="" else s.held().front() if not s.held().is_empty() else ""
 	ready_for_play=true
 	camera()
@@ -76,7 +81,7 @@ func _notification(what):
 		menu("pause")
 
 func exit_range():
-	if checkpoint():
+	if handling.interrupt("quit") and checkpoint():
 		recorder.line("quit",{"seq":s.d.seq})
 		get_tree().quit()
 	else:
@@ -110,6 +115,8 @@ func item_label(key):
 	return s.d.catalog[x.model].name+"  /  "+s.slot_name(x.origin)
 
 func menu(which,key=""):
+	if not handling.interrupt("menu"):
+		return
 	checkpoint()
 	aiming=false
 	hud.show_page(which,key)
@@ -184,9 +191,11 @@ func _physics_process(dt):
 	if not ready_for_play or hud.page!="":
 		return
 	room.recover(dt)
+	handling.advance(dt)
 	var dir=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	drive(dir,Input.is_key_pressed(KEY_SHIFT),dt)
 	camera()
+	handling.trigger()
 	find_focus()
 	refresh()
 	pose_interval+=dt
@@ -211,6 +220,10 @@ func drive(dir:Vector2,sprint:bool,dt:float):
 	if dir!=Vector2.ZERO and meters>0.000001 and meters<=5.4*dt+.002:
 		unflushed+=meters
 		gait+=meters*PI/.75
+		handling.steps+=meters
+		if handling.steps>=.75:
+			handling.steps-=.75
+			handling.fx.sound("step")
 	interval+=dt
 	if interval>=2.0:
 		checkpoint()
@@ -222,7 +235,13 @@ func drive(dir:Vector2,sprint:bool,dt:float):
 		rig.arms[j].rotation.y=0 if s.d.active=="" else (-.64 if j==0 else .033)
 	if is_instance_valid(held_prop) and equipped!="":
 		var grip=rig.arms[1]
-		held_prop.basis=grip.basis.inverse()*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.UP,PI*.5)
+		var pose=handling.pose()
+		grip.rotation.x+=pose.x
+		grip.rotation.y+=pose.y
+		rig.arms[0].rotation.x+=pose.x*.8
+		if handling.loading>0:
+			rig.arms[0].rotation.x-=.62*sin(2*PI*handling.loading/handling.settings().reload)
+		held_prop.basis=grip.basis.inverse()*Basis.from_euler(Vector3(pitch,0,0)+pose)*Basis(Vector3.UP,PI*.5)
 		var k=s.d.items[equipped].kind
 		var offset=Vector3(.0,.07,-.068) if k<=2 else Vector3(0,0,-.079) if k==3 else Vector3.ZERO
 		held_prop.position=Vector3(0,-.513,-.158)+grip.basis.inverse()*Basis(Vector3.RIGHT,pitch)*offset
@@ -234,7 +253,7 @@ func ray(start:Vector3,end:Vector3,layers=3):
 	return get_world_3d().direct_space_state.intersect_ray(q)
 
 func camera():
-	cam.rotation=Vector3(pitch,yaw,0)
+	cam.rotation=Vector3(pitch+deg_to_rad(handling.kick),yaw,0)
 	var pivot=player.position+Vector3.UP*1.635
 	var shoulder=pivot+cam.basis.x*(.41 if aiming else .60)
 	var obstruction=ray(pivot,shoulder)
@@ -313,6 +332,8 @@ func action(op):
 		if not in_reach(room.stations[n]):
 			return decline(op,"Move closer to the storage slot")
 		arg=s.d.slots[n].id
+	if op!="inspect" and not handling.interrupt(op):
+		return false
 	if not commit(op,key,arg):
 		return false
 	if op=="inspect":
@@ -348,7 +369,15 @@ func refresh():
 	hud.rounds="Q   Turn around"
 	if d.active!="":
 		var x=d.items[d.active]
-		hud.rounds="%02d  /  %02d       T   Refill"%[x.ammo,d.catalog[x.model].cap] if x.kind<3 else "Reusable trainer"
+		if x.kind<3:
+			var mode="AUTO" if x.kind==1 and handling.auto_mode else "SEMI"
+			hud.rounds="%02d | %02d    %s    X  Reload"%[x.ammo,x.get("reserve",d.catalog[x.model].cap*3),mode]
+		else:
+			hud.rounds="Throw   /   Guided arc" if x.kind==4 else "Strike   /   %.2f m"%handling.settings().reach
+		if handling.loading>0:
+			hud.rounds="RELOADING     %.1f s"%handling.loading
+		elif handling.draw>0:
+			hud.rounds="DRAWING     %.1f s"%handling.draw
 	if focus!="":
 		hud.hint=item_label(focus)+"      E   Collect      F   Inspect"
 	elif station>=0:
@@ -359,6 +388,7 @@ func refresh():
 		hud.hint="Find the equipment behind booth 02    /    Q   Turn around"
 	if equipped!=d.active:
 		equipped=d.active
+		handling.reset_draw()
 		if is_instance_valid(held_prop):
 			held_prop.hide()
 			held_prop.queue_free()
@@ -372,16 +402,30 @@ func mouse_action(e):
 		aiming=e.pressed
 		recorder.line("aim",{"on":aiming})
 		camera()
-	elif e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
-		use_active()
+	elif e.button_index==MOUSE_BUTTON_LEFT:
+		handling.held=false
+		if e.pressed:
+			if handling.loading>0:
+				handling.interrupt("trigger")
+				hud.note("Reload cancelled",.7)
+				return
+			if use_active():
+				handling.held=true
 	elif e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		switch(-1,1 if e.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1)
 
 func weapons_key(k):
 	if k>=KEY_1 and k<=KEY_5:
 		switch(k-KEY_1,1)
+	elif k==KEY_X and hud.page=="":
+		handling.reload_mag()
+	elif k==KEY_V and s.d.active!="" and s.d.items[s.d.active].kind==1:
+		handling.held=false
+		handling.auto_mode=not handling.auto_mode
+		recorder.line("rifle_mode",{"auto":handling.auto_mode})
+		refresh()
 	elif k==KEY_T:
-		if commit("refill",s.d.active):
+		if handling.interrupt("refill") and commit("refill",s.d.active):
 			hud.note("Training rounds restored")
 			refresh()
 
@@ -402,9 +446,26 @@ func use_active(uid=""):
 	if key=="":
 		return decline("use","Collect a weapon at the rear wall")
 	var x=s.d.items[key]
-	var origin=player.position+Vector3.UP*1.45
+	if uid!="" and s.d.events.has(uid):
+		return commit("use",key,[],uid)
+	if handling.loading>0 or handling.draw>0 or handling.cooldown>.000001:
+		return decline("use","Weapon settling")
+	var cfg=handling.settings()
+	var origin=player.position+Vector3.UP*eye_height()
 	var start=cam.position
-	var hit=ray(start,start-cam.basis.z*55)
+	var path=[]
+	var hit={}
+	if x.kind==4:
+		var arc=handling.arc()
+		path=arc.points
+		hit=arc.hit
+	else:
+		var direction=handling.direction() if x.kind<3 else -cam.basis.z
+		hit=ray(start,start+direction*55)
+		if hit:
+			var obstruction=ray(origin,hit.position,1)
+			if obstruction and origin.distance_to(obstruction.position)+.01<origin.distance_to(hit.position):
+				hit=obstruction
 	var affected=[]
 	var reason="Miss"
 	if not hit.is_empty():
@@ -414,22 +475,28 @@ func use_active(uid=""):
 		# A visible point from the camera must also have a clear path from the character.
 		var clear=ray(origin,p,1).is_empty()
 		if x.kind==4:
-			if clear or origin.distance_to(p)<2.0 or ray(origin,p+hit.normal*.08,1).is_empty():
-				for name_key in room.targets:
-					var center=room.targets[name_key]
-					if p.distance_to(center)<=4.3 and ray(p+hit.normal*.05,center,1).is_empty():
-						affected.append({"target":name_key,"zone":"area","meters":origin.distance_to(center)})
+			for name_key in room.targets:
+				var center=room.targets[name_key]
+				if p.distance_to(center)<=cfg.radius and ray(p+hit.normal*.05,center,1).is_empty():
+					affected.append({"target":name_key,"zone":"area","meters":origin.distance_to(center)})
 		elif clear and t!="":
-			if x.kind==3 and origin.distance_to(p)>1.65:
-				reason="Out of reach    /    %.1f m    ·    Move within 1.65 m"%origin.distance_to(p)
+			if x.kind==3 and origin.distance_to(p)>cfg.reach:
+				reason="Out of reach    /    %.1f m    ·    Move within %.2f m"%[origin.distance_to(p),cfg.reach]
 			else:
 				affected.append({"target":t,"zone":body.get_meta("zone"),"meters":origin.distance_to(p)})
 		elif not clear and t!="":
 			reason="Blocked"
-	var payload={"contacts":affected,"aimed":aiming,"reason":reason if affected.is_empty() else ""}
+	var mode="auto" if x.kind==1 and handling.auto_mode else "semi" if x.kind<3 else "strike" if x.kind==3 else "throw"
+	var payload={"mode":mode,"contacts":affected,"aimed":aiming,"reason":reason if affected.is_empty() else ""}
 	if not commit("use",key,payload,uid):
 		return false
 	var out=s.d.events[s.last_event].outcome
+	handling.cooldown=cfg.interval
+	handling.fx.respond(x.kind,hit,path,out.hit)
+	if x.kind<3:
+		handling.kick=minf(7,handling.kick+cfg.kick*(.68 if aiming else 1.0))
+	else:
+		handling.swing=cfg.interval
 	if out.hit:
 		hud.hit_timer=.21
 		for c in out.contacts:

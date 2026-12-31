@@ -1,5 +1,8 @@
 extends "res://tests/play.gd"
 func click(button,pressed=true):
+	if button==MOUSE_BUTTON_LEFT:
+		g.handling.advance(3)
+		g.camera()
 	var e=InputEventMouseButton.new()
 	e.button_index=button
 	e.pressed=pressed

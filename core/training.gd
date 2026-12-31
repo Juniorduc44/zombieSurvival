@@ -15,21 +15,38 @@ static func apply(next:Dictionary,x:Dictionary,op:String,targets,out:Dictionary)
 		return ""
 	if next.active!=x.id:
 		return "Equip this item first"
+	var supply=x.get("reserve",defn.cap*3)
+	if op=="cancel_reload":
+		out.reason=str(targets)
+		return ""
+	if op=="reload":
+		var count=mini(defn.cap-x.ammo,supply)
+		if count<=0:
+			return "Cannot reload"
+		x.reserve=supply-count
+		x.ammo+=count
+		out.added=count
+		out.remaining=x.ammo
+		out.reserve=x.reserve
+		return ""
 	if op=="refill":
-		if x.ammo>=defn.cap:
+		if x.ammo>=defn.cap and supply==defn.cap*3:
 			return "No refill needed"
 		out.added=defn.cap-x.ammo
 		x.ammo=defn.cap
+		x.reserve=defn.cap*3
+		out.reserve_added=x.reserve-supply
 		return ""
 	if op!="use" or typeof(targets) not in [TYPE_DICTIONARY,TYPE_ARRAY]:
 		return "Invalid use"
 	if defn.cap>0 and x.ammo<=0:
-		return "Empty    /    T   Refill"
+		return "Empty    /    X   Reload      T   Resupply"
 	var distinct={}
 	if targets is Dictionary:
 		var regions=preload("res://core/anatomy.gd").parts()
 		out.contacts=[]
 		out.aimed=targets.aimed
+		out.mode=targets.mode
 		out.reason=targets.get("reason","")
 		for c in targets.contacts:
 			if not Catalog.TARGETS.has(c.target) or (c.zone!="area" if x.kind==4 else not regions.has(c.zone)) or not is_finite(c.meters) or c.meters<0 or distinct.has(c.target):

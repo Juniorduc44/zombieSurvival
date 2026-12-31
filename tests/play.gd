@@ -6,6 +6,7 @@ func launch():
 	g.folder=folder
 	root.add_child(g)
 	g.set_physics_process(false)
+	g.handling.rng.seed=947
 	await physics_frame
 	await physics_frame
 	test("Scene ready, 23 floor/slot visuals",g.ready_for_play and g.room.visuals.size()==23 and g.room.targets.size()==6)
