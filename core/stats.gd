@@ -89,11 +89,12 @@ static func add(m,e):
 static func ratio(n,d):
 	return null if d==0 else float(n)/d
 
-static func compute(d,start,orbit_only=false):
+static func compute(d,start,filter_mode="history"):
 	var life=scope(d)
 	var session=scope(d)
 	for e in d.events.values():
-		if orbit_only and not e.get("orbit",false):
+		var tag=("B" if e.orbit else "A") if e.has("orbit") else "legacy"
+		if filter_mode!="history" and (tag=="legacy" if filter_mode=="All" else tag!=filter_mode):
 			continue
 		var id=e.active if e.type=="move" else e.item
 		for rows in ([life,session] if e.seq>start else [life]):
@@ -109,7 +110,7 @@ static func compute(d,start,orbit_only=false):
 			m.mean_m=ratio(m.distance_sum,m.contacts)
 			m.uses_per_minute=ratio(m.uses*60,m.seconds)
 			m.use_share=ratio(m.uses,rows.total.uses)
-	return {"lifetime":life,"session":session,"session_after_seq":start,"through_seq":d.seq}
+	return {"filter":filter_mode,"lifetime":life,"session":session,"session_after_seq":start,"through_seq":d.seq}
 
 static func pct(r):
 	return "—" if r==null else "%.1f%%"%(100*r)

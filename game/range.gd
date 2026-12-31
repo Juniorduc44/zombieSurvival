@@ -257,8 +257,9 @@ func _input(event):
 		if event.pressed and hud.page=="":
 			orbit(not orbiting)
 		elif event.pressed and hud.page in ["travel","journal"]:
-			hud.orbit_filter=not hud.orbit_filter
-			hud.show_page(hud.page)
+			hud.mode_index=(hud.mode_index+1)%3
+			hud.journal=hud.Stats.compute(s.d,recorder.start_seq,hud.FILTERS[hud.mode_index])
+			hud.render_page()
 		return
 	if orbiting and event is InputEventMouseMotion and hud.page=="":
 		if aiming:
@@ -290,7 +291,7 @@ func _input(event):
 	if event.ctrl_pressed:
 		return
 	if k in [KEY_J,KEY_K] and hud.page=="":
-		hud.orbit_filter=orbiting
+		hud.mode_index=1 if orbiting else 0
 	if k==KEY_X and hud.page=="":
 		if orbiting:
 			orbit(false)

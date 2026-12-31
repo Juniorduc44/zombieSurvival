@@ -40,3 +40,7 @@ Added first-person weapon presentation, independent orbit, centered knife camera
 
 ## 0.7.7 · Competitive Diversity in orbit
 B toggles orbit. Character-relative attacks, locomotion and weapon handling stay active. J and K support B-only statistics with separate report files. 340 Godot headless checks passed including repeated regressions. Desktop camera feel, clipping and projected reticle visibility require playtesting.
+
+## 0.7.7a · A, B and All
+
+Separate normal, orbit and combined statistics. Older untagged events archived. Passed 345 headless checks including regressions. Desktop UI review remains.

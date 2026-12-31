@@ -112,8 +112,10 @@ func export_zip(s,final=false) -> String:
 	var data=s.d.duplicate(true)
 	for item in data.items.values():
 		item.erase("seed_hex")
-	var totals=Stats.compute(s.d,start_seq)
-	var orbit_stats=Stats.compute(s.d,start_seq,true)
+	var totals=Stats.compute(s.d,start_seq,"All")
+	var normal=Stats.compute(s.d,start_seq,"A")
+	var legacy=Stats.compute(s.d,start_seq,"legacy")
+	var orbit_stats=Stats.compute(s.d,start_seq,"B")
 	var a=totals.session.total
 	var summary="Range 01 v%s   /   %s\nGodot %s   /   %s   /   %s\nAudit: %s\n"%[BUILD,session,hardware.engine,hardware.os,gpu,"OK" if s.audit(s.d)=="" else s.audit(s.d)]
 	summary+="This session   %d uses   %d shots   %d connected   %s accuracy\n"%[a.uses,a.shots,a.gun_hits,Stats.pct(a.accuracy)]
@@ -121,10 +123,14 @@ func export_zip(s,final=false) -> String:
 	summary+="Crawled %.2f m   Prone entries %d\n"%[a.crawling,a.prone_entries]
 	summary+="Travel %.2f m   %d jumps   %d reloads   %d interruptions\n"%[a.meters,a.jumps,a.reloads,a.interrupts]
 	var back=Stats.Directions.subtotal(a.directions,["backward","backward_left","backward_right"])
-	summary+="Back incl diagonals %d steps   %d of them sprinting   Crawl %d strokes   Air %.2f s\\n"%[back.steps,back.sprinting.steps,a.crawl_strokes,a.air_seconds]
+	summary+="Back incl diagonals %d steps   %d of them sprinting   Crawl %d strokes   Air %.2f s\n"%[back.steps,back.sprinting.steps,a.crawl_strokes,a.air_seconds]
 	summary+="Performance samples %d   Engine static peak %.2f MiB\n"%[samples,peak]
 	summary+="Screenshots saved separately   %d\n"%screenshots.size()
-	var files={"orbit_stats.json":JSON.stringify(orbit_stats).to_utf8_buffer(),"orbit_movement.csv":Stats.Directions.export_csv(orbit_stats).to_utf8_buffer(),"movement.csv":Stats.Directions.export_csv(totals).to_utf8_buffer(),"session.jsonl":FileAccess.get_file_as_bytes(path),"profile.json":JSON.stringify(data,"  ",false,true).to_utf8_buffer(),"summary.txt":summary.to_utf8_buffer(),"stats.json":JSON.stringify(totals,"  ",false,true).to_utf8_buffer(),"system.json":JSON.stringify(hardware,"  ").to_utf8_buffer()}
+	summary+="Mode         Shots    Hits    Steps    Metres\n"
+	for group in [normal,orbit_stats,totals]:
+		var m=group.session.total
+		summary+="%-10s %7d %7d %7d %9.2f\n"%[group.filter,m.shots,m.gun_hits,m.steps,m.meters]
+	var files={"normal_stats.json":JSON.stringify(normal).to_utf8_buffer(),"normal_movement.csv":Stats.Directions.export_csv(normal).to_utf8_buffer(),"legacy_stats.json":JSON.stringify(legacy).to_utf8_buffer(),"orbit_stats.json":JSON.stringify(orbit_stats).to_utf8_buffer(),"orbit_movement.csv":Stats.Directions.export_csv(orbit_stats).to_utf8_buffer(),"movement.csv":Stats.Directions.export_csv(totals).to_utf8_buffer(),"session.jsonl":FileAccess.get_file_as_bytes(path),"profile.json":JSON.stringify(data,"  ",false,true).to_utf8_buffer(),"summary.txt":summary.to_utf8_buffer(),"stats.json":JSON.stringify(totals,"  ",false,true).to_utf8_buffer(),"system.json":JSON.stringify(hardware,"  ").to_utf8_buffer()}
 	if perf_file:
 		files["performance.csv"]=FileAccess.get_file_as_bytes(path+".csv")
 	if recovered!="":

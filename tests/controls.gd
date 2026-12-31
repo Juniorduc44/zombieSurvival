@@ -28,7 +28,7 @@ func run():
 	await launch()
 	var s=g.s
 	var h=g.handling
-	test("0.7.2 fork preserves empty rifle, 48 spare, events",s.path.ends_with("077.bin") and s.d.active==r and var_to_bytes(s.d)==var_to_bytes(old.d) and s.d.items[r].reserve==48 and s.d.items[r].ammo==0)
+	test("0.7.2 fork preserves empty rifle, 48 spare, events",s.path.ends_with("077a.bin") and s.d.active==r and var_to_bytes(s.d)==var_to_bytes(old.d) and s.d.items[r].reserve==48 and s.d.items[r].ammo==0)
 	test("No implicit reserve",not h.reload_mag())
 	assert(s.act("collect",s.original(16)))
 	press(KEY_R)

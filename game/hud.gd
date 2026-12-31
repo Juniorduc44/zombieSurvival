@@ -22,7 +22,8 @@ var marker=Vector2.ZERO
 var active_text=""
 var rounds=""
 var numbers=""
-var orbit_filter=false
+var mode_index=0
+const FILTERS=["A","B","All"]
 var journal={}
 var scope_index=0
 var item_index=0
@@ -82,7 +83,7 @@ func show_page(which:String,iid=""):
 	picked=iid
 	sheet.visible=which!=""
 	if page in ["journal","travel"]:
-		journal=Stats.compute(game.s.d,game.recorder.start_seq,orbit_filter)
+		journal=Stats.compute(game.s.d,game.recorder.start_seq,FILTERS[mode_index])
 		keys=journal.session.instances.keys()
 		item_index=maxi(0,keys.find(game.s.d.active))
 	if which!="":
@@ -138,7 +139,7 @@ func render_page():
 		var key=keys[item_index]
 		var model=d.items[key].model
 		title.text=("MOVEMENT    /    " if page=="travel" else "COMBAT RECORD    /    ")+scope_label
-		title.text+=("   ·   B ONLY" if orbit_filter else "   ·   ALL")
+		title.text+="   ·   "+["A NORMAL","B ORBIT","ALL (A+B)"][mode_index]
 		var line=bucket.total
 		if scope_index>=4:
 			line=bucket.instances[key]
@@ -148,10 +149,10 @@ func render_page():
 			text="[color=#ffba53]"+d.catalog[model].name+"    /    All copies[/color]"+"\n"
 		if page=="travel":
 			text+=Stats.Directions.display(line)
-			controls.text="B  Orbit / All     ↑↓ Scope     ←→ Weapon     Scroll   Sprint details     J   Combat     K   Close"
+			controls.text="B   A / B / All     ↑↓ Scope     ←→ Weapon     Scroll   Sprint details     J   Combat     K   Close"
 		else:
 			text+=Stats.display(line)
-			controls.text="B  Orbit / All     ↑↓ Scope     ←→ Weapon     Scroll   Regions     K   Movement     J   Close"
+			controls.text="B   A / B / All     ↑↓ Scope     ←→ Weapon     Scroll   Regions     K   Movement     J   Close"
 	elif page=="anatomy":
 		title.text="IMPACT HISTORY     /     19 REGIONS"
 		text=preload("res://core/anatomy.gd").table(d)
