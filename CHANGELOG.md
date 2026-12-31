@@ -1,6 +1,6 @@
-# Experimental v0.8.1h · Unreleased
+# Experimental v0.8.1h
 
-Show pickup, ammo and equipped-weapon prompts in the house. Block restocks through walls. Randomize the forest group, keep one initial infected in sight of the porch and support routes west of the origin. Preserve v0.8.1g saves on migration.
+Add a gloved first-person grip to the Avigora. Show pickup, ammo and equipped-weapon prompts in the house. Block restocks through walls. Randomize the forest group, keep one initial infected in sight of the porch and support routes west of the origin. Preserve v0.8.1g saves on migration.
 
 # Experimental · v0.8.1g
 

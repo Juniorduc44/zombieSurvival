@@ -63,6 +63,7 @@ func run():
 	var intents=g.recorder.counts.intent
 	press(KEY_E)
 	test("Collect and equip",g.hud.active_text=="Avigora pistol" and s.d.items[pistol].location==s.d.bag and s.d.active==pistol and not g.house.desk_gun.visible and g.recorder.counts.intent==intents+1)
+	test("Glove only on first-person model",g.view_prop.has_node("GripHand") and not g.held_prop.has_node("GripHand") and not g.house.desk_gun.has_node("GripHand"))
 	test("Second press is not another collect",not g.action("collect") and g.recorder.recent[0].status=="rejected" and s.d.stats.pickups==1)
 	g.handling.advance(1)
 	for i in 12:

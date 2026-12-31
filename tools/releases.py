@@ -87,6 +87,14 @@ def publish(row,archive,notes):
     if gh("view",v,"--json","isDraft","--jq",".isDraft").strip()==b"true":
         gh("edit",v,"--draft=false","--latest="+("true" if row==rows[-1] else "false"))
 
+# Packaging an experimental version must leave the mainline archives alone.
+if "--only" in sys.argv:
+    version = sys.argv[sys.argv.index("--only") + 1]
+    rows = [row for row in rows if row["version"] == version]
+    if len(rows) != 1 or "--publish" in sys.argv:
+        raise SystemExit("Use --only VERSION for a single local package.")
+    if run("git", "rev-parse", "HEAD").decode().strip() != rows[0]["commit"]:
+        raise SystemExit("Run --only in a fresh checkout of the pinned game commit.")
 builds=[(r,*package(r)) for r in rows]
 if "--publish" in sys.argv:
     for build in builds:

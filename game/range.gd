@@ -888,6 +888,7 @@ func refresh():
 			var kind=d.items[equipped].kind
 			if kind==0:
 				view_prop=preload("res://game/alder/sidearm.gd").mount(cam)
+				preload("res://game/alder/sidearm.gd").add_glove(view_prop,room)
 				held_prop=preload("res://game/alder/sidearm.gd").mount(rig.arms[1])
 			else:
 				view_prop=room.prop(cam,kind)

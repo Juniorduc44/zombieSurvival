@@ -2,7 +2,7 @@
 
 [Play the latest build](../README.md) · [All versions](../README.md#build-history)
 
-Follow the project from the first firing line to an infected that searches the depot for you. These are Blender previews built from game scene geometry. Camera framing and lighting vary from gameplay. The HUD is omitted.
+Follow the project from the first firing line to an infected that searches the depot for you. The first eight frames are Blender previews without a HUD. Frame nine is a Godot gameplay capture.
 
 ## v0.6 · Firing line
 
@@ -51,3 +51,9 @@ The ambulance blocks sight. A sound can still draw the infected around the vehic
 ![The infected winds up at close range against a knife-equipped player](images/contact81.jpg)
 
 Evade the first strike and the same infected can turn, close the gap and attack again. A kill or death starts the next round after a short delay. [Try Hunt](builds/v0.8.1c.md).
+
+## v0.8.1h · Alder House
+
+![Avigora first-person view from the porch](images/alder81h.jpg)
+
+Godot gameplay capture. One infected starts beside the drive in view of the porch. The forest group uses the existing sight, cover and hearing rules. [Try the experimental checkpoint](builds/v0.8.1h.md).
