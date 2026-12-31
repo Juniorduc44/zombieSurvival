@@ -6,3 +6,5 @@ session_*.jsonl*
 .env
 
 /dist/
+
+/logs/

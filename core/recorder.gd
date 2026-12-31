@@ -20,13 +20,26 @@ var recovered=""
 var screenshots=[]
 var final_export=""
 var hardware={}
+var include_engine_log=false
 
 func start(s,dir:String):
 	folder=dir
 	start_seq=s.d.seq
 	session=s.ID.uuid()
-	path=folder+"session_"+session+".jsonl"
-	file=FileAccess.open(path,FileAccess.WRITE)
+	include_engine_log=dir=="user://"
+	var name="session_"+session+".jsonl"
+	if include_engine_log and FileAccess.file_exists("res://logs/.gdignore"):
+		var local=ProjectSettings.globalize_path("res://logs/")
+		file=FileAccess.open(local+name,FileAccess.WRITE)
+		if file:
+			folder=local
+		else:
+			push_warning("Local logs unavailable. Using the profile folder.")
+	else:
+		file=null
+	path=folder+name
+	if not file:
+		file=FileAccess.open(path,FileAccess.WRITE)
 	perf_file=FileAccess.open(path+".csv",FileAccess.WRITE)
 	if perf_file:
 		perf_file.store_line("uptime_ms,fps,mean_frame_ms,worst_frame_ms,engine_static_mib,video_mib,physics_objects,scene")
@@ -171,7 +184,7 @@ func export_zip(s,final=false) -> String:
 		files["previous_unclosed.jsonl"]=FileAccess.get_file_as_bytes(folder+recovered)
 		if FileAccess.file_exists(folder+recovered+".csv"):
 			files["previous_unclosed.csv"]=FileAccess.get_file_as_bytes(folder+recovered+".csv")
-	if folder=="user://" and FileAccess.file_exists("user://logs/godot.log"):
+	if include_engine_log and FileAccess.file_exists("user://logs/godot.log"):
 		files["engine.log"]=FileAccess.get_file_as_bytes("user://logs/godot.log")
 	for k in files:
 		if zip.start_file(k)!=OK or zip.write_file(files[k])!=OK or zip.close_file()!=OK:

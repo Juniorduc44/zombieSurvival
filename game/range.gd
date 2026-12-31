@@ -193,7 +193,7 @@ func _ready():
 			hud.note("Resumed   /   "+item_label(s.d.active)+"      R   Reload      J   Combat record      ESC   Controls",6)
 		else:
 			hud.note("Q   Turn to equipment      /      WASD   Move      /      E   Collect",6)
-		print("Range 01 v",Store.BUILD,"  •  Local records ",ProjectSettings.globalize_path(folder))
+		print("Range 01 v",Store.BUILD,"  •  Local records ",ProjectSettings.globalize_path(recorder.folder))
 
 func _notification(what):
 	if not ready_for_play:
@@ -356,7 +356,7 @@ func _input(event):
 		print("Playtest: ",last_export)
 	elif k==KEY_F9:
 		if folder=="user://":
-			OS.shell_open(ProjectSettings.globalize_path(folder))
+			OS.shell_open(ProjectSettings.globalize_path(recorder.folder))
 	elif k==KEY_P:
 		capture()
 	elif k==KEY_F2:
